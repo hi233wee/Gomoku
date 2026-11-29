@@ -2,7 +2,7 @@
 
 #include <iostream>
 
-#include "point_score.hpp"          // 这里面东西很多嘛
+#include "point_score.hpp"
 
 inline i64* g_point_val = nullptr;  // 记录所有点值
 inline i64 g_board_val[3] = { 0 };  // 双方局面分

@@ -126,4 +126,3 @@ inline sf::Vector2u AI(ui8 (&board)[SIZE][SIZE], cui8 me)
 	return sf::Vector2u(list[0].x, list[0].y); // 最佳都被换到 0
 }
 //   1. VCF: 只搜"冲四 -> 必应"这条强制线, 能穿 20~30 步, 补深度不够的洞
-//   4. 杀手着法: 每层记两手造成剪枝的着法, 优先搜; 和 TT 互补 (TT 记局面, 它记深度)
