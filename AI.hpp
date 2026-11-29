@@ -29,7 +29,6 @@ inline void init_AI()
 	init_zobrist<SIZE>();
 	init_levels<SIZE>();
 	init_vals<SIZE>();
-	init_killer<AI_DEPTH>();
 }
 
 

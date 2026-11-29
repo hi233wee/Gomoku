@@ -11,7 +11,6 @@ struct Move	// 候选点
 	i16 x = 0;
 	i16 y = 0;
 	i64 score = 0;
-	i64 my_score = 0;
 };
 
 
@@ -55,7 +54,6 @@ inline i16 gen_moves(ui8 (&board)[SIZE][SIZE], ui8 me, cui16 limit, Move (&out)[
 			out[n].x = x;
 			out[n].y = y;
 			out[n].score = s;
-			out[n].my_score = mine;
 			++n;
 		}
 	}
