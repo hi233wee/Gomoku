@@ -57,7 +57,10 @@ inline bool search_move(ui8(&board)[SIZE][SIZE], ui8 me, i64& alpha, i64& beta, 
 
 	if (v > best.score) { best.score = v; best.x = x; best.y = y; }
 	if (v > alpha) { alpha = v; nobigger = false; }
-	if (alpha >= beta) { return true; }		// 剪枝
+	if (alpha >= beta) { return true; }
+	// alpha : 我能得到的分数下界
+	//  beta : 对手能让我得到的分数上界
+	// 剪枝: 如果 alpha >= beta, 说明对手在之前有更好的选择
 
 	return false;
 }
@@ -138,10 +141,4 @@ inline i64 negamax(ui8(&board)[SIZE][SIZE], ui8 me, i64 alpha, i64 beta, ui8 dep
 
 	return best.score;
 }
-// alpha : 我能得到的分数下界
-//  beta : 对手能让我得到的分数上界
-// 剪枝: 如果 alpha >= beta, 说明对手在之前有更好的选择
-// 
-// negamax : me 在 depth 手后能得到最的分
-
 // 我试了很多, 发现加 killer 反而更慢, 就去掉了
