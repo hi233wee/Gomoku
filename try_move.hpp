@@ -4,7 +4,7 @@
 #include "hash.hpp"
 
 
-template <cui16 SIZE>
+template <cui16 SIZE>	// 试下
 inline void do_move(ui8 (&board)[SIZE][SIZE], i16 x, i16 y, ui8 me)
 {
 	board[y][x] = me;
@@ -13,7 +13,7 @@ inline void do_move(ui8 (&board)[SIZE][SIZE], i16 x, i16 y, ui8 me)
 }
 
 
-template <cui16 SIZE>
+template <cui16 SIZE>	// 撤销
 inline void undo_move(ui8(&board)[SIZE][SIZE], i16 x, i16 y, ui8 me)
 {
 	ui16 place = x + y * SIZE;
@@ -23,5 +23,5 @@ inline void undo_move(ui8(&board)[SIZE][SIZE], i16 x, i16 y, ui8 me)
 
 	board[y][x] = 0;
 	g_key ^= g_z[me - 1][y * SIZE + x];
-	update_point<SIZE>(board, x, y);
+	update_point<SIZE>(board, x, y);	// 不会更新空的点
 }

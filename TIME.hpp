@@ -8,16 +8,16 @@ using Clock = std::chrono::steady_clock;
 
 inline bool OVER_TIME = false;
 inline Clock::time_point g_time_limit = Clock::now();
-inline ui16 g_nodes = 0;
+inline ui16 g_nodes = 0;	// 访问次数
 
 
-inline bool intime()
+inline bool intime()	// 根用
 {
     return !OVER_TIME; // 防止出来之后才超时被跳过
 }
 
 
-inline bool over_time()
+inline bool over_time()	// 枝用
 {
 	// 每个节点都查就太费时
     if (++g_nodes & 1023) { return OVER_TIME; }
@@ -27,7 +27,7 @@ inline bool over_time()
 }
 
 
-template<ui16 AI_TIME>
+template<ui16 AI_TIME>	// 初始化
 inline void timer_start()
 {
 	OVER_TIME = false;

@@ -23,22 +23,25 @@ static constexpr ui16 AI_LIMIT = 17;
 static constexpr ui16 AI_TIME  = 777;
 
 
-template <cui16 SIZE>
+template <cui16 SIZE>	// 初始化
 inline void init_AI()
 {
 	init_zobrist<SIZE>();
 	init_levels<SIZE>();
 	init_vals<SIZE>();
+	init_killer<AI_DEPTH>();
 }
 
-inline std::mt19937_64& ai_rng()
+
+inline std::mt19937_64& ai_rng()	// 同分随机候选
 {
 	static std::mt19937_64 e(std::random_device{}());
 	return e;
 }
 
-template <cui16 SIZE>
-inline void shuffle_ties(Move* list, i16 n) // 打乱同分候选
+
+template <cui16 SIZE>	// 打乱同分候选
+inline void shuffle_ties(Move* list, i16 n)
 {
 	i16 i = 0;
 	while (i < n)
@@ -52,7 +55,29 @@ inline void shuffle_ties(Move* list, i16 n) // 打乱同分候选
 }
 
 
-template <cui16 SIZE>
+template <cui16 SIZE>	// 最佳手优先
+inline void AI_put_first(Move(&list)[SIZE * SIZE], i16 n,  ui8 d)
+{
+	if (TTEntry* entry = tt_probe(g_key); entry && entry->depth >= d)	// 查表
+	{
+		ttx = entry->mx;
+		tty = entry->my;
+		for (i16 i = 0; i < n; ++i)
+		{
+			if (list[i].x == ttx && list[i].y == tty)
+			{
+				for (; i > 0; --i) { std::swap(list[i], list[i - 1]); }
+				return;
+			}
+		}
+		for (i16 i = n; i > 0; --i) { std::swap(list[i], list[i - 1]); }
+		list[0].x = entry->mx;
+		list[0].y = entry->my;
+	}
+}
+
+
+template <cui16 SIZE>	// 主函数
 inline sf::Vector2u AI(ui8 (&board)[SIZE][SIZE], cui8 me)
 {
 	timer_start<AI_TIME>();
@@ -69,17 +94,7 @@ inline sf::Vector2u AI(ui8 (&board)[SIZE][SIZE], cui8 me)
 
 	for (ui8 d = 2; d <= AI_DEPTH; d += 2) // 迭代加深方便控时
 	{
-		if (TTEntry* entry = tt_probe(g_key); entry && entry->depth >= d)
-		{
-			for (i16 i = 0; i < n; ++i)
-			{
-				if (list[i].x == entry->mx && list[i].y == entry->my)
-				{
-					std::swap(list[0], list[i]);
-					break;
-				}
-			}
-		}
+		AI_put_first<SIZE>(list, n, d);
 
 		i16 tmpi = 0;
 		i64 tmpv = -INF - d;
@@ -111,8 +126,5 @@ inline sf::Vector2u AI(ui8 (&board)[SIZE][SIZE], cui8 me)
 
 	return sf::Vector2u(list[0].x, list[0].y); // 最佳都被换到 0
 }
-// 待办 (按投入产出排):
 //   1. VCF: 只搜"冲四 -> 必应"这条强制线, 能穿 20~30 步, 补深度不够的洞
-//   3. PVS: 第一个候选全窗口, 后面先用空窗口试探, 不行再重搜, 快 20~30%
 //   4. 杀手着法: 每层记两手造成剪枝的着法, 优先搜; 和 TT 互补 (TT 记局面, 它记深度)
-//   5. 候选宽度: 前 N 名 + 所有能成三的点, 别让必胜手被截断

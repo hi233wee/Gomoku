@@ -19,8 +19,8 @@ inline constexpr sf::Color ink         = sf::Color( 60,  40,  20);
 
 inline constexpr cui16 BAR_W = 77; // 右侧功能键栏宽度, 大概不改了
 
-// 获取窗口
-template <cui16 SIZE, cui16 CELL, cui16 OFFSET>
+
+template <cui16 SIZE, cui16 CELL, cui16 OFFSET> // 获取窗口
 inline sf::RenderWindow get_window()
 {
     cui16 side = OFFSET * 2 + CELL * (SIZE - 1);
@@ -28,8 +28,8 @@ inline sf::RenderWindow get_window()
     return sf::RenderWindow(sf::VideoMode(sf::Vector2u(side + BAR_W, side)), "Gomoku");
 }
 
-// 棋盘线
-template <cui16 SIZE, cui16 CELL, cui16 OFFSET>
+
+template <cui16 SIZE, cui16 CELL, cui16 OFFSET> // 画棋盘线
 inline void draw_line(sf::RenderWindow& window)
 {
     for (ui16 i = 0;i < SIZE;i++)
@@ -45,11 +45,11 @@ inline void draw_line(sf::RenderWindow& window)
             sf::Vertex(sf::Vector2f(OFFSET + i * CELL, OFFSET + (SIZE - 1) * CELL), sf::Color::Black)
         };
         window.draw(vline, 2, sf::PrimitiveType::Lines);
-    } // 两点确定一条直线
+    }   // 两点确定一条直线
 }
 
-// 棋子
-template <cui16 CELL, cui16 OFFSET>
+
+template <cui16 CELL, cui16 OFFSET> // 画棋子
 inline void draw_stone(sf::RenderWindow& window, i16 x, i16 y, ui8 color)
 {
     static sf::CircleShape piece(CELL / 2 - 2); // 半径
@@ -62,18 +62,17 @@ inline void draw_stone(sf::RenderWindow& window, i16 x, i16 y, ui8 color)
     window.draw(piece);
 }
 
-// 功能区
-template <cui16 side>
+
+template <cui16 side>   // 画功能区
 inline void draw_bar(sf::RenderWindow& window)
 {
     static sf::RectangleShape bar(sf::Vector2f(BAR_W, side));
     bar.setPosition(sf::Vector2f(side, 0));
-    bar.setFillColor(bar_color);                // 功能键栏底色
+    bar.setFillColor(bar_color);    // 功能键栏底色
     window.draw(bar);
 }
 
-// 按钮  对齐网格  返回中心
-template <cui16 CELL, cui16 OFFSET, cui16 side>
+template <cui16 CELL, cui16 OFFSET, cui16 side> // 画按钮背景  对齐网格  返回中心
 inline sf::Vector2f draw_button(sf::RenderWindow& window, ui8 idx)
 {
     constexpr float W = (BAR_W / CELL - 1) * CELL - 7;
@@ -92,15 +91,15 @@ inline sf::Vector2f draw_button(sf::RenderWindow& window, ui8 idx)
     return sf::Vector2f(X + W / 2, Y + H / 2);
 }
 
-// 重置
-template <cui16 CELL, cui16 OFFSET, cui16 side>
+
+template <cui16 CELL, cui16 OFFSET, cui16 side> // 画重置按钮
 inline void reset(sf::RenderWindow& window)
 {
     sf::Vector2f c = draw_button<CELL, OFFSET, side>(window, 1);
 
     constexpr float PI    = 3.14159265f;
-    constexpr float R_OUT = 8.f;        // 外半径
-    constexpr float R_IN  = 5.f;        // 内半径
+    constexpr float R_OUT = 8.f;    // 外半径
+    constexpr float R_IN  = 5.f;    // 内半径
     constexpr float A0    = 300.f;
     constexpr float A1    = 600.f;
 
@@ -115,8 +114,8 @@ inline void reset(sf::RenderWindow& window)
     window.draw(arc);
 
     float rad = A1 * PI / 180.f;
-    sf::Vector2f out(std::cos(rad), std::sin(rad));         // 径向
-    sf::Vector2f tan(-std::sin(rad), std::cos(rad));        // 顺时针切线
+    sf::Vector2f out( std::cos(rad), std::sin(rad));    // 径向
+    sf::Vector2f tan(-std::sin(rad), std::cos(rad));    // 顺时针切线
     sf::Vector2f mid = c + out * ((R_OUT + R_IN) / 2.f);
 
     sf::ConvexShape head(3);
@@ -127,8 +126,8 @@ inline void reset(sf::RenderWindow& window)
     window.draw(head);
 }
 
-// 撤销
-template <cui16 CELL, cui16 OFFSET, cui16 side>
+
+template <cui16 CELL, cui16 OFFSET, cui16 side> // 画撤销按钮
 inline void undo(sf::RenderWindow& window)
 {
     sf::Vector2f c = draw_button<CELL, OFFSET, side>(window, 2);
@@ -142,8 +141,8 @@ inline void undo(sf::RenderWindow& window)
     window.draw(tri);
 }
 
-// AI
-template <cui16 CELL, cui16 OFFSET, cui16 side>
+
+template <cui16 CELL, cui16 OFFSET, cui16 side> // 画 AI 按钮
 inline void AI(sf::RenderWindow& window)
 {
     sf::Vector2f c = draw_button<CELL, OFFSET, side>(window, 3);
@@ -158,8 +157,7 @@ inline void AI(sf::RenderWindow& window)
 }
 
 
-// 整个屏幕
-template <cui16 SIZE, cui16 CELL, cui16 OFFSET>
+template <cui16 SIZE, cui16 CELL, cui16 OFFSET> // 画整个屏幕
 inline void draw_screen(sf::RenderWindow& window, cui8 (&board)[SIZE][SIZE])
 {
     window.clear(board_color);

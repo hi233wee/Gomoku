@@ -4,18 +4,18 @@
 
 #include "point_score.hpp"          // 这里面东西很多嘛
 
-inline i64* g_point_val = nullptr;
-inline i64 g_board_val[3] = { 0 };
+inline i64* g_point_val = nullptr;  // 记录所有点值
+inline i64 g_board_val[3] = { 0 };  // 双方局面分
 
 
-template <cui16 SIZE>
+template <cui16 SIZE>   // 存点值变量初始化
 inline void init_vals()
 {
     g_point_val = new i64[SIZE * SIZE]();
 }
 
 
-template <cui16 SIZE>
+template <cui16 SIZE>   // 局面估值
 inline void eval_board(ui8(&board)[SIZE][SIZE], ui8 me)
 {
     g_board_val[1] = g_board_val[2] = 0;
@@ -27,16 +27,17 @@ inline void eval_board(ui8(&board)[SIZE][SIZE], ui8 me)
             if (!c) continue;
 
             g_board_val[c] += eval_point<SIZE>(board, x, y, c);
+            // 因为我要判组合, 不用经典算法
         }
 }
 
 
 constexpr i16 bs_dirs[4][2] = { { 1,0 },{ 0,1 },{ 1,1 },{ 1,-1 } };
-template <cui16 SIZE>
+template <cui16 SIZE>   // 线点值更新
 inline void update_line(ui8(&board)[SIZE][SIZE], i16 x, i16 y, ui8 d, ui8 me)
 {
     i16 dx = bs_dirs[d][0], dy = bs_dirs[d][1];
-    ui8 windows[17] = { 0 };                        // 总共十七个格
+    ui8 windows[17] = { 0 };    // 同 point, 这里要更新所有受影响的点
     ui8 bad = 0, cnt = 0;
 
     for (i16 p = -8; p <= 8; ++p)
@@ -56,7 +57,7 @@ inline void update_line(ui8(&board)[SIZE][SIZE], i16 x, i16 y, ui8 d, ui8 me)
         }
     }
 
-    for (i16 i = 0; i < 12; ++i)                     // 线性扫描窗口
+    for (i16 i = 0; i < 12; ++i)
     {
         Level level = enlevel(windows + i, bad, cnt);
 
@@ -66,7 +67,7 @@ inline void update_line(ui8(&board)[SIZE][SIZE], i16 x, i16 y, ui8 d, ui8 me)
 
             ui16 place = x + dx * p + (y + dy * p) * SIZE;
             g_levels[d][place] = std::max(g_levels[d][place], level);
-        }
+        }   // 只更新受影响的
 
         if (i == 11) { break; }
         if (windows[i    ] == 1) { --cnt; }
@@ -92,11 +93,10 @@ inline void update_line(ui8(&board)[SIZE][SIZE], i16 x, i16 y, ui8 d, ui8 me)
 }
 
 
-// 依旧神力
-template <cui16 SIZE>
+template <cui16 SIZE>   // 更新点及其影响
 inline void update_point(ui8(&board)[SIZE][SIZE], i16 x, i16 y)
 {
-    for (ui8 d = 0; d < 4; ++d)
+    for (ui8 d = 0; d < 4; ++d) // 受影响的只有其中的对应方向
     {
         update_line<SIZE>(board, x, y, d, 1);
         update_line<SIZE>(board, x, y, d, 2);

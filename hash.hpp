@@ -8,10 +8,11 @@
 typedef unsigned long long ui64;
 
 
-inline ui64* g_z[2] = { nullptr };
-inline ui64 g_key = 0;
+inline ui64* g_z[2] = { nullptr };	// 哈希表
+inline ui64 g_key = 0;	// 局面哈希值
 
-template <cui16 SIZE>
+
+template <cui16 SIZE>	// 哈希表初始化
 inline void init_zobrist()
 {
 	g_z[0] = new ui64[SIZE * SIZE]();
@@ -25,16 +26,14 @@ inline void init_zobrist()
 }
 
 /*
-// 异或两次复原
-template <cui16 SIZE>
+template <cui16 SIZE>	// 哈希异或
 inline void hash_toggle(ui64& h, i16 x, i16 y, ui8 me)
 {
 	h ^= g_z[me - 1][y * SIZE + x]; // 黑 0, 白 1
 }*/
 
 
-// 只在开局或校验时用
-template <cui16 SIZE>
+template <cui16 SIZE>	// 局面哈希
 inline void hash_board(ui8 (&board)[SIZE][SIZE])
 {
     g_key = 0;

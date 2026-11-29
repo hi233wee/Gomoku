@@ -6,8 +6,7 @@ constexpr double Mine_W = 1.0;
 constexpr double  Opp_W = 0.9; // 暂时先这样
 
 
-// 候选点
-struct Move
+struct Move	// 候选点
 {
 	i16 x = 0;
 	i16 y = 0;
@@ -16,8 +15,7 @@ struct Move
 };
 
 
-// 周围 r 格内有没有棋子
-template <cui16 SIZE>
+template <cui16 SIZE>	// 判断周围 r 格内是否有棋
 inline bool near_stone(ui8 (&board)[SIZE][SIZE], i16 x, i16 y, i16 r = 2)
 {
 	for (i16 dy = -r; dy <= r; ++dy)
@@ -25,15 +23,17 @@ inline bool near_stone(ui8 (&board)[SIZE][SIZE], i16 x, i16 y, i16 r = 2)
 		for (i16 dx = -r; dx <= r; ++dx)
 		{
 			i16 nx = x + dx, ny = y + dy;
-			if (nx >= 0 && nx < SIZE && ny >= 0 && ny < SIZE && board[ny][nx]) return true;
+			if (nx >= 0 && nx < SIZE && ny >= 0 && ny < SIZE && board[ny][nx])
+			{
+				return true;
+			}
 		}
 	}
 	return false;
 }
 
 
-// 候选点  我的收益 + 他的收益  只搜索前 limit 个
-template <cui16 SIZE>
+template <cui16 SIZE>	// 候选点生成
 inline i16 gen_moves(ui8 (&board)[SIZE][SIZE], ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
 {
 	i16 n = 0;
@@ -49,7 +49,7 @@ inline i16 gen_moves(ui8 (&board)[SIZE][SIZE], ui8 me, cui16 limit, Move (&out)[
 			i64 opp  = eval_point<SIZE>(board, x, y, me == 1 ? 2 : 1);
 
 			i64 s;
-			if (mine >= S_5)     s = S_5 << 7;		// 我能成五
+			if (mine >= S_5)     s = S_5 << 7;	// 防止去堵 4
 			else                 s = static_cast<i64>(mine * Mine_W + opp * Opp_W);
 
 			out[n].x = x;
@@ -63,7 +63,7 @@ inline i16 gen_moves(ui8 (&board)[SIZE][SIZE], ui8 me, cui16 limit, Move (&out)[
 	if (n == 0)
 	{
 		i16 cx = SIZE / 2, cy = SIZE / 2;
-		if (board[cy][cx] == 0)						// 空盘:下天元
+		if (board[cy][cx] == 0)	// 空盘:下天元
 		{
 			out[0].x = cx;
 			out[0].y = cy;
@@ -74,7 +74,7 @@ inline i16 gen_moves(ui8 (&board)[SIZE][SIZE], ui8 me, cui16 limit, Move (&out)[
 
 	i16 keep = (n < limit) ? n : limit;
 
-	for (i16 i = 0; i < keep; ++i)					// 写 sort 还可能中弹
+	for (i16 i = 0; i < keep; ++i)	// 可以改递归分治
 	{
 		i16 best = i;
 		for (i16 j = i + 1; j < n; ++j)

@@ -10,8 +10,8 @@ typedef unsigned short int ui16;
 typedef const unsigned char cui8;
 typedef const unsigned short int cui16;
 
-// 棋型等级
-enum Level
+
+enum Level  // 棋型等级
 {
     LV_NONE = 0,
     LV_JJO2, LV_JO2, LV_CO2,         // 跳两格 / 跳一格 / 连
@@ -20,6 +20,7 @@ enum Level
     LV_S4,  LV_O4,  LV_5
 };
 
+// 组合分
 constexpr i64 S_5    = 77'777'777'777;   // 五连       // 直接赢
 constexpr i64 S_O4   =  7'777'777'777;   // 活四       // 一强
 constexpr i64 S_S4S4 =  7'777'777'777;   // 双眠四     // 一强
@@ -44,14 +45,14 @@ constexpr i64 S_JJO2 =              7;   // 跳两格的活二
 
 inline Level* g_levels[4] = { nullptr };
 
-template <cui16 SIZE>
+template <cui16 SIZE>   // 点四向棋型变量初始化
 inline void init_levels()
 {
     for (ui8 i = 0; i < 4; ++i) { g_levels[i] = new Level[SIZE * SIZE](); }
 }
 
-// 0 空 , 1 我方 , 2 敌方或越界
-template <cui16 SIZE>
+
+template <cui16 SIZE>   // 0 空 , 1 我方 , 2 敌方或越界
 inline ui8 cell_at(ui8 (&board)[SIZE][SIZE], i16 x, i16 y, ui8 me)
 {
     if (x < 0 || x >= SIZE || y < 0 || y >= SIZE) return 2;
@@ -59,10 +60,10 @@ inline ui8 cell_at(ui8 (&board)[SIZE][SIZE], i16 x, i16 y, ui8 me)
 }
 
 
-inline Level enlevel(ui8* window, i16 bad, i16 cnt)
+inline Level enlevel(ui8* window, i16 bad, i16 cnt) // 判断窗口棋型
 {
     if (bad || cnt < 2) { return LV_NONE; }
-    if (cnt == 5 && (window[0] == 1) ^ (window[5] == 1)) { return LV_5; }
+    if (cnt == 5 && (window[0] == 1) ^ (window[5] == 1)) { return LV_5; }   // 长连的有窗口是 5
     if (cnt == 5) { return LV_S4; }
 
     if (window[0] || window[5])
@@ -94,11 +95,10 @@ inline Level enlevel(ui8* window, i16 bad, i16 cnt)
 }
 
 
-// 判断这条线属于什么型
-template <cui16 SIZE>
+template <cui16 SIZE>   // 判断这条线属于什么型
 inline Level line_level(ui8 (&board)[SIZE][SIZE], i16 x, i16 y, i16 dx, i16 dy, ui8 me)
 {
-    ui8 windows[9] = { 0 };                         // 总共九个格
+    ui8 windows[9] = { 0 }; // 总共九个格
     ui8 bad = 0, cnt = 0;
 
     for (i16 p = -4; p <= 4; ++p)
@@ -115,7 +115,7 @@ inline Level line_level(ui8 (&board)[SIZE][SIZE], i16 x, i16 y, i16 dx, i16 dy, 
 
     Level best = LV_NONE;
 
-    for (i16 i = 0; i < 4; ++i)                     // 线性扫描窗口
+    for (i16 i = 0; i < 4; ++i) // 线性扫描窗口
     {
         best = std::max(best, enlevel(windows + i, bad, cnt));
         if (best == LV_5) { return LV_5; }
@@ -130,8 +130,7 @@ inline Level line_level(ui8 (&board)[SIZE][SIZE], i16 x, i16 y, i16 dx, i16 dy, 
 }
 
 
-// 四个方向组合
-inline i64 combo_score(const Level (&L)[4])
+inline i64 combo_score(const Level (&L)[4]) // 四个方向组合分
 {
     i16 n4s = 0, n4o = 0, n3o = 0, n3c = 0, n3s = 0, n2o = 0, n2c = 0, n2j = 0;
 
@@ -139,7 +138,7 @@ inline i64 combo_score(const Level (&L)[4])
     {
         switch (L[d])
         {
-        case LV_5:    return S_5;
+        case LV_5:    return S_5;   // 注意看
         case LV_O4:   ++n4s; ++n4o; break;
         case LV_S4:   ++n4s; break;
         case LV_CO3:  ++n3o; ++n3c; break;
@@ -152,35 +151,31 @@ inline i64 combo_score(const Level (&L)[4])
         }
     }
 
-    i64 best = 0;
-    auto up = [&best](i64 v) { if (v > best) best = v; };
+    if (n4o >= 1)             { return S_O4  ; }    // 活四
+    if (n4s >= 2)             { return S_S4S4; }    // 双眠四
+    if (n4s >= 1 && n3o >= 1) { return S_S4O3; }    // 眠四活三
+    if (n3o >= 2)             { return S_O3O3; }    // 双活三
+    if (n4s >= 1 && n3s >= 1) { return S_S4S3; }    // 眠四眠三
+    if (n4s >= 1 && n2o >= 1) { return S_S4O2; }    // 眠四活二
+    if (n4s >= 1)             { return S_S4  ; }    // 冲(眠)四
+    if (n3o >= 1 && n3s >= 1) { return S_O3S3; }    // 活三眠三
+    if (n3o >= 1 && n2o >= 1) { return S_O3O2; }    // 活三活二
+    if (n3c >= 1)             { return S_CO3 ; }    // 连活三
+    if (n3o >= 1)             { return S_JO3 ; }    // 跳活三
+    if (n3s >= 2)             { return S_S3S3; }    // 双眠三
+    if (n3s >= 1 && n2o >= 1) { return S_S3O2; }    // 眠三活二
+    if (n3s >= 1)             { return S_S3  ; }    // 眠三
+    if (n2o >= 2)             { return S_O2O2; }    // 双活二
+    if (n2c >= 1)             { return S_CO2 ; }    // 连活二
+    if (n2j >= 1)             { return S_JO2 ; }    // 跳一格的活二
+    if (n2o >= 1)             { return S_JJO2; }    // 跳两格的活二
 
-    if (n4o >= 1)             up(S_O4  );           // 活四
-    if (n4s >= 2)             up(S_S4S4);           // 双眠四
-    if (n4s >= 1 && n3o >= 1) up(S_S4O3);           // 眠四活三
-    if (n3o >= 2)             up(S_O3O3);           // 双活三
-    if (n4s >= 1 && n3s >= 1) up(S_S4S3);           // 眠四眠三
-    if (n4s >= 1 && n2o >= 1) up(S_S4O2);           // 眠四活二
-    if (n4s >= 1)             up(S_S4  );           // 冲(眠)四
-    if (n3o >= 1 && n3s >= 1) up(S_O3S3);           // 活三眠三
-    if (n3o >= 1 && n2o >= 1) up(S_O3O2);           // 活三活二
-	if (n3c >= 1)             up(S_CO3 );           // 连活三
-    if (n3o >= 1)             up(S_JO3 );           // 跳活三
-    if (n3s >= 2)             up(S_S3S3);           // 双眠三
-    if (n3s >= 1 && n2o >= 1) up(S_S3O2);           // 眠三活二
-    if (n2o >= 2)             up(S_O2O2);           // 双活二
-    if (n3s >= 1)             up(S_S3  );           // 眠三
-	if (n2c >= 1)             up(S_CO2 );           // 连活二
-    if (n2j >= 1)             up(S_JO2 );           // 跳一格的活二
-    if (n2o >= 1)             up(S_JJO2);           // 跳两格的活二
-
-    return best;
+    return 0;
 }
 
 
 constexpr i16 ps_dirs[4][2] = { { 1,0 },{ 0,1 },{ 1,1 },{ 1,-1 } };
-// 给空点打分
-template <cui16 SIZE>
+template <cui16 SIZE>   // 点打分
 inline i64 eval_point(ui8 (&board)[SIZE][SIZE], i16 x, i16 y, ui8 me)
 {
     if (cell_at<SIZE>(board, x, y, me) == 2) return 0;

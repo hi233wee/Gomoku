@@ -6,7 +6,7 @@
 inline sf::Font FONT;
 inline constexpr char PATH[] = "simkai.ttf";
 
-inline void load_font()
+inline void load_font()	// 加载字体
 {
 	if (!FONT.openFromFile(PATH))
 	{
@@ -14,7 +14,7 @@ inline void load_font()
 	}
 }
 
-inline void draw_text(sf::RenderWindow& window, const char* text)
+inline void draw_text(sf::RenderWindow& window, const char* text)	// 画左上角文字
 {
 	sf::Text sf_text(FONT, text, 27);
 	sf_text.setFillColor(sf::Color::Red);
