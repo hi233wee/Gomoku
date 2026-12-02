@@ -23,12 +23,10 @@ static constexpr ui16 AI_LIMIT = 17;
 static constexpr ui16 AI_TIME  = 777;
 
 
-template <cui16 SIZE>	// 初始化
+// 初始化
 inline void init_AI()
 {
-	init_zobrist<SIZE>();
-	init_levels<SIZE>();
-	init_vals<SIZE>();
+	init_zobrist();
 }
 
 
@@ -39,7 +37,7 @@ inline std::mt19937_64& ai_rng()	// 同分随机候选
 }
 
 
-template <cui16 SIZE>	// 打乱同分候选
+// 打乱同分候选
 inline void shuffle_ties(Move* list, i16 n)
 {
 	i16 i = 0;
@@ -54,16 +52,16 @@ inline void shuffle_ties(Move* list, i16 n)
 }
 
 
-template <cui16 SIZE>	// 最佳手优先
+// 最佳手优先
 inline void AI_put_first(Move(&list)[SIZE * SIZE], i16 n,  ui8 d)
 {
 	if (TTEntry* entry = tt_probe(g_key); entry && entry->depth >= d)	// 查表
 	{
-		ttx = entry->mx;
-		tty = entry->my;
+		g_ttx = entry->mx;
+		g_tty = entry->my;
 		for (i16 i = 0; i < n; ++i)
 		{
-			if (list[i].x == ttx && list[i].y == tty)
+			if (list[i].x == g_ttx && list[i].y == g_tty)
 			{
 				for (; i > 0; --i) { std::swap(list[i], list[i - 1]); }
 				return;
@@ -76,45 +74,45 @@ inline void AI_put_first(Move(&list)[SIZE * SIZE], i16 n,  ui8 d)
 }
 
 
-template <cui16 SIZE>	// 主函数
-inline sf::Vector2u AI(ui8 (&board)[SIZE][SIZE], cui8 me)
+// 主函数
+inline sf::Vector2u AI(cui8 me)
 {
 	timer_start<AI_TIME>();
 
 	Move list[SIZE * SIZE];
-	i16 n = gen_moves<SIZE>(board, me, AI_LIMIT, list);
+	i16 n = gen_moves(me, AI_LIMIT, list);
 	if (n <= 0) { return sf::Vector2u(0, 0); }
-	shuffle_ties<SIZE>(list, n);
+	shuffle_ties(list, n);
 
 	// if (AI_DEPTH <= 0) { return sf::Vector2u(list[0].x, list[0].y); }
 
-	eval_board<SIZE>(board, me);
-	hash_board<SIZE>(board);
+	eval_board(me);
+	hash_board();
 
 	for (ui8 d = 2; d <= AI_DEPTH; d += 2) // 迭代加深方便控时
 	{
-		AI_put_first<SIZE>(list, n, d);
+		AI_put_first(list, n, d);
 
 		i16 tmpi = 0;
 		i64 tmpv = -INF - d;
 
 		for (i16 i = 0; i < n && intime(); ++i)
 		{
-			do_move<SIZE>(board, list[i].x, list[i].y, me);
+			do_move(list[i].x, list[i].y, me);
 
 			if (check_win(list[i].x, list[i].y, me))
 			{
-				board[list[i].y][list[i].x] = 0;
+				bit_del(list[i].x, list[i].y);
 				return sf::Vector2u(list[i].x, list[i].y);
 			}
 			else
 			{
-				i64 v = -negamax<SIZE>(board, me == 1 ? 2 : 1,
+				i64 v = -negamax(me ^ 1,
 					-INF, -tmpv, d - 1, 1);
 				if (v > tmpv) { tmpv = v; tmpi = i; }
 			}
 
-			undo_move<SIZE>(board, list[i].x, list[i].y, me);
+			undo_move(list[i].x, list[i].y, me);
 		}
 		if (!intime()) { break; } // 不用 over_time()
 
@@ -125,4 +123,7 @@ inline sf::Vector2u AI(ui8 (&board)[SIZE][SIZE], cui8 me)
 
 	return sf::Vector2u(list[0].x, list[0].y); // 最佳都被换到 0
 }
-//   1. VCF: 只搜"冲四 -> 必应"这条强制线, 能穿 20~30 步, 补深度不够的洞
+// 待办:
+//   2. VCF: 只搜"冲四 -> 必应"这条强制线, 每步都是强制手, 能穿 20~30 步, 补深度不够的洞
+//   3. Quiescence: 叶子只搜强制手(冲四/活四)直到安静, 别在"还在打"的局面硬评估
+//   7. LMR: 排序靠后的手先按 depth-2 搜, 结果超过 alpha 再补搜, 省 20~30%

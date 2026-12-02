@@ -1,43 +1,35 @@
 #include <iostream>
 #include <cstring>
 
-typedef int i32;
-typedef short int i16;
-typedef const short int ci16;
-typedef unsigned char ui8;
-typedef unsigned short int ui16;
-typedef const unsigned char cui8;
-typedef const unsigned short int cui16;
+#include "TYPE.hpp"
+// SIZE 在这里面
 
-bool check_win(i16 x, i16 y, ui8 me); // 有人要用
+
+bool check_win(i16 x, i16 y, ui8 me);   // 有人要用
 
 #include "GUI.hpp"
 #include "TEXT.hpp"
 #include "AI.hpp"
 
-static constexpr cui16 SIZE = 15;       // SIZE * SIZE
-static constexpr cui16 CELL = 18<<1;    // 一个格子的像素
-static constexpr cui16 OFFSET = 32;     // 棋盘边上空的像素
 
-static ui8 board[SIZE][SIZE] = { 0 };   // 0 空 , 1 黑 , 2 白
 static ui16 step_x[SIZE * SIZE] = { 0 };
 static ui16 step_y[SIZE * SIZE] = { 0 };
 static ui16 step_count = 0;
-static ui8 turn = 1;
-static ui8 winner = 0; // 0没结束, 1黑, 2白
+static ui8 me = 0;              // 0 黑 , 1 白 , 2 空
+static ui8 winner = 0;          // 0 没结束, 1 黑, 2 白, 3 平
 
 
 int main()
 {
-    sf::RenderWindow window = get_window< SIZE, CELL, OFFSET>();
+    g_window = get_window();
 	load_font();
-    init_AI<SIZE>();
+    init_AI();
    
-    while (window.isOpen())
+    while (g_window.isOpen())
     {
-        while (auto event = window.pollEvent())
+        while (auto event = g_window.pollEvent())
         {
-            if (event->is<sf::Event::Closed>()) { window.close(); }
+            if (event->is<sf::Event::Closed>()) { g_window.close(); }
 
             if (auto* mouse = event->getIf<sf::Event::MouseButtonPressed>())
             {
@@ -49,14 +41,14 @@ int main()
 
                     if (!winner)
                     {
-                        if (gx >= 0 && gx < SIZE && gy >= 0 && gy < SIZE && board[gy][gx] == 0)
+                        if (gx >= 0 && gx < SIZE && gy >= 0 && gy < SIZE && bit_at(gx, gy) == 2)
                         {
-                            board[gy][gx] = turn;
+							bit_put(gx, gy, me);
                             step_x[step_count] = gx;
                             step_y[step_count] = gy;
                             ++step_count;
-                            if (check_win(gx, gy, turn)) { winner = turn; }
-                            turn = turn == 1 ? 2 : 1;
+                            if (check_win(gx, gy, me)) { winner = me + 1; }
+                            me ^= 1;
                         }
                     }
 
@@ -65,12 +57,10 @@ int main()
                         // 重置
                         if (gy == 2)
                         {
-                            memset(board, 0, sizeof(board));
+                            memset( board, 0, sizeof(board));
                             memset(step_x, 0, sizeof(step_x));
                             memset(step_y, 0, sizeof(step_y));
-                            step_count = 0;
-                            turn = 1;
-                            winner = 0;
+                            step_count = me = winner = 0;
                         }
 
                         // 撤销
@@ -79,8 +69,8 @@ int main()
                             if (step_count > 0)
                             {
                                 --step_count;
-                                board[step_y[step_count]][step_x[step_count]] = 0;
-                                turn = turn == 1 ? 2 : 1;
+								bit_del(step_x[step_count], step_y[step_count]);
+								me ^= 1;
                                 winner = 0;
                             }
 						}
@@ -88,13 +78,13 @@ int main()
                         // AI
 					    if (gy == 6 && !winner)
 						{
-                            sf::Vector2u ai_move = AI<SIZE>(board, turn);
-                            board[ai_move.y][ai_move.x] = turn;
+                            sf::Vector2u ai_move = AI(me);
+                            bit_put(ai_move.x, ai_move.y, me);
                             step_x[step_count] = ai_move.x;
                             step_y[step_count] = ai_move.y;
                             ++step_count;
-                            if (check_win(ai_move.x, ai_move.y, turn)) { winner = turn; }
-                            turn = turn == 1 ? 2 : 1;
+                            if (check_win(ai_move.x, ai_move.y, me)) { winner = me + 1; }
+                            me ^= 1;
                         }
                     }
 
@@ -103,57 +93,54 @@ int main()
             }
         }
 
-        draw_screen<SIZE, CELL, OFFSET>(window, board);
+        draw_screen();
 
-        auto mousePos = sf::Mouse::getPosition(window);
+        auto mousePos = sf::Mouse::getPosition(g_window);
         i16 gx = static_cast<i16>(std::round((mousePos.x - OFFSET) / static_cast<double>(CELL)));
         i16 gy = static_cast<i16>(std::round((mousePos.y - OFFSET) / static_cast<double>(CELL)));
-        if (!winner && gx >= 0 && gx < SIZE && gy >= 0 && gy < SIZE && board[gy][gx] == 0)
+        if (!winner && gx >= 0 && gx < SIZE && gy >= 0 && gy < SIZE && bit_at(gx, gy) == 2)
         {
-            draw_stone<CELL, OFFSET>(window, gx, gy, turn);
+            draw_stone(gx, gy, me);
         }
 
         if (winner)
         {
-            draw_text(window, winner == 3 ? "Draw!" : winner == 1 ? "Black wins!" : "White wins!");
+            draw_text(winner == 3 ? "Draw!" : winner == 1 ? "Black wins!" : "White wins!");
         }
 
-        window.display();
+        g_window.display();
     }
 
     return 0;
 }
 
 
-constexpr i16 dirs[4][2] = { { 1,0 },{ 0,1 },{ 1,1 },{ 1,-1 } };
 bool check_win(i16 x, i16 y, ui8 me)
 {
-    for (auto& d : dirs)
+    for (i16 d = 0; d < 4; ++d)
     {
-        ui8 cnt = 1, nx, ny;
-        i16 dx = d[0], dy = d[1];
-        for (ui8 i = 1; i < 5; ++i)
+        i16 n = 1;
+
+        for (i16 k = 1; k < 5; ++k)
         {
-            nx = x + dx * i;
-            ny = y + dy * i;
-            if (nx >= 0 && nx < SIZE && ny >= 0 && ny < SIZE && board[ny][nx] == me)
-            {
-                cnt++;
-            }
-            else { break; }
+            i16 nx = x + g_dirs[d][0] * k;
+            i16 ny = y + g_dirs[d][1] * k;
+            if (nx < 0 || nx >= SIZE || ny < 0 || ny >= SIZE) { break; }
+            if (bit_at(nx, ny) != me) { break; }
+            ++n;
         }
-        for (ui8 i = 1; i < 5; ++i)
+        for (i16 k = 1; k < 5; ++k)
         {
-            nx = x - dx * i;
-            ny = y - dy * i;
-            if (nx >= 0 && nx < SIZE && ny >= 0 && ny < SIZE && board[ny][nx] == me)
-            {
-                cnt++;
-            }
-            else { break; }
+            i16 nx = x - g_dirs[d][0] * k;
+            i16 ny = y - g_dirs[d][1] * k;
+            if (nx < 0 || nx >= SIZE || ny < 0 || ny >= SIZE) { break; }
+            if (bit_at(nx, ny) != me) { break; }
+            ++n;
         }
 
-        if (cnt >= 5) { return true; }
+        if (n >= 5) { return true; }
     }
+
     return false;
 }
+// 可以把交互放在一个头

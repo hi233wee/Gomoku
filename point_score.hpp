@@ -1,63 +1,9 @@
 #pragma once
 
+#include "DEF.hpp"
+#include "GLOBAL.hpp"
+
 #include <algorithm>
-
-typedef short int i16;
-typedef long long i64;
-typedef const short int ci16;
-typedef unsigned char ui8;
-typedef unsigned short int ui16;
-typedef const unsigned char cui8;
-typedef const unsigned short int cui16;
-
-
-enum Level  // 棋型等级
-{
-    LV_NONE = 0,
-    LV_JJO2, LV_JO2, LV_CO2,         // 跳两格 / 跳一格 / 连
-    LV_S3,                           // 眠三 (不分跳连)
-    LV_JO3, LV_CO3,                  // 跳活三 / 连活三
-    LV_S4,  LV_O4,  LV_5
-};
-
-// 组合分
-constexpr i64 S_5    = 77'777'777'777;   // 五连       // 直接赢
-constexpr i64 S_O4   =  7'777'777'777;   // 活四       // 一强
-constexpr i64 S_S4S4 =  7'777'777'777;   // 双眠四     // 一强
-constexpr i64 S_S4O3 =     77'777'777;   // 眠四活三   // 先中后强
-constexpr i64 S_O3O3 =     17'777'777;   // 双活三     // 先弱后强
-constexpr i64 S_S4S3 =      3'777'777;   // 眠四眠三   // 先中后中
-constexpr i64 S_S4O2 =      1'777'777;   // 眠四活二   // 先中后弱
-constexpr i64 S_S4   =        777'777;   // 冲(眠)四   // 一中
-constexpr i64 S_O3S3 =         77'777;   // 活三眠三   // 先弱后中
-constexpr i64 S_O3O2 =         37'777;   // 活三活二   // 先弱后弱
-constexpr i64 S_CO3  =          7'777;   // 连活三     // 一弱
-constexpr i64 S_JO3  =          6'777;   // 跳活三     // 一弱
-constexpr i64 S_S3S3 =          3'777;   // 双眠三     // 后置两中
-constexpr i64 S_S3O2 =          1'777;   // 眠三活二   // 后置一中一弱
-constexpr i64 S_S3   =            377;   // 眠三       // 后置一中攻
-constexpr i64 S_O2O2 =            177;   // 双活二     // 后置两弱
-constexpr i64 S_CO2  =             37;   // 连活二     // 后置一弱攻
-constexpr i64 S_JO2  =             17;   // 跳一格的活二
-constexpr i64 S_JJO2 =              7;   // 跳两格的活二
-// 强不可打断, 先中可被 中+堵 打断, 弱可被中打断
-
-
-inline Level* g_levels[4] = { nullptr };
-
-template <cui16 SIZE>   // 点四向棋型变量初始化
-inline void init_levels()
-{
-    for (ui8 i = 0; i < 4; ++i) { g_levels[i] = new Level[SIZE * SIZE](); }
-}
-
-
-template <cui16 SIZE>   // 0 空 , 1 我方 , 2 敌方或越界
-inline ui8 cell_at(ui8 (&board)[SIZE][SIZE], i16 x, i16 y, ui8 me)
-{
-    if (x < 0 || x >= SIZE || y < 0 || y >= SIZE) return 2;
-    return board[y][x] == 0 ? 0 : (board[y][x] == me ? 1 : 2);
-}
 
 
 inline Level enlevel(ui8* window, i16 bad, i16 cnt) // 判断窗口棋型
@@ -95,15 +41,15 @@ inline Level enlevel(ui8* window, i16 bad, i16 cnt) // 判断窗口棋型
 }
 
 
-template <cui16 SIZE>   // 判断这条线属于什么型
-inline Level line_level(ui8 (&board)[SIZE][SIZE], i16 x, i16 y, i16 dx, i16 dy, ui8 me)
+// 判断这条线属于什么型
+inline Level line_level(i16 x, i16 y, i16 dx, i16 dy, ui8 me)
 {
     ui8 windows[9] = { 0 }; // 总共九个格
     ui8 bad = 0, cnt = 0;
 
     for (i16 p = -4; p <= 4; ++p)
     {
-        ui8 c = cell_at<SIZE>(board, x + dx * p, y + dy * p, me);
+        ui8 c = cell_at(x + dx * p, y + dy * p, me);
         windows[p + 4] = c;
 
         if (p <= 1)
@@ -174,24 +120,23 @@ inline i64 combo_score(const Level (&L)[4]) // 四个方向组合分
 }
 
 
-constexpr i16 ps_dirs[4][2] = { { 1,0 },{ 0,1 },{ 1,1 },{ 1,-1 } };
-template <cui16 SIZE>   // 点打分
-inline i64 eval_point(ui8 (&board)[SIZE][SIZE], i16 x, i16 y, ui8 me)
+// 点打分
+inline i64 eval_point(i16 x, i16 y, ui8 me)
 {
-    if (cell_at<SIZE>(board, x, y, me) == 2) return 0;
-	bool has_stone = board[y][x];
+    if (cell_at(x, y, me) == 2) return 0;
+	bool has_stone = (bit_at(x, y) != 2);
 
-    if (!has_stone) { board[y][x] = me; }
+    if (!has_stone) { bit_put(x, y, me); }
 
     Level L[4] = {};
 
     for (i16 d = 0; d < 4; ++d)
     {
-        L[d] = line_level<SIZE>(board, x, y, ps_dirs[d][0], ps_dirs[d][1], me);
-        if (has_stone) { g_levels[d][x + y * SIZE] = L[d]; }
+        L[d] = line_level(x, y, g_dirs[d][0], g_dirs[d][1], me);
+        if (has_stone) { point_levels[d][x + y * SIZE] = L[d]; }
     }
 
-    if (!has_stone) { board[y][x] = 0; }
+    if (!has_stone) { bit_del(x, y); }
 
     return combo_score(L);
 }

@@ -3,6 +3,8 @@
 #include <SFML/Graphics.hpp>
 #include <iostream>
 
+#include "WINDOW.hpp"
+
 inline sf::Font FONT;
 inline constexpr char PATH[] = "simkai.ttf";
 
@@ -14,7 +16,7 @@ inline void load_font()	// 加载字体
 	}
 }
 
-inline void draw_text(sf::RenderWindow& window, const char* text)	// 画左上角文字
+inline void draw_text(const char* text)	// 画左上角文字
 {
 	sf::Text sf_text(FONT, text, 27);
 	sf_text.setFillColor(sf::Color::Red);
@@ -22,5 +24,5 @@ inline void draw_text(sf::RenderWindow& window, const char* text)	// 画左上�
 	sf_text.setOutlineColor(sf::Color::Black);
 	sf_text.setOutlineThickness(2);
 
-	window.draw(sf_text);
+	g_window.draw(sf_text);
 }

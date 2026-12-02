@@ -1,51 +1,49 @@
 #pragma once
 
+#include <bit>
+
 #include "point_score.hpp"
 
 constexpr double Mine_W = 1.0;
 constexpr double  Opp_W = 0.9; // 暂时先这样
 
 
-struct Move	// 候选点
+// 候选点生成
+inline i16 gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
 {
-	i16 x = 0;
-	i16 y = 0;
-	i64 score = 0;
-};
+	ui64 cand[SIZE] = {};	// 候选位图, 每行一份
 
-
-template <cui16 SIZE>	// 判断周围 r 格内是否有棋
-inline bool near_stone(ui8 (&board)[SIZE][SIZE], i16 x, i16 y, i16 r = 2)
-{
-	for (i16 dy = -r; dy <= r; ++dy)
+	for (i16 y = 0; y < SIZE; ++y)	// 扫全盘: 有子的地方把五格模版铺进上下三行
 	{
-		for (i16 dx = -r; dx <= r; ++dx)
+		ui64 occ = board[0][y] | board[1][y];
+
+		while (occ)
 		{
-			i16 nx = x + dx, ny = y + dy;
-			if (nx >= 0 && nx < SIZE && ny >= 0 && ny < SIZE && board[ny][nx])
+			i16 x = static_cast<i16>(std::countr_zero(occ));
+			occ &= occ - 1;
+
+			ui64 m = g_mask5.v[x];
+
+			for (i16 yy = (y > 2 ? y - 2 : 0); yy <= (y < SIZE - 3 ? y + 2 : SIZE - 1); ++yy)
 			{
-				return true;
+				cand[yy] |= m;
 			}
 		}
 	}
-	return false;
-}
 
-
-template <cui16 SIZE>	// 候选点生成
-inline i16 gen_moves(ui8 (&board)[SIZE][SIZE], ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
-{
 	i16 n = 0;
 
 	for (i16 y = 0; y < SIZE; ++y)
 	{
-		for (i16 x = 0; x < SIZE; ++x)
-		{
-			if (board[y][x]) continue;
-			if (!near_stone<SIZE>(board, x, y)) continue;
+		ui64 bits = cand[y] & ~(board[0][y] | board[1][y]);	// 只留空格
 
-			i64 mine = eval_point<SIZE>(board, x, y, me);
-			i64 opp  = eval_point<SIZE>(board, x, y, me == 1 ? 2 : 1);
+		while (bits)
+		{
+			i16 x = static_cast<i16>(std::countr_zero(bits));
+			bits &= bits - 1;
+
+			i64 mine = eval_point(x, y, me);
+			i64 opp  = eval_point(x, y, me ^ 1);
 
 			i64 s;
 			if (mine >= S_5)     s = S_5 << 7;	// 防止去堵 4
@@ -61,7 +59,7 @@ inline i16 gen_moves(ui8 (&board)[SIZE][SIZE], ui8 me, cui16 limit, Move (&out)[
 	if (n == 0)
 	{
 		i16 cx = SIZE / 2, cy = SIZE / 2;
-		if (board[cy][cx] == 0)	// 空盘:下天元
+		if (bit_at(cx, cy) == 2)	// 空盘:下天元
 		{
 			out[0].x = cx;
 			out[0].y = cy;

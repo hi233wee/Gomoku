@@ -56,5 +56,14 @@
     <ClInclude Include="try_move.hpp">
       <Filter>头文件\AI</Filter>
     </ClInclude>
+    <ClInclude Include="TYPE.hpp">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="DEF.hpp">
+      <Filter>头文件</Filter>
+    </ClInclude>
+    <ClInclude Include="GLOBAL.hpp">
+      <Filter>头文件</Filter>
+    </ClInclude>
   </ItemGroup>
 </Project>

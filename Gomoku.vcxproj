@@ -157,13 +157,16 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="AI.hpp" />
+    <ClInclude Include="DEF.hpp" />
     <ClInclude Include="gen_moves.hpp" />
+    <ClInclude Include="GLOBAL.hpp" />
     <ClInclude Include="hash.hpp" />
     <ClInclude Include="search.hpp" />
     <ClInclude Include="point_score.hpp" />
     <ClInclude Include="TEXT.hpp" />
     <ClInclude Include="try_move.hpp" />
     <ClInclude Include="tt.hpp" />
+    <ClInclude Include="TYPE.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

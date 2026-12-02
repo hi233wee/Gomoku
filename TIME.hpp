@@ -1,35 +1,29 @@
 #pragma once
 
+#include "GLOBAL.hpp"
+
 #include <chrono>
-
-typedef unsigned short int ui16;
-typedef unsigned long long ui64;
-using Clock = std::chrono::steady_clock;
-
-inline bool OVER_TIME = false;
-inline Clock::time_point g_time_limit = Clock::now();
-inline ui16 g_nodes = 0;	// 访问次数
 
 
 inline bool intime()	// 根用
 {
-    return !OVER_TIME; // 防止出来之后才超时被跳过
+    return !g_overtime; // 防止出来之后才超时被跳过
 }
 
 
 inline bool over_time()	// 枝用
 {
 	// 每个节点都查就太费时
-    if (++g_nodes & 1023) { return OVER_TIME; }
+    if (++g_nodes & 1023) { return g_overtime; }
 	g_nodes = 0;
-	if (Clock::now() > g_time_limit) { OVER_TIME = true; }
-	return OVER_TIME;
+	if (Clock::now() > g_time_limit) { g_overtime = true; }
+	return g_overtime;
 }
 
 
 template<ui16 AI_TIME>	// 初始化
 inline void timer_start()
 {
-	OVER_TIME = false;
+	g_overtime = false;
 	g_time_limit = Clock::now() + std::chrono::milliseconds(AI_TIME);
 }
