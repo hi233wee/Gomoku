@@ -6,77 +6,103 @@
 #include <algorithm>
 
 
-inline Level enlevel(ui8* window, i16 bad, i16 cnt) // 判断窗口棋型
+// 6 格窗口判型 (编译期版)
+constexpr Level enlevel_calc(const ui8* w)
 {
-    if (bad || cnt < 2) { return LV_NONE; }
-    if (cnt == 5 && (window[0] == 1) ^ (window[5] == 1)) { return LV_5; }   // 长连的有窗口是 5
+    for (i16 i = 1; i <= 4; ++i) { if (w[i] == 2) { return LV_NONE; } } // 中间四格有敌
+    i16 cnt = 0;
+    for (i16 i = 0; i < 6; ++i) { if (w[i] == 1) { ++cnt; } }
+
+    if (cnt < 2) { return LV_NONE; }
+    if (cnt == 5 && (w[0] == 1) ^ (w[5] == 1)) { return LV_5; }
     if (cnt == 5) { return LV_S4; }
 
-    if (window[0] || window[5])
+    if (w[0] || w[5])
     {
-        if (window[0] == window[5]) { return LV_NONE; }
-        // 两头堵是死
-        // 两头都是自己的
-        // 不是空得太多
-        // 就是是四, 在其他窗口有判断
+        if (w[0] == w[5]) { return LV_NONE; }
         else if (cnt == 4) { return LV_S4; }
         else if (cnt == 3) { return LV_S3; }
-        // 一端有自己的也算
     }
     else
     {
         if (cnt == 4) { return LV_O4; }
-        else if (cnt == 3) {
-            return (window[1] == 1) && (window[4] == 1) ? LV_JO3 : LV_CO3;
-        }
+        else if (cnt == 3) { return (w[1] == 1) && (w[4] == 1) ? LV_JO3 : LV_CO3; }
         else if (cnt == 2)
         {
-                 if (window[1] == 1 && window[4] == 1) { return LV_JJO2; }
-            else if (window[1] == 1 && window[2] == 1) { return LV_CO2; }
-            else if (window[3] == 1 && window[4] == 1) { return LV_CO2; }
+                 if (w[1] == 1 && w[4] == 1) { return LV_JJO2; }
+            else if (w[1] == 1 && w[2] == 1) { return LV_CO2; }
+            else if (w[3] == 1 && w[4] == 1) { return LV_CO2; }
             else { return LV_JO2; }
         }
     }
     return LV_NONE;
 }
 
+// 6 格窗口到线型的表
+struct EnlevelTable
+{
+    Level v[1 << 12] = {};
+
+    constexpr EnlevelTable()
+    {
+        for (i16 idx = 0; idx < (1 << 12); ++idx)
+        {
+            ui8 w[6] = {};
+            bool ok = true;
+
+            for (i16 i = 0; i < 6; ++i)
+            {
+                w[i] = static_cast<ui8>((idx >> (i * 2)) & 3);
+                if (w[i] == 3) { ok = false; }
+            }
+
+            v[idx] = ok ? enlevel_calc(w) : LV_NONE;
+        }
+    }
+};
+inline constexpr EnlevelTable g_enlevel;
+
+// 移位算下标
+constexpr i16 enlevel_index(const ui8* w)
+{
+    return w[0] | (w[1] << 2) | (w[2] << 4) | (w[3] << 6) | (w[4] << 8) | (w[5] << 10);
+}
+
+// 6 格窗口判型
+constexpr Level enlevel(const ui8* window)
+{
+    return g_enlevel.v[enlevel_index(window)];
+}
+
 
 // 判断这条线属于什么型
 inline Level line_level(i16 x, i16 y, i16 dx, i16 dy, ui8 me)
 {
-    ui8 windows[9] = { 0 }; // 总共九个格
-    ui8 bad = 0, cnt = 0;
+    i16 lo = -4, hi = 4;
+    line_span(lo, hi, x, y, dx, dy);
 
-    for (i16 p = -4; p <= 4; ++p)
+    ui8 windows[9];
+    for (i16 k = 0; k < 9; ++k) { windows[k] = 2; }
+
+    for (i16 p = lo; p <= hi; ++p)
     {
-        ui8 c = cell_at(x + dx * p, y + dy * p, me);
-        windows[p + 4] = c;
-
-        if (p <= 1)
-        {
-            if (c == 2 && p > -4 && p < 1) { ++bad; }
-            if (c == 1) { ++cnt; }
-        }
+        ui8 c = bit_at(x + dx * p, y + dy * p);
+        windows[p + 4] = (c == 2) ? 0 : (c == me ? 1 : 2);
     }
 
     Level best = LV_NONE;
 
     for (i16 i = 0; i < 4; ++i) // 线性扫描窗口
     {
-        best = std::max(best, enlevel(windows + i, bad, cnt));
+        best = std::max(best, enlevel(windows + i));
         if (best == LV_5) { return LV_5; }
-
-		if (i == 3) { break; }
-        if (windows[i    ] == 1) { --cnt; }
-        if (windows[i + 1] == 2) { --bad; }
-        if (windows[i + 5] == 2) { ++bad; }
-        if (windows[i + 6] == 1) { ++cnt; }
     }
     return best;
 }
 
 
-inline i64 combo_score(const Level (&L)[4]) // 四个方向组合分
+// 四个方向组合分 (编译期版)
+inline constexpr i64 combo_score_calc(const Level (&L)[4])
 {
     i16 n4s = 0, n4o = 0, n3o = 0, n3c = 0, n3s = 0, n2o = 0, n2c = 0, n2j = 0;
 
@@ -120,23 +146,63 @@ inline i64 combo_score(const Level (&L)[4]) // 四个方向组合分
 }
 
 
-// 点打分
+// 四个方向等级到组合分的表
+struct ComboTable
+{
+    i64 v[10000] = {};
+
+    constexpr ComboTable()
+    {
+        for (i16 a = 0; a < 10; ++a)
+        for (i16 b = 0; b < 10; ++b)
+        for (i16 c = 0; c < 10; ++c)
+        for (i16 d = 0; d < 10; ++d)
+        {
+            Level L[4] = { static_cast<Level>(a), static_cast<Level>(b),
+                           static_cast<Level>(c), static_cast<Level>(d) };
+            v[a + b * 10 + c * 100 + d * 1000] = combo_score_calc(L);
+        }
+    }
+};
+inline constexpr ComboTable g_combo;
+
+// 四个方向组合分
+constexpr i64 combo_score(const Level (&L)[4])
+{
+    return g_combo.v[L[0] + L[1] * 10 + L[2] * 100 + L[3] * 1000];
+}
+
+
+// 有子点打分 (初始化用)
 inline i64 eval_point(i16 x, i16 y, ui8 me)
 {
-    if (cell_at(x, y, me) == 2) return 0;
-	bool has_stone = (bit_at(x, y) != 2);
-
-    if (!has_stone) { bit_put(x, y, me); }
-
-    Level L[4] = {};
+    if (bit_at(x, y) != me) { return 0; }
 
     for (i16 d = 0; d < 4; ++d)
     {
-        L[d] = line_level(x, y, g_dirs[d][0], g_dirs[d][1], me);
-        if (has_stone) { point_levels[d][x + y * SIZE] = L[d]; }
+        point_levels[x + y * SIZE][d] = line_level(x, y, g_dirs[d][0], g_dirs[d][1], me);
     }
 
-    if (!has_stone) { bit_del(x, y); }
+    return point_val[x + y * SIZE] = combo_score(point_levels[x + y * SIZE]);
+}
+// 空点打分 (初始化用)
+inline void eval_empty(i16 x, i16 y)
+{
+    if (bit_at(x, y) != 2) { return; }
 
-    return combo_score(L);
+    bit_put(x, y, 0);
+    for (i16 d = 0; d < 4; ++d)
+    {
+        empty_levels[0][x + y * SIZE][d] = line_level(x, y, g_dirs[d][0], g_dirs[d][1], 0);
+    }
+    bit_del(x, y);
+    bit_put(x, y, 1);
+    for (i16 d = 0; d < 4; ++d)
+    {
+        empty_levels[1][x + y * SIZE][d] = line_level(x, y, g_dirs[d][0], g_dirs[d][1], 1);
+    }
+    bit_del(x, y);
+
+    empty_val[0][x + y * SIZE] = combo_score(empty_levels[0][x + y * SIZE]);
+    empty_val[1][x + y * SIZE] = combo_score(empty_levels[1][x + y * SIZE]);
 }

@@ -167,6 +167,7 @@
     <ClInclude Include="try_move.hpp" />
     <ClInclude Include="tt.hpp" />
     <ClInclude Include="TYPE.hpp" />
+    <ClInclude Include="WINDOW.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

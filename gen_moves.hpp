@@ -1,19 +1,31 @@
 #pragma once
 
-#include <bit>
-
+#include "GLOBAL.hpp"
 #include "point_score.hpp"
 
-constexpr double Mine_W = 1.0;
-constexpr double  Opp_W = 0.9; // 暂时先这样
+#include <algorithm>
+#include <bit>
 
 
-// 候选点生成
-inline i16 gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
+// 五格模版 (贴边截断)
+struct Mask5Table
 {
-	ui64 cand[SIZE] = {};	// 候选位图, 每行一份
+    ui64 v[SIZE] = {};
 
-	for (i16 y = 0; y < SIZE; ++y)	// 扫全盘: 有子的地方把五格模版铺进上下三行
+    constexpr Mask5Table()
+    {
+        for (i16 x = 0; x < SIZE; ++x)
+            for (i16 i = (x > 1 ? x - 2 : 0); i <= (x < SIZE - 2 ? x + 2 : SIZE - 1); ++i)
+                v[x] |= (1ull << i);
+    }
+};
+inline constexpr Mask5Table g_mask5;
+
+
+// 生成候选位图
+inline void gen_cand(ui64(&cand)[SIZE])
+{
+	for (i16 y = 0; y < SIZE; ++y)	// 有子的地方把五格模版铺进上下五行
 	{
 		ui64 occ = board[0][y] | board[1][y];
 
@@ -30,6 +42,16 @@ inline i16 gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
 			}
 		}
 	}
+}	// 可以在 do_move 那不撤销更新
+
+
+// 候选点生成
+inline i16 gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
+{
+	ui64 cand[SIZE] = {};
+	ui64 score[SIZE * SIZE] = {};
+
+	gen_cand(cand);
 
 	i16 n = 0;
 
@@ -42,16 +64,17 @@ inline i16 gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
 			i16 x = static_cast<i16>(std::countr_zero(bits));
 			bits &= bits - 1;
 
-			i64 mine = eval_point(x, y, me);
-			i64 opp  = eval_point(x, y, me ^ 1);
+			i64 mine = empty_val[me][y * SIZE + x];
+			i64 opp  = empty_val[me ^ 1][y * SIZE + x];
 
 			i64 s;
-			if (mine >= S_5)     s = S_5 << 7;	// 防止去堵 4
-			else                 s = static_cast<i64>(mine * Mine_W + opp * Opp_W);
+			if (mine >= S_5) { s = S_5 << 7; }	// 防止去堵 4
+			else if (opp <= S_5 && mine >= S_O4) { s = S_O4 << 7; }
+			else { s = static_cast<i64>(mine * Mine_W + opp * Opp_W); }
 
 			out[n].x = x;
 			out[n].y = y;
-			out[n].score = s;
+			score[n] = s;
 			++n;
 		}
 	}
@@ -75,13 +98,14 @@ inline i16 gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
 		i16 best = i;
 		for (i16 j = i + 1; j < n; ++j)
 		{
-			if (out[j].score > out[best].score) best = j;
+			if (score[j] > score[best]) { best = j; }
 		}
 		if (best != i)
 		{
 			Move t = out[i];
 			out[i] = out[best];
 			out[best] = t;
+			score[best] = score[i];
 		}
 	}
 

@@ -5,10 +5,12 @@
 
 #include "WINDOW.hpp"
 
+
 inline sf::Font FONT;
 inline constexpr char PATH[] = "simkai.ttf";
 
-inline void load_font()	// 加载字体
+// 加载字体
+inline void load_font()
 {
 	if (!FONT.openFromFile(PATH))
 	{
@@ -16,7 +18,8 @@ inline void load_font()	// 加载字体
 	}
 }
 
-inline void draw_text(const char* text)	// 画左上角文字
+// 画左上角文字
+inline void draw_text(const char* text)
 {
 	sf::Text sf_text(FONT, text, 27);
 	sf_text.setFillColor(sf::Color::Red);

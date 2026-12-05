@@ -2,12 +2,11 @@
 
 #include "GLOBAL.hpp"
 #include "WINDOW.hpp"
+#include "TEXT.hpp"
 
 #include <SFML/Graphics.hpp>
 #include <iostream>
 #include <cmath>
-
-#include "TEXT.hpp"
 
 
 inline constexpr sf::Color board_color = sf::Color(220, 180, 120);
@@ -20,13 +19,15 @@ inline constexpr cui16 OFFSET = (77 - 7) >> 1;                   // 棋盘边上
 inline constexpr cui16 SIDE   = OFFSET * 2 + CELL * (SIZE - 1);  // 棋盘像素宽
 
 
-inline sf::RenderWindow get_window()    // 获取窗口
+// 获取窗口
+inline sf::RenderWindow get_window()
 {
     return sf::RenderWindow(sf::VideoMode(sf::Vector2u(SIDE + BAR_W, SIDE)), "Gomoku");
 }
 
 
-inline void draw_line() // 画棋盘线
+// 画棋盘线
+inline void draw_line()
 {
     for (ui16 i = 0; i < SIZE; i++)
     {
@@ -45,7 +46,8 @@ inline void draw_line() // 画棋盘线
 }
 
 
-inline void draw_stone(i16 x, i16 y, ui8 color) // 画棋子
+// 画棋子
+inline void draw_stone(i16 x, i16 y, ui8 color)
 {
     static sf::CircleShape piece(CELL / 2 - 2); // 半径
 
@@ -58,7 +60,8 @@ inline void draw_stone(i16 x, i16 y, ui8 color) // 画棋子
 }
 
 
-inline void draw_bar()  // 画功能区
+// 画功能区
+inline void draw_bar()
 {
     static sf::RectangleShape bar(sf::Vector2f(BAR_W, SIDE));
     bar.setPosition(sf::Vector2f(SIDE, 0));
@@ -67,7 +70,8 @@ inline void draw_bar()  // 画功能区
 }
 
 
-inline sf::Vector2f draw_button(ui8 idx)    // 画按钮背景  对齐网格  返回中心
+// 画按钮背景  对齐网格  返回中心
+inline sf::Vector2f draw_button(ui8 idx)
 {
     constexpr float W = (BAR_W / CELL - 1) * CELL - 7;
     constexpr float H = CELL - 7;
@@ -86,7 +90,8 @@ inline sf::Vector2f draw_button(ui8 idx)    // 画按钮背景  对齐网格  �
 }
 
 
-inline void reset_button()  // 画重置按钮
+// 画重置按钮
+inline void reset_button()
 {
     sf::Vector2f c = draw_button(1);
 
@@ -120,7 +125,8 @@ inline void reset_button()  // 画重置按钮
 }
 
 
-inline void undo_button()   // 画撤销按钮
+// 画撤销按钮
+inline void undo_button()
 {
     sf::Vector2f c = draw_button(2);
 
@@ -134,7 +140,8 @@ inline void undo_button()   // 画撤销按钮
 }
 
 
-inline void AI_button() // 画 AI 按钮
+// 画 AI 按钮
+inline void AI_button()
 {
     sf::Vector2f c = draw_button(3);
 
@@ -148,7 +155,8 @@ inline void AI_button() // 画 AI 按钮
 }
 
 
-inline void draw_screen()   // 画整个屏幕
+// 画整个屏幕
+inline void draw_screen()
 {
     g_window.clear(board_color);
 

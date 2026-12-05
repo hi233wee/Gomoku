@@ -8,131 +8,182 @@
 #include "try_move.hpp"
 #include "TIME.hpp"
 
-
-// search_move 要用
-inline i64 negamax(ui8 me, i64 alpha, i64 beta, ui8 depth, ui8 ply);
+#include <algorithm>
 
 
-// 搜一手, 返回是否剪枝
-inline bool search_move(ui8 me, i64& alpha, i64& beta, ui8 depth, ui8 ply,
-	i16 x, i16 y, Move& best, bool& nobigger, bool pvs)
+// 封装搜索上下文
+struct Node
 {
-	if (bit_at(x, y) != 2) { return false; }
-
-	bit_put(x, y, me);
-
-	if (check_win(x, y, me))
+	struct Best	// 最佳点
 	{
-		bit_del(x, y);
-		best.score = INF - ply;
-		best.x = x;
-		best.y = y;
-		return true;	// 早点赢好
-	}
+		i16 x = 0;
+		i16 y = 0;
+		i64 score = -INF;
+		Best() = default;
+		Best(ui8 ply) : score(-INF + ply) {}
+	};
+	Best best;
+	i64  alpha = -INF;
+	i64  beta = INF;
+	Move tt;				// 置换表给的手
+	Move list[SIZE * SIZE];	// 生成的手
+	ui8  me = 2;
+	ui8  depth = -1;
+	ui8  ply = -1;
+	bool nobigger = false;	// 有没有涨过 alpha
+	bool pvs = false;		// 搜过全窗
+	bool cut = false;		// 剪枝了
+	Node() = default;
+	Node(ui8 ply) : best(ply) {}
+};
+// 搜索上下文
+inline Node node[AI_DEPTH + 7];
 
-	do_move(x, y, me);
+
+inline i64 negamax(Node& nd);
+
+// 搜一手
+inline void search_move(Node& nd, i16 x, i16 y)
+{
+	if (bit_at(x, y) != 2) { return; }
+
+	if (AI_check_win(x, y, nd.me))
+	{
+		nd.best.score = INF - nd.ply;
+		nd.best.x = x;
+		nd.best.y = y;
+		nd.cut = true;
+		return;	// 早点赢好
+	}
 
 	i64 v;
-	if (!pvs)	// 第一手全窗，空窗白搜
+
+	Node& ch = node[nd.ply + 1];
+	ch.me = nd.me ^ 1;
+	ch.depth = nd.depth - 1;
+	ch.ply = nd.ply + 1;
+
+	do_move(x, y, nd.me);
+
+	if (!nd.pvs)	// 第一手全窗, 之后空窗白搜
 	{
-		v = -negamax(me ^ 1,
-			-beta, -alpha, depth - 1, ply + 1);
+		ch.alpha = -nd.beta;
+		ch.beta = -nd.alpha;
+		v = -negamax(ch);
+		nd.pvs = true;
 	}
-	else        // 空窗口试探
+	else
 	{
-		v = -negamax(me ^ 1,
-			-alpha - 1, -alpha, depth - 1, ply + 1);
-		if (v > alpha && v < beta)
+		ch.alpha = -nd.alpha - 1;
+		ch.beta = -nd.alpha;
+		v = -negamax(ch);
+
+		if (v > nd.alpha && v < nd.beta)
 		{
-			v = -negamax(me ^ 1,
-				-beta, -alpha, depth - 1, ply + 1);
+			ch.alpha = -nd.beta;
+			ch.beta = -nd.alpha;
+			v = -negamax(ch);
 		}
 	}
 
-	undo_move(x, y, me);
+	undo_move(x, y, nd.me);
 
-	if (v > best.score) { best.score = v; best.x = x; best.y = y; }
-	if (v > alpha) { alpha = v; nobigger = false; }
-	if (alpha >= beta) { return true; }
-	// alpha : 我能得到的分数下界
-	//  beta : 对手能让我得到的分数上界
-	// 剪枝: 如果 alpha >= beta, 说明对手在之前有更好的选择
-
-	return false;
+	if (v > nd.best.score)
+	{
+		nd.best.score = v;
+		nd.best.x = x;
+		nd.best.y = y;
+	}
+	if (v > nd.alpha)
+	{
+		nd.alpha = v;
+		nd.nobigger = false;
+	}
+	if (nd.alpha >= nd.beta) { nd.cut = true; }
 }
 
 
-// 最佳手优先
-inline bool put_first(Move(&list)[SIZE * SIZE], i16 n,
-	ui8 me, i64& alpha, i64& beta, ui8 depth, ui8 ply,
-	Move& best, bool& nobigger, bool& pvs)
+// 表手优先, 先搜它, 深度够用它的分
+inline bool put_first(Node &nd, i16 n)
 {
-	if (TTEntry* entry = tt_probe(g_key); entry && entry->depth >= depth)	// 查表
-	{
-		g_ttx = entry->mx;
-		g_tty = entry->my;
+	TTEntry* entry = tt_probe(g_key);
 
+	if (!entry)
+	{
+		nd.tt.x = nd.tt.y = -1;
+		return false;
+	}
+
+	nd.tt.x = entry->mx;
+	nd.tt.y = entry->my;
+
+	if (bit_at(entry->mx, entry->my) != 2)
+	{
+		nd.tt.x = nd.tt.y = -1;
+		return false;
+	}
+
+	if (entry->depth >= nd.depth)
+	{
 		if (entry->flag == TT_EXACT)
 		{
-			best.score = entry->score;
-			best.x = g_ttx;
-			best.y = g_tty;
+			nd.best.score = entry->score;
+			nd.best.x = entry->mx;
+			nd.best.y = entry->my;
 			return true;
 		}
-		if (entry->flag == TT_LOWER) { alpha = std::max(alpha, entry->score); }
-		if (entry->flag == TT_UPPER) { beta  = std::min( beta, entry->score); }
-		if (alpha >= beta)
+		if (entry->flag == TT_LOWER) { nd.alpha = std::max(nd.alpha, entry->score); }
+		if (entry->flag == TT_UPPER) { nd.beta  = std::min(nd.beta , entry->score); }
+		if (nd.alpha >= nd.beta)
 		{
-			best.score = entry->score;
-			best.x = g_ttx;
-			best.y = g_tty;
+			nd.best.score = entry->score;
+			nd.best.x = entry->mx;
+			nd.best.y = entry->my;
 			return true;
 		}
-
-		if (search_move(me, alpha, beta, depth, ply,
-			g_ttx, g_tty, best, nobigger, pvs)) { return true; }
-		pvs = true;
 	}
-	else { g_ttx = g_tty = -1; }
 
-	return false;
+	search_move(nd, entry->mx, entry->my);
+	nd.pvs = true;
+
+	return nd.cut;
 }
 
 
-// 极大极小搜索, 每层以 me 的视角
-inline i64 negamax(ui8 me, i64 alpha, i64 beta, ui8 depth, ui8 ply)
+// 极大极小搜索, 以 nd.me 的视角
+inline i64 negamax(Node &nd)
 {
-	if (depth == 0) { return board_val[me] - board_val[me ^ 1]; }
+	if (nd.depth == 0) { return board_val[nd.me] - board_val[nd.me ^ 1]; }
 
-	Move list[SIZE * SIZE];
-	i16 n = gen_moves(me, depth + 2, list);
+	i16 n = gen_moves(nd.me, nd.depth + 2, nd.list);
 	if (n <= 0) { return 0; }
 
-	Move best;  best.score = -INF + ply;	// 初始成必败, 否则全负分时不会更新
-	bool nobigger = true;
-	bool pvs = false;
+	nd.best = Node::Best(nd.ply);
+	nd.nobigger = true;
+	nd.pvs = false;
+	nd.cut = false;
 
-	if (put_first(list, n, me, alpha, beta, depth, ply, best, nobigger, pvs)) { return best.score; }
+	if (put_first(nd, n)) { return nd.best.score; }
 
-	if (over_time()) { return 0; }
+	if (over_time()) { return board_val[nd.me] - board_val[nd.me ^ 1]; }
 
 	for (i16 i = 0; i < n; ++i)
 	{
-		if (list[i].x == g_ttx && list[i].y == g_tty) { continue; }
+		if (nd.list[i].x == nd.tt.x && nd.list[i].y == nd.tt.y) { continue; }
 
-		if (search_move(me, alpha, beta, depth, ply,
-			list[i].x, list[i].y, best, nobigger, pvs)) { break; }
-		pvs = true;
+		search_move(nd, nd.list[i].x, nd.list[i].y);
+
+		if (nd.cut) { break; }
+		nd.pvs = true;
 	}
 
 	// best.score <= alpha: 搜完得到上界, 子节点剪枝会返回 -alpha 的值
 	//				   又因为会改 alpha, 所以用 nobigger
 	// best.score >=  beta: 剪枝了, 得到下界
-	// 
 	// alpha < best.score < beta: 搜完得到精确值
-	tt_store(TTEntry{ g_key, best.score, depth, best.x, best.y,
-		nobigger ? TT_UPPER : best.score >= beta ? TT_LOWER : TT_EXACT });
+	tt_store(TTEntry{ g_key, nd.best.score, nd.depth, nd.best.x, nd.best.y,
+		nd.nobigger ? TT_UPPER : nd.best.score >= nd.beta ? TT_LOWER : TT_EXACT });
 
-	return best.score;
+	return nd.best.score;
 }
 // 我试了很多, 发现加 killer 反而更慢, 就去掉了

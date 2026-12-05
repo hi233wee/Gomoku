@@ -1,5 +1,6 @@
 #pragma once
 
+
 typedef char i8;
 typedef short int i16;						// 棋盘坐标 / 深度
 typedef int i32;

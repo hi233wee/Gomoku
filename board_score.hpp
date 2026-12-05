@@ -1,84 +1,115 @@
 #pragma once
 
-#include <iostream>
-
 #include "GLOBAL.hpp"
 #include "point_score.hpp"
 
-
-// 局面估值
-inline void eval_board(ui8 me)
-{
-    board_val[1] = board_val[2] = 0;
-
-    for (i16 y = 0; y < SIZE; ++y)
-        for (i16 x = 0; x < SIZE; ++x)
-        {
-            ui8 c = bit_at(x, y);
-            if (c == 2) continue;
-
-            board_val[c] += eval_point(x, y, c);
-            // 因为我要判组合, 不用经典算法
-        }
-}
+#include <algorithm>
 
 
 // 线点值更新
-inline void update_line(i16 x, i16 y, ui8 d, ui8 me)
+inline void update_line(i16 x, i16 y, ui8 d)
 {
     i16 dx = g_dirs[d][0], dy = g_dirs[d][1];
-    ui8 windows[17] = { 0 };    // 同 point, 这里要更新所有受影响的点
-    ui8 bad = 0, cnt = 0;
+	i16 loe = -8, hie = 8;  // extend
+	line_span(loe, hie, x, y, dx, dy);
+	i16 loi = -4, hii = 4;  // inner
+    line_span(loi, hii, x, y, dx, dy);
 
-    for (i16 p = -8; p <= 8; ++p)
+    ui8 windows0[17], windows1[17];
+    for (i16 k = 0; k < 17; ++k) { windows0[k] = windows1[k] = 2; }    // 界外当敌方
+
+    for (i16 p = loe; p <= hie; ++p)
     {
-        ui8 c = cell_at(x + dx * p, y + dy * p, me);
-        windows[p + 8] = c;
+        ui8 c = bit_at(x + dx * p, y + dy * p);
+        windows0[p + 8] = (c == 2) ? 0 : (c == 0 ? 1 : 2);
+        windows1[p + 8] = (c == 2) ? 0 : (c == 1 ? 1 : 2);
+    }
 
-        if (p <= -3)
+    for (i16 p = loi; p <= hii; ++p)
+    {
+        switch (windows0[p + 8])
         {
-            if (c == 2 && p > -8 && p < -3) { ++bad; }
-            if (c == 1) { ++cnt; }
+        case 1: 
+            point_levels[x + dx * p + (y + dy * p) * SIZE][d] = LV_NONE;
+            break;
+        case 0:
+            empty_levels[0][x + dx * p + (y + dy * p) * SIZE][d] = LV_NONE;
+            break;
         }
 
-        if (p >= -4 && p <= 4 && c == 1)
+        switch (windows1[p + 8])
         {
-            point_levels[d][x + dx * p + (y + dy * p) * SIZE] = LV_NONE;
+        case 1:
+            point_levels[x + dx * p + (y + dy * p) * SIZE][d] = LV_NONE;
+            break;
+        case 0:
+            empty_levels[1][x + dx * p + (y + dy * p) * SIZE][d] = LV_NONE;
+            break;
         }
     }
 
     for (i16 i = 0; i < 12; ++i)
     {
-        Level level = enlevel(windows + i, bad, cnt);
+        Level level0 = enlevel(windows0 + i);
+        Level level1 = enlevel(windows1 + i);
 
-        for (i16 p = std::max(-4, i - 8); p <= 4 && p < i - 2; ++p)
+        for (i16 p = std::max(loi, static_cast<i16>(i - 8)); p <= hii && p < i - 2; ++p)
         {
-            if (windows[p + 8] != 1) { continue; }
-
             ui16 place = x + dx * p + (y + dy * p) * SIZE;
-            point_levels[d][place] = std::max(point_levels[d][place], level);
+
+            switch (windows0[p + 8])
+            {
+            case 1:
+                point_levels[place][d] = std::max(point_levels[place][d], level0);
+                break;
+            case 0:
+                empty_levels[0][place][d] = std::max(empty_levels[0][place][d],
+                    static_cast<Level>(g_enlevel.v[enlevel_index(windows0 + i) + POW2X2[p + 8 - i]]));
+                break;
+            }
+
+            switch (windows1[p + 8])
+            {
+            case 1:
+                point_levels[place][d] = std::max(point_levels[place][d], level1);
+                break;
+            case 0:
+                empty_levels[1][place][d] = std::max(empty_levels[1][place][d],
+                    static_cast<Level>(g_enlevel.v[enlevel_index(windows1 + i) + POW2X2[p + 8 - i]]));
+                break;
+            }
         }   // 只更新受影响的
 
         if (i == 11) { break; }
-        if (windows[i    ] == 1) { --cnt; }
-        if (windows[i + 1] == 2) { --bad; }
-        if (windows[i + 5] == 2) { ++bad; }
-        if (windows[i + 6] == 1) { ++cnt; }
     }
 
-    for (i16 p = -4; p <= 4; ++p)
+    for (i16 p = loi; p <= hii; ++p)
     {
-        if (windows[p + 8] != 1) { continue; }
-
         ui16 place = x + dx * p + (y + dy * p) * SIZE;
-        Level L[4] = { point_levels[0][place],
-                       point_levels[1][place],
-                       point_levels[2][place],
-                       point_levels[3][place] };
 
-        board_val[me] -= point_val[place];
-        point_val[place] = combo_score(L);
-        board_val[me] += point_val[place];
+        switch (windows0[p + 8])
+        {
+        case 1:
+            board_val[0] -= point_val[place];
+            point_val[place] = combo_score(point_levels[place]);
+            board_val[0] += point_val[place];
+            break;
+        case 0:
+            empty_val[0][place] = combo_score(empty_levels[0][place]);
+            break;
+        }
+
+        switch (windows1[p + 8])
+        {
+        case 1:
+            board_val[1] -= point_val[place];
+            point_val[place] = combo_score(point_levels[place]);
+            board_val[1] += point_val[place];
+            break;
+        case 0:
+            empty_val[1][place] = combo_score(empty_levels[1][place]);
+            break;
+        } // 可改: 只在等级真的变了时才重算 combo
     }
 }
 
@@ -86,10 +117,27 @@ inline void update_line(i16 x, i16 y, ui8 d, ui8 me)
 // 更新点及其影响
 inline void update_point(i16 x, i16 y)
 {
-    for (ui8 d = 0; d < 4; ++d) // 受影响的只有其中的对应方向
-    {
-        update_line(x, y, d, 0);
-        update_line(x, y, d, 1);
-    }
-    if (bit_at(x, y) != 2) { return; }
+    for (ui8 d = 0; d < 4; ++d) { update_line(x, y, d); }
+    // 受影响的只有其中的对应方向
+}
+
+
+// 局面估值 (初始化用)
+inline void eval_board()
+{
+    board_val[0] = board_val[1] = 0;
+
+    for (i16 y = 0; y < SIZE; ++y)
+        for (i16 x = 0; x < SIZE; ++x)
+        {
+            ui8 c = bit_at(x, y);
+            if (c == 2)
+            {
+                eval_empty(x, y);
+                continue;
+            }
+
+            board_val[c] += eval_point(x, y, c);
+            // 因为我要判组合, 不用经典算法
+        }
 }

@@ -1,16 +1,12 @@
 #include <iostream>
 #include <cstring>
 
+#include "DEF.hpp"
 #include "TYPE.hpp"
-// SIZE 在这里面
-
-
-bool check_win(i16 x, i16 y, ui8 me);   // 有人要用
-
 #include "GUI.hpp"
 #include "TEXT.hpp"
 #include "AI.hpp"
-
+// 参数在 DEF.hpp 里
 
 static ui16 step_x[SIZE * SIZE] = { 0 };
 static ui16 step_y[SIZE * SIZE] = { 0 };
@@ -23,7 +19,6 @@ int main()
 {
     g_window = get_window();
 	load_font();
-    init_AI();
    
     while (g_window.isOpen())
     {
@@ -43,7 +38,7 @@ int main()
                     {
                         if (gx >= 0 && gx < SIZE && gy >= 0 && gy < SIZE && bit_at(gx, gy) == 2)
                         {
-							bit_put(gx, gy, me);
+							do_move(gx, gy, (ui8)(me));
                             step_x[step_count] = gx;
                             step_y[step_count] = gy;
                             ++step_count;
@@ -112,35 +107,5 @@ int main()
     }
 
     return 0;
-}
-
-
-bool check_win(i16 x, i16 y, ui8 me)
-{
-    for (i16 d = 0; d < 4; ++d)
-    {
-        i16 n = 1;
-
-        for (i16 k = 1; k < 5; ++k)
-        {
-            i16 nx = x + g_dirs[d][0] * k;
-            i16 ny = y + g_dirs[d][1] * k;
-            if (nx < 0 || nx >= SIZE || ny < 0 || ny >= SIZE) { break; }
-            if (bit_at(nx, ny) != me) { break; }
-            ++n;
-        }
-        for (i16 k = 1; k < 5; ++k)
-        {
-            i16 nx = x - g_dirs[d][0] * k;
-            i16 ny = y - g_dirs[d][1] * k;
-            if (nx < 0 || nx >= SIZE || ny < 0 || ny >= SIZE) { break; }
-            if (bit_at(nx, ny) != me) { break; }
-            ++n;
-        }
-
-        if (n >= 5) { return true; }
-    }
-
-    return false;
 }
 // 可以把交互放在一个头
