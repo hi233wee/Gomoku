@@ -30,7 +30,7 @@ struct Node
 	ui8  me = 2;
 	ui8  depth = -1;
 	ui8  ply = -1;
-	bool nobigger = false;	// 有没有涨过 alpha
+	bool bigger = false;	// 涨过 alpha
 	bool pvs = false;		// 搜过全窗
 	bool cut = false;		// 剪枝了
 	Node() = default;
@@ -97,7 +97,7 @@ inline void search_move(Node& nd, i16 x, i16 y)
 	if (v > nd.alpha)
 	{
 		nd.alpha = v;
-		nd.nobigger = false;
+		nd.bigger = true;
 	}
 	if (nd.alpha >= nd.beta) { nd.cut = true; }
 }
@@ -159,7 +159,7 @@ inline i64 negamax(Node &nd)
 	if (n <= 0) { return 0; }
 
 	nd.best = Node::Best(nd.ply);
-	nd.nobigger = true;
+	nd.bigger = false;
 	nd.pvs = false;
 	nd.cut = false;
 
@@ -182,7 +182,7 @@ inline i64 negamax(Node &nd)
 	// best.score >=  beta: 剪枝了, 得到下界
 	// alpha < best.score < beta: 搜完得到精确值
 	tt_store(TTEntry{ g_key, nd.best.score, nd.depth, nd.best.x, nd.best.y,
-		nd.nobigger ? TT_UPPER : nd.best.score >= nd.beta ? TT_LOWER : TT_EXACT });
+		nd.bigger ? (nd.best.score >= nd.beta ? TT_LOWER : TT_EXACT) : TT_UPPER });
 
 	return nd.best.score;
 }
