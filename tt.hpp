@@ -20,6 +20,8 @@ struct TTEntry                          // 置换表点
 
 inline TTEntry g_tt[TT_SIZE];           // 置换表
 
+inline void tt_clear() { std::memset(g_tt, 0, sizeof(g_tt)); }
+
 inline TTEntry* tt_slot(ui64 key) { return &g_tt[key & (TT_SIZE - 1)]; }
 
 inline TTEntry* tt_probe(ui64 key)

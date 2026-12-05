@@ -39,16 +39,19 @@ inline void AI_put_first(Node &nd, i16 n,  ui8 d)
 				return;
 			}
 		}
-		// 试过硬插效果不好
-	}	// 深度大的能不能直接用呢
+		for (i16 i = n; i > 0; --i)
+		{
+			std::swap(nd.list[i], nd.list[i - 1]);
+		}
+		nd.list[0] = nd.tt;	// 硬插要配合清 TT
+	}
 }
 
 
 // 主函数
 inline sf::Vector2u AI(cui8 me)
 {
-	timer_start(AI_TIME);
-
+	tt_clear();	// 鬼知道为什么清了更好
 	eval_board();
 	hash_board();
 
@@ -56,6 +59,8 @@ inline sf::Vector2u AI(cui8 me)
 
 	i16 n = gen_moves(me, AI_LIMIT, nd.list);
 	if (n <= 0) { return sf::Vector2u(0, 0); }
+
+	timer_start(AI_TIME);
 
 	for (ui8 d = 2; d <= AI_DEPTH; d += 2) // 迭代加深方便控时
 	{
