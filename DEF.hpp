@@ -25,24 +25,24 @@ enum Level : ui8  // 棋型等级
 };
 
 // 组合分
-constexpr i64 S_5    = 77'777'777'777;   // 五连       // 直接赢
-constexpr i64 S_O4   =  7'777'777'777;   // 活四       // 一强
-constexpr i64 S_S4S4 =  7'777'777'777;   // 双眠四     // 一强
-constexpr i64 S_S4O3 =     77'777'777;   // 眠四活三   // 先中后强
-constexpr i64 S_O3O3 =      7'777'777;   // 双活三     // 先弱后强
-constexpr i64 S_S4S3 =        777'777;   // 眠四眠三   // 先中后中
-constexpr i64 S_S4O2 =        377'777;   // 眠四活二   // 先中后弱
-constexpr i64 S_S4   =         77'777;   // 冲(眠)四   // 一中
-constexpr i64 S_O3S3 =         17'777;   // 活三眠三   // 先弱后中
-constexpr i64 S_O3O2 =         12'777;   // 活三活二   // 先弱后弱
-constexpr i64 S_CO3  =          7'777;   // 连活三     // 一弱
-constexpr i64 S_JO3  =          3'777;   // 跳活三     // 一弱
-constexpr i64 S_S3S3 =            777;   // 双眠三     // 后置两中
-constexpr i64 S_S3O2 =            677;   // 眠三活二   // 后置一中一弱
-constexpr i64 S_S3   =            377;   // 眠三       // 后置一中攻
-constexpr i64 S_O2O2 =            277;   // 双活二     // 后置两弱
-constexpr i64 S_CO2  =            177;   // 连活二     // 后置一弱攻
-constexpr i64 S_JO2  =             77;   // 跳一格的活二
+constexpr i64 S_5    = 77'777'777'777;   // 五连
+constexpr i64 S_O4   =  7'777'777'777;   // 活四
+constexpr i64 S_S4S4 =  7'777'777'777;   // 双眠四
+constexpr i64 S_S4O3 =     77'777'777;   // 眠四活三
+constexpr i64 S_O3O3 =      7'777'777;   // 双活三
+constexpr i64 S_S4S3 =      1'777'777;   // 眠四眠三
+constexpr i64 S_S4O2 =        777'777;   // 眠四活二
+constexpr i64 S_S4   =        177'777;   // 冲(眠)四
+constexpr i64 S_O3S3 =         37'777;   // 活三眠三
+constexpr i64 S_O3O2 =         17'777;   // 活三活二
+constexpr i64 S_CO3  =         17'777;   // 连活三
+constexpr i64 S_JO3  =         12'777;   // 跳活三
+constexpr i64 S_S3S3 =          1'777;   // 双眠三
+constexpr i64 S_S3O2 =          1'277;   // 眠三活二
+constexpr i64 S_S3   =            777;   // 眠三
+constexpr i64 S_O2O2 =            177;   // 双活二
+constexpr i64 S_CO2  =             37;   // 连活二
+constexpr i64 S_JO2  =             17;   // 跳一格的活二
 constexpr i64 S_JJO2 =              7;   // 跳两格的活二
 // 强不可打断, 先中可被 中+堵 打断, 弱可被中打断
 // 我在想: 有些组合好像没什么用, 还不如直接加
