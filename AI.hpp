@@ -51,7 +51,7 @@ inline void AI_put_first(Node &nd, i16 n,  ui8 d)
 // 主函数
 inline sf::Vector2u AI(cui8 me)
 {
-	tt_clear();	// 鬼知道为什么清了更好
+	tt_clear();	// 现在是清和不清有时好有时坏, 神了
 
 	/*	目前可能原因
 	keep 每步有 2.4 倍的"更深条目直接给分"
