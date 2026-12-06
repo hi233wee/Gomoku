@@ -38,7 +38,7 @@ int main()
                     {
                         if (gx >= 0 && gx < SIZE && gy >= 0 && gy < SIZE && bit_at(gx, gy) == 2)
                         {
-							do_move(gx, gy, (ui8)(me));
+							bit_put(gx, gy, (ui8)(me));
                             step_x[step_count] = gx;
                             step_y[step_count] = gy;
                             ++step_count;

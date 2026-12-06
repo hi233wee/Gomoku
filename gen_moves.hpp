@@ -48,8 +48,10 @@ inline void gen_cand(ui64(&cand)[SIZE])
 // 候选点生成
 inline i16 gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
 {
+	if (limit <= 0) { return 0; }
+
 	ui64 cand[SIZE] = {};
-	ui64 score[SIZE * SIZE] = {};
+	static i64 score[SIZE * SIZE];
 
 	gen_cand(cand);
 
@@ -72,10 +74,21 @@ inline i16 gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
 			else if (opp <= S_5 && mine >= S_O4) { s = S_O4 << 7; }
 			else { s = static_cast<i64>(mine * Mine_W + opp * Opp_W); }
 
-			out[n].x = x;
-			out[n].y = y;
-			score[n] = s;
-			++n;
+			if (n == limit && s <= score[limit - 1]) { continue; }
+
+			// 大部分 limit 小, 插排快
+			i16 pos = n;
+			if (n < limit) { ++n; }
+			else { pos = static_cast<i16>(limit - 1); }
+
+			for (; pos > 0 && score[pos - 1] < s; --pos)
+			{
+				score[pos] = score[pos - 1];
+				out[pos]   = out[pos - 1];
+			}
+			score[pos] = s;
+			out[pos].x = x;
+			out[pos].y = y;
 		}
 	}
 
@@ -91,25 +104,7 @@ inline i16 gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])
 		return 0;
 	}
 
-	i16 keep = (n < limit) ? n : limit;
-
-	for (i16 i = 0; i < keep; ++i)	// 可以改递归分治
-	{
-		i16 best = i;
-		for (i16 j = i + 1; j < n; ++j)
-		{
-			if (score[j] > score[best]) { best = j; }
-		}
-		if (best != i)
-		{
-			Move t = out[i];
-			out[i] = out[best];
-			out[best] = t;
-			score[best] = score[i];
-		}
-	}
-
-	return keep;
+	return n;
 }
 // 下一次改, 智能判断留多少, 可以每层留固定比例
 //			再加根据搜索层数留比例

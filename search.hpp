@@ -156,7 +156,7 @@ inline i64 negamax(Node &nd)
 	if (nd.depth == 0) { return board_val[nd.me] - board_val[nd.me ^ 1]; }
 
 	i16 n = gen_moves(nd.me, nd.depth + 2, nd.list);
-	if (n <= 0) { return 0; }
+	if (n <= 0) { return board_val[nd.me] - board_val[nd.me ^ 1]; }
 
 	nd.best = Node::Best(nd.ply);
 	nd.bigger = false;
@@ -176,6 +176,7 @@ inline i64 negamax(Node &nd)
 		if (nd.cut) { break; }
 		nd.pvs = true;
 	}
+	if (!intime()) { return nd.best.score; }
 
 	// best.score <= alpha: 搜完得到上界, 子节点剪枝会返回 -alpha 的值
 	//				   又因为会改 alpha, 所以用 nobigger

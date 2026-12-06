@@ -21,7 +21,6 @@ inline bool over_time()
 {
 	// 每个节点都查就太费时
     if (++g_nodes & 1023) { return g_overtime; }
-	g_nodes = 0;
 	if (Clock::now() > g_time_limit) { g_overtime = true; }
 	return g_overtime;
 }

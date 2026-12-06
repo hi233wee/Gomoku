@@ -52,6 +52,16 @@ inline void AI_put_first(Node &nd, i16 n,  ui8 d)
 inline sf::Vector2u AI(cui8 me)
 {
 	tt_clear();	// 鬼知道为什么清了更好
+
+	/*	目前可能原因
+	keep 每步有 2.4 倍的"更深条目直接给分"
+	—— 根节点每个候选手的分数，
+	一部分来自上一步遗留的深条目（比如 24 层）、
+	一部分来自本步的新搜索（比如 14 层），
+	tmpv 拿这两种数比大小，就不是同一把尺子了；
+	清表后同一步内所有分数都来自同一轮迭代，比较才自洽。
+	*/
+
 	eval_board();
 	hash_board();
 
