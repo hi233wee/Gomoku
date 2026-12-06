@@ -46,6 +46,7 @@ docs/                         详细文档
 | [docs/05-validation.md](docs/05-validation.md) | 正确性验证、回归方法、对局战绩 |
 | [docs/06-build-release.md](docs/06-build-release.md) | 三平台构建流程、环境坑、发布约定 |
 | [docs/07-open-issues.md](docs/07-open-issues.md) | 棋力短板、性能瓶颈、工程遗留 |
+| [docs/08-history.md](docs/08-history.md) | **开发历程与踩坑记录**（缓存三次演进、清表对照、QS/VCF 实验、bug 清单） |
 
 ## 构建
 

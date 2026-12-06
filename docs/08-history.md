@@ -1,0 +1,323 @@
+# 开发历程与踩坑记录
+
+按时间倒推，记录评估缓存的三次演进、置换表清不清的对照实验、QS/VCF 实验，以及一路上踩过的坑。原始材料保存在 `.workbuddy/tmp/` 下的几十个版本快照里，本文所有结论都能对应到具体文件。
+
+## 1. 时间线
+
+| 时间 | 阶段 | 关键变化 |
+|---|---|---|
+| 11-05 | 纯界面 | 只有 `GUI.hpp` / `TEXT.hpp` / `main_game.cpp`，没有 AI |
+| 11-22 | 辅助工具 | 用 PIL 从截图识别棋盘（`read_board.py`），读对手棋谱 |
+| **11-25** | **全量重算** | `eval_board` 每次全盘扫，`try_move.hpp` 是空文件 |
+| **11-29 16:45** | **增量缓存** | `do_move` 落子后只重算 4 条线；`undo_move` 扣分 + 清等级 + 重算 |
+| 11-29 21:55 | 修正版 | `bak_fixed`，`board_score` 3020 → 2983 B |
+| 12-02 | 版本对比 | `three`（v1/v2/v3）、`a4`（v3/v4）、`six2` 对局比对 |
+| **12-04 17:00～19:00** | **QS / VCF 实验** | `lab/`，威胁搜索、静止搜索、连续冲四，三个 bug |
+| 12-04 21:00 | 估值校验 | `chkval` |
+| **12-04 23:57** | **撤销快照** | `chk2`，`UndoRec` 引入，`try_move` 528 → 3218 B |
+| 12-05 10:28 | VCF 再试 | `lab2`，`USE_VCF` 宏 + 根节点 1/10 时间预算 |
+| 12-05 | 多版本对照 | `chk3` / `chk4` / `labA`～`labO` |
+| **12-05 17:58** | **清表对照** | `big/clr` vs `big/keep`，差异只在 `opp.cpp` 一行 |
+| 12-05 18:31 | 对同学 AI | `versus/`，4 个同学引擎各跑 4 局 |
+| 12-06 | `gen_moves` 全套 | `gm/vA`～`vX`，12 组候选/排序变体 |
+| 12-06 22:17 | 重构前快照 | `gomoku-backup-20261206` |
+| 12-06 晚 | 工程化 | 目录分组、`EVENT.hpp`、警告清零、多平台发布 |
+| 12-07 | 文档 | 本套 docs |
+
+## 2. 评估缓存的三次演进
+
+这是整个项目最核心的一次架构变化，分三步走完。
+
+### 2.1 全量重算（11-25）
+
+`tmp/old/`。`try_move.hpp` 是空文件，落子和撤销都不更新任何缓存：
+
+```cpp
+// board_score.hpp
+inline i64 eval_board(ui8(&board)[SIZE][SIZE], ui8 me)
+{
+    i64 sc[3] = { 0, 0, 0 };
+    for (i16 y = 0; y < SIZE; ++y)
+        for (i16 x = 0; x < SIZE; ++x)
+        {
+            ui8 c = board[y][x];
+            if (!c) continue;
+            sc[c] += eval_point<SIZE>(board, x, y, c);
+            // 家人们不好了, 这里出问题了, 后加的点不会更新前面的点分
+        }
+    return sc[me] - sc[me == 1 ? 2 : 1];
+}
+```
+
+**坑（注释里那句）**：`eval_point` 是逐点按当前棋盘算的，但如果一边扫一边落子，先算过的点不会因为后落子而重算。所以必须「先把棋盘摆好，再整体扫一遍」，不能在扫描过程中改棋盘。
+
+这个版本的搜索是每层都全量 `eval_board`，深度一大就慢到不可用。
+
+### 2.2 落子更新 + 撤销重算（11-29）
+
+`tmp/ai/old2/`。引入 `update_point`，落子后只重算受影响的 4 条线：
+
+```cpp
+template <cui16 SIZE>
+inline void do_move(ui8 (&board)[SIZE][SIZE], i16 x, i16 y, ui8 me)
+{
+    board[y][x] = me;
+    g_key ^= g_z[me - 1][y * SIZE + x];
+    update_point<SIZE>(board, x, y);
+}
+
+template <cui16 SIZE>
+inline void undo_move(ui8(&board)[SIZE][SIZE], i16 x, i16 y, ui8 me)
+{
+    ui16 place = x + y * SIZE;
+    g_board_val[me] -= g_point_val[place];
+    g_point_val[place] = 0;
+    for (ui8 d = 0; d < 4; ++d) { g_levels[d][place] = LV_NONE; }
+
+    board[y][x] = 0;
+    g_key ^= g_z[me - 1][y * SIZE + x];
+    update_point<SIZE>(board, x, y);    // 不会更新空的点
+}
+```
+
+**坑（注释里那句）**：这时只有 `g_levels`（有子点的等级），**还没有 `empty_levels`**。所以 `undo_move` 重算时只能恢复「有子点」，空点（`empty_val`）恢复不了。当时的选择是「撤销后不保证空点缓存正确」，靠下一次根节点重算兜底。
+
+另一个隐患：`undo_move` 里先把 `g_point_val[place]` 清零再重算，如果重算逻辑有遗漏，分数会永久丢失。
+
+### 2.3 撤销快照（12-04 23:57）
+
+`tmp/chk2/`。这一步把 `undo_move` 从「重算」改成「弹栈还原」，是性能上的关键一跳：
+
+```cpp
+struct UndoRec
+{
+    ui16 place = 0;
+    ui8  d = 0;
+    ui8  kind = 0;      // 0 黑子 point_* / 1 白子 point_* / 2,3 空点 empty_*(0/1)
+    Level lv = LV_NONE;
+    i64  v = 0;
+};
+constexpr ui16 UNDO_MAX   = AI_DEPTH * 64;
+```
+
+`do_move` 在改动缓存**之前**先做快照：
+
+```cpp
+undo_base[undo_depth++] = undo_top;     // 记下本层的起点
+
+for (ui8 d = 0; d < 4; ++d)             // 先快照（此时棋盘还是落子前的样子）
+{
+    i16 lo = -4, hi = 4;
+    line_span(lo, hi, x, y, dx, dy);
+
+    for (i16 p = lo; p <= hi; ++p)
+    {
+        if (p == 0) { continue; }       // 落子点自己不用快照（撤销时直接清）
+
+        switch (bit_at(nx, ny))
+        {
+        case 0: undo_stack[undo_top++] = { place, d, 0, point_levels[place][d], point_val[place] }; break;
+        case 1: undo_stack[undo_top++] = { place, d, 1, point_levels[place][d], point_val[place] }; break;
+        default:
+            undo_stack[undo_top++] = { place, d, 2, empty_levels[0][place][d], empty_val[0][place] };
+            undo_stack[undo_top++] = { place, d, 3, empty_levels[1][place][d], empty_val[1][place] };
+            break;
+        }
+    }
+}
+```
+
+`undo_move` 只弹栈：
+
+```cpp
+ui16 base = undo_base[--undo_depth];    // 弹回本层起点
+while (undo_top > base)
+{
+    --undo_top;
+    const UndoRec& r = undo_stack[undo_top];
+    switch (r.kind) { /* 按 kind 把 lv / v 写回去 */ }
+}
+```
+
+**关键约束**：快照必须覆盖 `update_point` 会改动的**全部**位置。`update_point` 只改 ±4 内的点，所以快照只扫 ±4；但 `do_move` 里的 `line_span` 必须和 `update_line` 用的是同一套边界规则，否则会漏或越界。
+
+**收益**：`try_move.hpp` 从 528 B 涨到 3218 B，但 `undo_move` 从「4 条线 × 9 点重算」降到「按栈还原」，`do_move` 多付的快照成本远小于撤销省下的重算。
+
+## 3. 置换表清 vs 不清
+
+### 3.1 对照实验的设置
+
+`tmp/big/` 下两个目录 `clr` 和 `keep`，**除 `opp.cpp` 一行外完全相同**：
+
+```cpp
+// big/clr/opp.cpp
+undo_top = 0; undo_depth = 0;
+memset(g_tt, 0, sizeof(g_tt));     // 清表
+/* 不清表 */
+
+// big/keep/opp.cpp
+undo_top = 0; undo_depth = 0;
+/* 不清表 */
+```
+
+注意 `AI()` 里的 `tt_clear()` 被移到了对局驱动层，这样同一份引擎能跑两种策略。
+
+### 3.2 对同学 AI 的结果
+
+`tmp/versus/r*.txt`。`m.cpp` 里 `w` 是我方胜、`l` 是我方负：
+
+| 对手 | 旧表-清 | 旧表-不清 | 新表-清 | 新表-不清 |
+|---|---|---|---|---|
+| 2008080 | 4:0 | 4:0 | — | — |
+| Miyuki | 4:0 | 3:1 | 4:0 | 4:0 |
+| YYcloud | 4:0 | 4:0 | 4:0 | 4:0 |
+| DrDYF | 3:1 | 2:2 | 2:2 | 2:2 |
+
+**结论：清与不清的胜负几乎完全一致**，个别差异（Miyuki 旧表 3:1）在 4 局样本里属噪声。对三个同学 AI 基本全胜，对 DrDYF 打平。
+
+### 3.3 自我对弈的结果
+
+固定 (7,7) 开局、双方各 777 ms、60 局：
+
+| 配置 | 战绩 |
+|---|---|
+| 每步清表 | 18 胜 10 负（2 平） |
+| 跨步保留 | 15 胜 12 负（3 平） |
+
+早期看起来清表略好，但后续复测**各有胜负、差异落在噪声内**。
+
+### 3.4 当前选择
+
+保留清表，理由不是胜率，而是**分数可比性**：根节点每个候选手的分数，一部分来自上一步遗留的深层条目、一部分来自本步的新搜索，取最大值时不是同一把尺子。清表后同一步内所有分数都来自同一轮迭代，比较才自洽。
+
+`AI.hpp` 里那句注释「现在是清和不清有时好有时坏, 神了」就是这段历史的残留。
+
+## 4. QS / VCF 实验
+
+`tmp/lab/`，完整报告在 `lab/README.md`，**没有改动 Gomoku 工程里的任何文件**。
+
+### 4.1 做了什么
+
+| 文件 | 内容 |
+|---|---|
+| `threat.hpp` | `five_at` / `gen_level_moves` / `threat_search`（静止搜索 + 防守） |
+| `vcf.hpp` | `vcf` / `vcf_find`（连续冲四） |
+| `gen_moves.hpp` 副本 | 抽出 `gen_cand` 供两者复用 |
+| `search.hpp` 副本 | 叶子接 `threat_search`（`USE_QS`） |
+| `AI.hpp` 副本 | 根节点先 VCF（`USE_VCF`），`depth <= 2` 试 VCF（`USE_VCF_IN_SEARCH`） |
+
+### 4.2 结果
+
+70 步封顶、每手 777 ms：
+
+| 对阵 | 局数 | 结果 |
+|---|---|---|
+| base vs QS（只搜进攻） | 2 | 1:1 |
+| base vs QS（加防守） | 2 | 1:1 |
+| base vs VCF（修 bug 前） | 2 | **0:2** |
+| base vs VCF（修 bug 后） | 2 | 1:1 |
+| base vs QS+VCF | 2 | 1:0（平 1） |
+| QS vs QS+VCF | 2 | 0:2 |
+| base vs QS2TT | 4 | 2:2 |
+| **QS2TT vs DrDYF** | **12** | **1:8（平 3）** |
+
+**结论：QS / VCF 对同级对手完全中性，对更强的对手也没有帮助。**
+
+### 4.3 为什么 QS 没收益
+
+1. **评估太贵**：`gen_moves` 里评估占 87%（21.6 / 24.7 µs），叶子多干活就少搜一层。
+2. **QS 自己也不便宜**：每个 QS 节点要跑 3 次 `gen_level_moves`（每次扫全部候选 × 4 方向）。
+3. **样本噪声极大**：同一开局两次能跑出完全不同的局（一次我方执黑 27 手胜，一次对方执白 68 手胜）。原因是时间型搜索——777 ms 内迭代层数受机器抖动影响，同一局面不同落子，整盘分叉。
+
+### 4.4 三个 bug（都在新写的实验代码里）
+
+**一、搜索会吃子（最严重）**
+
+```cpp
+ui64 bits = cand[y];                                  // 错
+ui64 bits = cand[y] & ~(board[0][y] | board[1][y]);   // 对
+```
+
+候选没过滤已有子 → `do_move` 落在已有子的格子上 → `undo_move` 里的 `bit_del` 把**两种颜色都清掉**。实测初始黑 3 白 2，搜索后变成黑 3 白 0。
+
+**二、VCF 假必胜**
+
+缺「对手已经有成五点」的前置检查，算出根本不成立的胜。修法：
+
+```cpp
+if (gen_level_moves(me ^ 1, LV_5, of, olf) > 0) { return false; }
+```
+
+**三、段错误**
+
+```cpp
+constexpr i16 QTT_SIZE = 1 << 16;   // 65536 塞进 i16 → 溢出成 0
+```
+
+表长 0 → `k & (0 - 1)` 越界写入 → 一局都跑不完。改成 `int` + 14 位后正常。
+
+## 5. 其他的坑
+
+### 5.1 TT 表手不能硬插进候选
+
+`tmp/lab2/AI.hpp` 里留了明确注释：
+
+```cpp
+for (i16 i = 0; i < n; ++i)
+{
+    if (list[i].x == entry->mx && list[i].y == entry->my)
+    {
+        for (; i > 0; --i) { std::swap(list[i], list[i - 1]); }   // 已在候选里：换到最前
+        return;
+    }
+}
+// 不在候选里 (过期的表手): 什么都不做, 绝不能硬插进来
+```
+
+原因：候选列表来自 5 格掩码，只包含「离已有子足够近」的点。TT 里的表手可能来自别处，硬插会塞进一个掩码范围外的点，破坏排序假设。
+
+当前代码又改成硬插了，但注释补上了前提：
+
+```cpp
+nd.list[0] = nd.tt;     // 硬插要配合清 TT
+```
+
+因为每步开头 `tt_clear()`，表手必定来自本步，不会是过期的。
+
+### 5.2 时间型搜索让对局结果不可比
+
+777 ms 预算下，迭代加深的层数受机器抖动影响。同一局面两次跑出完全不同的落子，整盘分叉。所以**优化前后的对局数据必须同一时间预算**，否则不可比。
+
+### 5.3 微基准会骗人
+
+`gen_moves` 这类热函数，单局面重复 5 万次（全热、分支全预测）测出来的「快 10%」，放进真实搜索里可能慢 45%/节点。必须在完整引擎里跑固定树才算数。
+
+### 5.4 代理环境变量会让 MSBuild 崩
+
+`http_proxy` / `https_proxy` 大小写并存时，MSBuild 报 MSB6001「字典关键字 HTTPS_PROXY 已添加」。跑 cmake / msbuild 前必须清掉。
+
+## 6. 当前状态
+
+- 评估缓存：撤销快照版（12-04 的架构沿用至今）
+- 置换表：每步清表
+- QS / VCF：实验后放弃，`lab/` 里的代码没有合并进工程
+- `gen_moves`：掩码 + 插入排序（12-06 定的）
+- 对同学 AI：三个全胜，DrDYF 打平
+
+## 7. 原始材料位置
+
+全部在 `.workbuddy/tmp/` 下：
+
+| 目录 | 内容 |
+|---|---|
+| `old/` | 11-25 全量重算版 |
+| `ai/old2`、`ai/old3` | 11-29 增量缓存版 |
+| `bak_fixed/` | 11-29 修正版 |
+| `three/`、`a4/`、`six2/` | 12-02 版本对比 |
+| `lab/` | 12-04 QS/VCF 实验（含 `README.md` 报告） |
+| `lab2/` | 12-05 VCF 再试 |
+| `chk2/` | 12-04 撤销快照引入版 |
+| `big/clr`、`big/keep` | 12-05 清表对照 |
+| `versus/` | 对 4 个同学 AI 的对局与结果 |
+| `gm/vA`～`vX` | 12-06 `gen_moves` 全套实验 |
+| `gomoku-backup-20261206/` | 重构前完整快照 |

@@ -41,5 +41,6 @@
 | [05-validation.md](05-validation.md) | 正确性验证与对局测试 |
 | [06-build-release.md](06-build-release.md) | 构建流程、三平台打包、发布目录约定 |
 | [07-open-issues.md](07-open-issues.md) | 已知短板与后续方向 |
+| [08-history.md](08-history.md) | **开发历程与踩坑记录**（按时间顺序） |
 
 > 性能与对局数据标注了采集时间。标「2026-12-06」的是当年实测原值，之后代码有若干不影响热路径的改动（目录重构、交互拆分、局部数组 `static`、`enlevel` 签名），未重新测过，但行为已验证一致。
