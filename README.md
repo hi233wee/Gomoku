@@ -43,23 +43,23 @@ docs/                         详细文档
 
 | 平台 | 位置 |
 |---|---|
-| Windows x64 | `release/win-x64/` |
-| Windows x86 | `release/win-x86/` |
-| 浏览器 | `release/Gomoku-Web.html`（单文件，双击即玩） |
-| Android | `release/gomoku.apk` |
+| Windows x64 | [release/win-x64](https://github.com/hi233wee/C-Cpp-2026/tree/main/Gomoku/release/win-x64) |
+| Windows x86 | [release/win-x86](https://github.com/hi233wee/C-Cpp-2026/tree/main/Gomoku/release/win-x86) |
+| 浏览器 | [release/Gomoku-Web.html](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/release/Gomoku-Web.html)（单文件，双击即玩） |
+| Android | [release/gomoku.apk](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/release/gomoku.apk) |
 
 ## 文档
 
-| 文件 | 内容 |
-|---|---|
-| [docs/01-overview.md](docs/01-overview.md) | 项目总览、技术栈、交付形态 |
-| [docs/02-architecture.md](docs/02-architecture.md) | 数据结构、评估、搜索的完整说明 |
-| [docs/03-optimizations.md](docs/03-optimizations.md) | **优化历程与实验记录**（含全部负收益尝试与原因） |
-| [docs/04-performance.md](docs/04-performance.md) | 耗时、热点分布、已验证无效的提速方向 |
-| [docs/05-validation.md](docs/05-validation.md) | 正确性验证、回归方法、对局战绩 |
-| [docs/06-build-release.md](docs/06-build-release.md) | 三平台构建流程、环境坑、发布约定 |
-| [docs/07-open-issues.md](docs/07-open-issues.md) | 棋力短板、性能瓶颈、工程遗留 |
-| [docs/08-history.md](docs/08-history.md) | **开发历程与踩坑记录**（缓存三次演进、清表对照、QS/VCF 实验、bug 清单） |
+手机上直接点下面任意一条即可打开（绝对链接，不依赖目录层级）：
+
+1. [项目总览](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/01-overview.md) — 技术栈、交付形态
+2. [架构与实现](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/02-architecture.md) — 数据结构、评估、搜索
+3. [优化历程与实验记录](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/03-optimizations.md) — 含全部负收益尝试与原因
+4. [性能实测](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/04-performance.md) — 耗时、热点分布
+5. [正确性验证](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/05-validation.md) — 验证方法、对局战绩
+6. [构建与发布](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/06-build-release.md) — 三平台流程、环境坑
+7. [已知问题](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/07-open-issues.md) — 棋力短板、性能瓶颈
+8. [开发历程与踩坑记录](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/08-history.md) — 按时间顺序，缓存三次演进、清表对照、QS/VCF 实验、bug 清单
 
 ## 构建
 
