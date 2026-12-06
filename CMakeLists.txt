@@ -22,8 +22,14 @@ if (MINGW)
 endif()
 
 if (NOT DEFINED SFML_DIR)
-    set(SFML_DIR "D:/Program Files/SFML-3.1.0/lib/cmake/SFML")
+    if (CMAKE_SIZEOF_VOID_P EQUAL 4)
+        set(SFML_DIR "D:/Program Files/workbuddy/2026-10-28-22-21-47/.workbuddy/tools/sfml-3.1.0-x86/lib/cmake/SFML")
+    else()
+        set(SFML_DIR "D:/Program Files/SFML-3.1.0/lib/cmake/SFML")
+    endif()
 endif()
+
+message(STATUS "Gomoku: ${CMAKE_SIZEOF_VOID_P} 字节指针 -> SFML at ${SFML_DIR}")
 
 # 只链接用到的三个模块；audio 源码零引用，不链
 find_package(SFML 3 COMPONENTS Graphics Window System REQUIRED)
@@ -33,6 +39,9 @@ find_package(SFML 3 COMPONENTS Graphics Window System REQUIRED)
 # 全部代码是 header-only，只有 main_game.cpp 一个编译单元
 add_executable(Gomoku main_game.cpp)
 
+# 头文件分在 core/ engine/ ui/ 三个子目录，include 统一从项目根写起
+target_include_directories(Gomoku PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+
 target_link_libraries(Gomoku PRIVATE
     SFML::Graphics
     SFML::Window
@@ -41,7 +50,7 @@ target_link_libraries(Gomoku PRIVATE
 
 if (MSVC)
     # 源码为 UTF-8 无 BOM，不加 /utf-8 会按本地代码页误读中文注释
-    target_compile_options(Gomoku PRIVATE /utf-8 /permissive- /Oi)
+    target_compile_options(Gomoku PRIVATE /utf-8 /permissive- /EHsc /Oi)
     # 对齐 vcxproj 的 WholeProgramOptimization
     set_property(TARGET Gomoku PROPERTY INTERPROCEDURAL_OPTIMIZATION TRUE)
 else()

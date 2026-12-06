@@ -1,7 +1,7 @@
 #pragma once
 
-#include "GLOBAL.hpp"
-#include "point_score.hpp"
+#include "core/GLOBAL.hpp"
+#include "engine/point_score.hpp"
 
 #include <algorithm>
 
@@ -15,7 +15,7 @@ inline void update_line(i16 x, i16 y, ui8 d)
 	i16 loi = -4, hii = 4;  // inner
     line_span(loi, hii, x, y, dx, dy);
 
-    ui8 windows0[17], windows1[17];
+    static ui8 windows0[17], windows1[17];
     for (i16 k = 0; k < 17; ++k) { windows0[k] = windows1[k] = 2; }    // 界外当敌方
 
     for (i16 p = loe; p <= hie; ++p)
@@ -63,8 +63,7 @@ inline void update_line(i16 x, i16 y, ui8 d)
                 point_levels[place][d] = std::max(point_levels[place][d], level0);
                 break;
             case 0:
-                empty_levels[0][place][d] = std::max(empty_levels[0][place][d],
-                    static_cast<Level>(g_enlevel.v[enlevel_index(windows0 + i) + POW2X2[p + 8 - i]]));
+                empty_levels[0][place][d] = std::max(empty_levels[0][place][d], enlevel(windows0 + i, p + 8 - i));
                 break;
             }
 
@@ -74,8 +73,7 @@ inline void update_line(i16 x, i16 y, ui8 d)
                 point_levels[place][d] = std::max(point_levels[place][d], level1);
                 break;
             case 0:
-                empty_levels[1][place][d] = std::max(empty_levels[1][place][d],
-                    static_cast<Level>(g_enlevel.v[enlevel_index(windows1 + i) + POW2X2[p + 8 - i]]));
+                empty_levels[1][place][d] = std::max(empty_levels[1][place][d], enlevel(windows1 + i, p + 8 - i));
                 break;
             }
         }   // 只更新受影响的

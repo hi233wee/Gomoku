@@ -1,8 +1,8 @@
 #pragma once
 
-#include "tt.hpp"
-#include "TIME.hpp"
-#include "search.hpp"
+#include "engine/tt.hpp"
+#include "engine/time.hpp"
+#include "engine/search.hpp"
 
 #include <SFML/Graphics.hpp>
 #include <iostream>
@@ -23,7 +23,7 @@
 
 
 // 最佳手优先
-inline void AI_put_first(Node &nd, i16 n,  ui8 d)
+inline void AI_put_first(Node &nd, i16 n)
 {
 	if (TTEntry* entry = tt_probe(g_key))	// 查表
 	{
@@ -74,7 +74,7 @@ inline sf::Vector2u AI(cui8 me)
 
 	for (ui8 d = 2; d <= AI_DEPTH; d += 2) // 迭代加深方便控时
 	{
-		AI_put_first(nd, n, d);
+		AI_put_first(nd, n);
 
 		i16 tmpi = 0;
 		i64 tmpv = -INF - d;

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "DEF.hpp"
+#include "core/DEF.hpp"
 
 #include <algorithm>
 
@@ -41,8 +41,6 @@ inline i64   board_val[3] = { 0 };          // 双方局面分
 // 空点试下
 inline Level empty_levels[2][SIZE * SIZE][4];
 inline i64   empty_val[2][SIZE * SIZE];
-
-constexpr i16 POW2X2[6] = { 1, 4, 16, 64, 256, 1024 };  // 2 位一格的下标权重
 
 
 // 落子之前判断 (用 empty_val)

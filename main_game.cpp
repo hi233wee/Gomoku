@@ -1,11 +1,12 @@
 #include <iostream>
 #include <cstring>
 
-#include "DEF.hpp"
-#include "TYPE.hpp"
-#include "GUI.hpp"
-#include "TEXT.hpp"
-#include "AI.hpp"
+#include "core/DEF.hpp"
+#include "core/TYPE.hpp"
+#include "ui/GUI.hpp"
+#include "ui/TEXT.hpp"
+#include "ui/EVENT.hpp"
+#include "engine/AI.hpp"
 // 参数在 DEF.hpp 里
 
 static ui16 step_x[SIZE * SIZE] = { 0 };
@@ -15,87 +16,71 @@ static ui8 me = 0;              // 0 黑 , 1 白 , 2 空
 static ui8 winner = 0;          // 0 没结束, 1 黑, 2 白, 3 平
 
 
+// 落一手
+static void play(i16 x, i16 y)
+{
+    bit_put(x, y, me);
+    step_x[step_count] = x;
+    step_y[step_count] = y;
+    ++step_count;
+
+    if (check_win(x, y, me)) { winner = me + 1; }
+    if (step_count >= SIZE * SIZE) { winner = 3; }
+    me ^= 1;
+}
+
+
 int main()
 {
     g_window = get_window();
 	load_font();
-   
+
     while (g_window.isOpen())
     {
-        while (auto event = g_window.pollEvent())
+        for (;;)
         {
-            if (event->is<sf::Event::Closed>()) { g_window.close(); }
+            UIEvent ev = poll_ui();
 
-            if (auto* mouse = event->getIf<sf::Event::MouseButtonPressed>())
+            if (ev.type == UIEventType::None) { break; }
+            if (ev.type == UIEventType::Close) { g_window.close(); break; }
+
+            if (ev.type == UIEventType::Place && !winner)
             {
-                // 下棋
-                if (mouse->button == sf::Mouse::Button::Left)
+                if (ev.x >= 0 && ev.x < SIZE && ev.y >= 0 && ev.y < SIZE && bit_at(ev.x, ev.y) == 2)
                 {
-                    i16 gx = static_cast<i16>(std::round((mouse->position.x - OFFSET) / static_cast<double>(CELL)));
-                    i16 gy = static_cast<i16>(std::round((mouse->position.y - OFFSET) / static_cast<double>(CELL)));
-
-                    if (!winner)
-                    {
-                        if (gx >= 0 && gx < SIZE && gy >= 0 && gy < SIZE && bit_at(gx, gy) == 2)
-                        {
-							bit_put(gx, gy, (ui8)(me));
-                            step_x[step_count] = gx;
-                            step_y[step_count] = gy;
-                            ++step_count;
-                            if (check_win(gx, gy, me)) { winner = me + 1; }
-                            me ^= 1;
-                        }
-                    }
-
-                    if (gx == SIZE + 1) // 大概率不改界面了
-                    {
-                        // 重置
-                        if (gy == 2)
-                        {
-                            memset( board, 0, sizeof(board));
-                            memset(step_x, 0, sizeof(step_x));
-                            memset(step_y, 0, sizeof(step_y));
-                            step_count = me = winner = 0;
-                        }
-
-                        // 撤销
-						if (gy == 4)
-						{
-                            if (step_count > 0)
-                            {
-                                --step_count;
-								bit_del(step_x[step_count], step_y[step_count]);
-								me ^= 1;
-                                winner = 0;
-                            }
-						}
-
-                        // AI
-					    if (gy == 6 && !winner)
-						{
-                            sf::Vector2u ai_move = AI(me);
-                            bit_put(ai_move.x, ai_move.y, me);
-                            step_x[step_count] = ai_move.x;
-                            step_y[step_count] = ai_move.y;
-                            ++step_count;
-                            if (check_win(ai_move.x, ai_move.y, me)) { winner = me + 1; }
-                            me ^= 1;
-                        }
-                    }
-
-					if (step_count >= SIZE * SIZE) { winner = 3; } // 平局
+                    play(ev.x, ev.y);
                 }
+            }
+
+            if (ev.type == UIEventType::Reset)
+            {
+                memset(board, 0, sizeof(board));
+                memset(step_x, 0, sizeof(step_x));
+                memset(step_y, 0, sizeof(step_y));
+                step_count = me = winner = 0;
+            }
+
+            if (ev.type == UIEventType::Undo && step_count > 0)
+            {
+                --step_count;
+                bit_del(step_x[step_count], step_y[step_count]);
+                me ^= 1;
+                winner = 0;
+            }
+
+            if (ev.type == UIEventType::AI && !winner)
+            {
+                sf::Vector2u ai_move = AI(me);
+                play(static_cast<i16>(ai_move.x), static_cast<i16>(ai_move.y));
             }
         }
 
         draw_screen();
 
-        auto mousePos = sf::Mouse::getPosition(g_window);
-        i16 gx = static_cast<i16>(std::round((mousePos.x - OFFSET) / static_cast<double>(CELL)));
-        i16 gy = static_cast<i16>(std::round((mousePos.y - OFFSET) / static_cast<double>(CELL)));
-        if (!winner && gx >= 0 && gx < SIZE && gy >= 0 && gy < SIZE && bit_at(gx, gy) == 2)
+        UIEvent hover = poll_hover();
+        if (!winner && hover.type == UIEventType::Hover && bit_at(hover.x, hover.y) == 2)
         {
-            draw_stone(gx, gy, me);
+            draw_stone(hover.x, hover.y, me);
         }
 
         if (winner)
@@ -108,4 +93,3 @@ int main()
 
     return 0;
 }
-// 可以把交互放在一个头

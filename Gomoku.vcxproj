@@ -114,7 +114,7 @@
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalIncludeDirectories>D:\Program Files\SFML-3.1.0\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);D:\Program Files\SFML-3.1.0\include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -137,7 +137,7 @@
       <ConformanceMode>true</ConformanceMode>
       <LanguageStandard>stdcpp20</LanguageStandard>
       <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
-      <AdditionalIncludeDirectories>D:\Program Files\SFML-3.1.0\include</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir);D:\Program Files\SFML-3.1.0\include</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Console</SubSystem>
@@ -150,24 +150,25 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="board_score.hpp" />
-    <ClCompile Include="GUI.hpp" />
+    <ClCompile Include="engine/board_score.hpp" />
+    <ClCompile Include="ui/GUI.hpp" />
     <ClCompile Include="main_game.cpp" />
-    <ClCompile Include="TIME.hpp" />
+    <ClCompile Include="engine\time.hpp" />
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="AI.hpp" />
-    <ClInclude Include="DEF.hpp" />
-    <ClInclude Include="gen_moves.hpp" />
-    <ClInclude Include="GLOBAL.hpp" />
-    <ClInclude Include="hash.hpp" />
-    <ClInclude Include="search.hpp" />
-    <ClInclude Include="point_score.hpp" />
-    <ClInclude Include="TEXT.hpp" />
-    <ClInclude Include="try_move.hpp" />
-    <ClInclude Include="tt.hpp" />
-    <ClInclude Include="TYPE.hpp" />
-    <ClInclude Include="WINDOW.hpp" />
+    <ClInclude Include="engine/AI.hpp" />
+    <ClInclude Include="core/DEF.hpp" />
+    <ClInclude Include="engine/gen_moves.hpp" />
+    <ClInclude Include="core/GLOBAL.hpp" />
+    <ClInclude Include="engine/hash.hpp" />
+    <ClInclude Include="engine/search.hpp" />
+    <ClInclude Include="engine/point_score.hpp" />
+    <ClInclude Include="ui/EVENT.hpp" />
+    <ClInclude Include="ui/TEXT.hpp" />
+    <ClInclude Include="engine/try_move.hpp" />
+    <ClInclude Include="engine/tt.hpp" />
+    <ClInclude Include="core/TYPE.hpp" />
+    <ClInclude Include="ui/WINDOW.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

@@ -1,6 +1,6 @@
 #pragma once
 
-#include "GLOBAL.hpp"
+#include "core/GLOBAL.hpp"
 
 #include <random>
 

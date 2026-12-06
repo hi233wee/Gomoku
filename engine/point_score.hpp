@@ -1,7 +1,7 @@
 #pragma once
 
-#include "DEF.hpp"
-#include "GLOBAL.hpp"
+#include "core/DEF.hpp"
+#include "core/GLOBAL.hpp"
 
 #include <algorithm>
 
@@ -68,10 +68,12 @@ constexpr i16 enlevel_index(const ui8* w)
     return w[0] | (w[1] << 2) | (w[2] << 4) | (w[3] << 6) | (w[4] << 8) | (w[5] << 10);
 }
 
-// 6 格窗口判型
-constexpr Level enlevel(const ui8* window)
+constexpr i16 POW2X2[6] = { 1, 4, 16, 64, 256, 1024 };  // 2 位一格的下标权重
+
+// 6 格窗口判型 (第 k 格改为 1)
+constexpr Level enlevel(const ui8* window, i16 k = -1)
 {
-    return g_enlevel.v[enlevel_index(window)];
+    return g_enlevel.v[enlevel_index(window) + (k < 0 ? 0 : POW2X2[k])];
 }
 
 
@@ -81,7 +83,7 @@ inline Level line_level(i16 x, i16 y, i16 dx, i16 dy, ui8 me)
     i16 lo = -4, hi = 4;
     line_span(lo, hi, x, y, dx, dy);
 
-    ui8 windows[9];
+    static ui8 windows[9];
     for (i16 k = 0; k < 9; ++k) { windows[k] = 2; }
 
     for (i16 p = lo; p <= hi; ++p)

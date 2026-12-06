@@ -1,7 +1,7 @@
 #pragma once
 
-#include "GLOBAL.hpp"
-#include "point_score.hpp"
+#include "core/GLOBAL.hpp"
+#include "engine/point_score.hpp"
 
 #include <algorithm>
 #include <bit>

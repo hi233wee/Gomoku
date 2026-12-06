@@ -9,64 +9,69 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
-    <Filter Include="头文件">
-      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
-      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
+    <Filter Include="core">
+      <UniqueIdentifier>{A1B2C3D4-1111-4A2B-9C3D-000000000001}</UniqueIdentifier>
     </Filter>
-    <Filter Include="头文件\AI">
-      <UniqueIdentifier>{02276415-21be-408b-b60a-354e25c355d9}</UniqueIdentifier>
+    <Filter Include="engine">
+      <UniqueIdentifier>{A1B2C3D4-2222-4A2B-9C3D-000000000002}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="ui">
+      <UniqueIdentifier>{A1B2C3D4-3333-4A2B-9C3D-000000000003}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="main_game.cpp">
       <Filter>源文件</Filter>
     </ClCompile>
-    <ClCompile Include="GUI.hpp">
-      <Filter>头文件</Filter>
+    <ClCompile Include="engine/board_score.hpp">
+      <Filter>engine</Filter>
     </ClCompile>
-    <ClCompile Include="board_score.hpp">
-      <Filter>头文件\AI</Filter>
+    <ClCompile Include="engine\time.hpp">
+      <Filter>engine</Filter>
     </ClCompile>
-    <ClCompile Include="TIME.hpp">
-      <Filter>头文件</Filter>
+    <ClCompile Include="ui/GUI.hpp">
+      <Filter>ui</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="TEXT.hpp">
-      <Filter>头文件</Filter>
+    <ClInclude Include="core/TYPE.hpp">
+      <Filter>core</Filter>
     </ClInclude>
-    <ClInclude Include="AI.hpp">
-      <Filter>头文件\AI</Filter>
+    <ClInclude Include="core/DEF.hpp">
+      <Filter>core</Filter>
     </ClInclude>
-    <ClInclude Include="gen_moves.hpp">
-      <Filter>头文件\AI</Filter>
+    <ClInclude Include="core/GLOBAL.hpp">
+      <Filter>core</Filter>
     </ClInclude>
-    <ClInclude Include="point_score.hpp">
-      <Filter>头文件\AI</Filter>
+    <ClInclude Include="engine/AI.hpp">
+      <Filter>engine</Filter>
     </ClInclude>
-    <ClInclude Include="search.hpp">
-      <Filter>头文件\AI</Filter>
+    <ClInclude Include="engine/gen_moves.hpp">
+      <Filter>engine</Filter>
     </ClInclude>
-    <ClInclude Include="hash.hpp">
-      <Filter>头文件\AI</Filter>
+    <ClInclude Include="engine/point_score.hpp">
+      <Filter>engine</Filter>
     </ClInclude>
-    <ClInclude Include="tt.hpp">
-      <Filter>头文件\AI</Filter>
+    <ClInclude Include="engine/search.hpp">
+      <Filter>engine</Filter>
     </ClInclude>
-    <ClInclude Include="try_move.hpp">
-      <Filter>头文件\AI</Filter>
+    <ClInclude Include="engine/hash.hpp">
+      <Filter>engine</Filter>
     </ClInclude>
-    <ClInclude Include="TYPE.hpp">
-      <Filter>头文件</Filter>
+    <ClInclude Include="engine/tt.hpp">
+      <Filter>engine</Filter>
     </ClInclude>
-    <ClInclude Include="DEF.hpp">
-      <Filter>头文件</Filter>
+    <ClInclude Include="engine/try_move.hpp">
+      <Filter>engine</Filter>
     </ClInclude>
-    <ClInclude Include="GLOBAL.hpp">
-      <Filter>头文件</Filter>
+    <ClInclude Include="ui/EVENT.hpp">
+      <Filter>ui</Filter>
     </ClInclude>
-    <ClInclude Include="WINDOW.hpp">
-      <Filter>头文件</Filter>
+    <ClInclude Include="ui/TEXT.hpp">
+      <Filter>ui</Filter>
+    </ClInclude>
+    <ClInclude Include="ui/WINDOW.hpp">
+      <Filter>ui</Filter>
     </ClInclude>
   </ItemGroup>
 </Project>

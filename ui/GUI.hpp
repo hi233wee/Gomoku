@@ -1,8 +1,8 @@
 #pragma once
 
-#include "GLOBAL.hpp"
-#include "WINDOW.hpp"
-#include "TEXT.hpp"
+#include "core/GLOBAL.hpp"
+#include "ui/WINDOW.hpp"
+#include "ui/TEXT.hpp"
 
 #include <SFML/Graphics.hpp>
 #include <iostream>
@@ -32,14 +32,14 @@ inline void draw_line()
     for (ui16 i = 0; i < SIZE; i++)
     {
         sf::Vertex hline[] = {
-            sf::Vertex(sf::Vector2f(OFFSET                 , OFFSET + i * CELL), sf::Color::Black),
-            sf::Vertex(sf::Vector2f(OFFSET + (SIZE - 1) * CELL, OFFSET + i * CELL), sf::Color::Black)
+            sf::Vertex(sf::Vector2f(float(OFFSET)                    , float(OFFSET + i * CELL)), sf::Color::Black),
+            sf::Vertex(sf::Vector2f(float(OFFSET + (SIZE - 1) * CELL), float(OFFSET + i * CELL)), sf::Color::Black)
         };
         g_window.draw(hline, 2, sf::PrimitiveType::Lines);
 
         sf::Vertex vline[] = {
-            sf::Vertex(sf::Vector2f(OFFSET + i * CELL, OFFSET                 ), sf::Color::Black),
-            sf::Vertex(sf::Vector2f(OFFSET + i * CELL, OFFSET + (SIZE - 1) * CELL), sf::Color::Black)
+            sf::Vertex(sf::Vector2f(float(OFFSET + i * CELL), float(OFFSET)                    ), sf::Color::Black),
+            sf::Vertex(sf::Vector2f(float(OFFSET + i * CELL), float(OFFSET + (SIZE - 1) * CELL)), sf::Color::Black)
         };
         g_window.draw(vline, 2, sf::PrimitiveType::Lines);
     }   // 两点确定一条直线

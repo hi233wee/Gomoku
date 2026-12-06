@@ -1,8 +1,8 @@
 #pragma once
 
-#include "GLOBAL.hpp"
-#include "board_score.hpp"
-#include "hash.hpp"
+#include "core/GLOBAL.hpp"
+#include "engine/board_score.hpp"
+#include "engine/hash.hpp"
 
 #include <algorithm>
 

@@ -1,12 +1,12 @@
 #pragma once
 
-#include "GLOBAL.hpp"
-#include "board_score.hpp"
-#include "gen_moves.hpp"
-#include "tt.hpp"
-#include "hash.hpp"
-#include "try_move.hpp"
-#include "TIME.hpp"
+#include "core/GLOBAL.hpp"
+#include "engine/board_score.hpp"
+#include "engine/gen_moves.hpp"
+#include "engine/tt.hpp"
+#include "engine/hash.hpp"
+#include "engine/try_move.hpp"
+#include "engine/time.hpp"
 
 #include <algorithm>
 
@@ -27,9 +27,9 @@ struct Node
 	i64  beta = INF;
 	Move tt;				// 置换表给的手
 	Move list[SIZE * SIZE];	// 生成的手
-	ui8  me = 2;
-	ui8  depth = -1;
-	ui8  ply = -1;
+	ui8  me = ui8{ 2 };
+	ui8  depth = 0;
+	ui8  ply = 0;
 	bool bigger = false;	// 涨过 alpha
 	bool pvs = false;		// 搜过全窗
 	bool cut = false;		// 剪枝了
@@ -104,7 +104,7 @@ inline void search_move(Node& nd, i16 x, i16 y)
 
 
 // 表手优先, 先搜它, 深度够用它的分
-inline bool put_first(Node &nd, i16 n)
+inline bool put_first(Node &nd)
 {
 	TTEntry* entry = tt_probe(g_key);
 
@@ -163,7 +163,7 @@ inline i64 negamax(Node &nd)
 	nd.pvs = false;
 	nd.cut = false;
 
-	if (put_first(nd, n)) { return nd.best.score; }
+	if (put_first(nd)) { return nd.best.score; }
 
 	if (over_time()) { return board_val[nd.me] - board_val[nd.me ^ 1]; }
 

@@ -3,7 +3,7 @@
 #include <SFML/Graphics.hpp>
 #include <iostream>
 
-#include "WINDOW.hpp"
+#include "ui/WINDOW.hpp"
 
 
 inline sf::Font FONT;
