@@ -16,6 +16,19 @@ docs/                         详细文档
 - **搜索**：Negamax + PVS + 迭代加深 + Zobrist 置换表，候选点用 5 格掩码圈出后插入排序取 top-limit。
 - **分层**：界面层只用位操作，不碰评估缓存；缓存在 `AI()` 入口同步一次。
 
+## 运行环境
+
+| 项 | 值 |
+|---|---|
+| CPU | Intel Core i7-14650HX（16 核 24 线程） |
+| 内存 | 16 GB |
+| 系统 | Windows 11 26100（x64） |
+| 编译器 | MSVC 19.52（Visual Studio 2026），C++20 |
+| 图形库 | SFML 3.1.0（x64 与 x86 各一份） |
+| 网页构建 | Emscripten（`em++`） |
+| 安卓构建 | Android SDK build-tools 35.0.0 + JDK 21 |
+| 计时基准 | TSC ≈ 4.6 GHz，1 周期 ≈ 0.217 ns |
+
 ## 关键数据
 
 | 项 | 值 |
