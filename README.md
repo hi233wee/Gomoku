@@ -2,6 +2,8 @@
 
 15×15 无禁手五子棋，C++20 + SFML 3.1.0。引擎全部 header-only，唯一编译单元 `main_game.cpp`。同一份引擎跑在四个平台上：Windows x64、Windows x86、浏览器（WASM）、Android。
 
+项目从一份课程设计起步，之后陆续做了算法调优、工程重构和多平台发布。下面的所有性能、对局数据均由 **AI 辅助测试**得出，采集时间标注在对应文档里。
+
 ```
 core/    engine/    ui/        源码
 web/     android/             web 与安卓构建
@@ -24,6 +26,7 @@ docs/                         详细文档
 | 内存 | 16 GB |
 | 系统 | Windows 11 26100（x64） |
 | 编译器 | MSVC 19.52（Visual Studio 2026），C++20 |
+| 桌面构建 | `Gomoku.vcxproj`（VS 工程）或 `CMakeLists.txt`（CMake ≥ 3.21） |
 | 图形库 | SFML 3.1.0（x64 与 x86 各一份） |
 | 网页构建 | Emscripten（`em++`） |
 | 安卓构建 | Android SDK build-tools 35.0.0 + JDK 21 |
@@ -52,14 +55,13 @@ docs/                         详细文档
 
 手机上直接点下面任意一条即可打开（绝对链接，不依赖目录层级）：
 
-1. [项目总览](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/01-overview.md) — 技术栈、交付形态
-2. [架构与实现](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/02-architecture.md) — 数据结构、评估、搜索
-3. [优化历程与实验记录](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/03-optimizations.md) — 含全部负收益尝试与原因
-4. [性能实测](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/04-performance.md) — 耗时、热点分布
-5. [正确性验证](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/05-validation.md) — 验证方法、对局战绩
-6. [构建与发布](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/06-build-release.md) — 三平台流程、环境坑
-7. [已知问题](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/07-open-issues.md) — 棋力短板、性能瓶颈
-8. [开发历程与踩坑记录](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/08-history.md) — 按时间顺序，缓存三次演进、清表对照、QS/VCF 实验、bug 清单
+- [架构与实现](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/02-architecture.md) — 数据结构、评估、搜索
+- [优化历程与实验记录](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/03-optimizations.md) — 含全部负收益尝试与原因
+- [性能实测](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/04-performance.md) — 耗时、热点分布
+- [正确性验证](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/05-validation.md) — 验证方法、对局战绩
+- [构建与发布](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/06-build-release.md) — 三平台流程、环境坑
+- [已知问题](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/07-open-issues.md) — 棋力短板、性能瓶颈
+- [开发历程与踩坑记录](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/08-history.md) — 按时间顺序，评估体系三个阶段、清表对照、QS/VCF 实验、bug 清单
 
 ## 构建
 
@@ -83,7 +85,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 
 - 无 VCF（连续冲四），深度 12 够不到 20～30 步的强制线。
 - 无静止搜索，叶子节点在「还在打」的局面直接硬评估。
-- 执白明显弱（自我对弈执黑 14:0、执白 4:10），评估对先后手不敏感。
+- 执白明显弱（自我对弈执黑 14:0、执白 4:10，2026-12-05 旧数据），评估对先后手不敏感。
 - `update_point` 占 58%，是唯一真实瓶颈。
 
-细节见 [docs/07-open-issues.md](docs/07-open-issues.md)。
+细节见 [已知问题](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/07-open-issues.md)。
