@@ -143,7 +143,7 @@
         <button id="btnSide">我执黑</button>
       </div>
 
-      <div class="hint" id="hint">点棋盘落子</div>
+      <div class="hint" id="hint">点棋盘落子；轮到 AI 时点「让 AI 走」</div>
     </div>
   </div>
 </div>
@@ -314,7 +314,7 @@
     document.getElementById('btnAi').disabled = busy || over;
     document.getElementById('btnNew').disabled = busy;
     document.getElementById('btnSide').disabled = busy;
-    hint.textContent = over ? '这局结束了，点「重开」继续' : (busy ? 'AI 思考中…' : (turn === humanColor ? '点棋盘落子' : '点「让 AI 走」或直接落子'));
+    hint.textContent = over ? '这局结束了，点「重开」继续' : (busy ? 'AI 思考中…' : (turn === humanColor ? '点棋盘落子' : '点「让 AI 走」让引擎落子'));
   }
 
   function showToast(text) {
@@ -433,10 +433,6 @@
     if (turn !== humanColor) return;      // AI 回合先点「让 AI 走」
 
     place(c % SIZE, Math.floor(c / SIZE), turn);
-
-    if (!over && turn !== humanColor) {
-      setTimeout(runAI, 60);
-    }
   });
 
   document.getElementById('btnAi').addEventListener('click', runAI);
@@ -469,7 +465,7 @@
     elElapsed.textContent = '—';
     draw(); syncStatus();
 
-    if (humanColor === 1) setTimeout(runAI, 120);
+
   });
 
   document.getElementById('btnSide').addEventListener('click', () => {
@@ -483,7 +479,7 @@
     elElapsed.textContent = '—';
     draw(); syncStatus();
 
-    if (humanColor === 1) setTimeout(runAI, 120);
+
   });
 
   elMs.addEventListener('input', () => {

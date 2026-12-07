@@ -154,7 +154,7 @@ if (!intime()) { return nd.best.score; }
 
 ### 5.4 多平台发布
 
-桌面（x64 / x86 / CMake）、网页（WASM 单文件）、安卓（WebView 套壳 APK）三套构建。细节见 [06-build-release.md](06-build-release.md)。
+桌面（x64 / x86 / CMake）、网页（WASM 单文件）、安卓（WebView 套壳 APK）三套构建。细节见 [05-build-release.md](05-build-release.md)。
 
 ## 6. 小优化（收益极小或为零）
 
@@ -183,7 +183,7 @@ constexpr Level enlevel(const ui8* window, i16 k = -1)
 
 ## 7. 优化结论
 
-到 `gen_moves` 优化完（约 500 ns/次）为止，**评估增量更新 `update_point` 成为唯一真实瓶颈**（占每节点 58%），详见 [04-performance.md](04-performance.md)。
+到 `gen_moves` 优化完（约 500 ns/次）为止，**评估增量更新 `update_point` 成为唯一真实瓶颈**（占每节点 58%），详见 [03-performance.md](03-performance.md)。
 
 已经试过的分治、链表、堆、模板特化、dirty 标记、缩小数组全部为负收益，不建议重复。若要继续提速，方向应转向：
 

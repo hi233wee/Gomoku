@@ -40,7 +40,7 @@
 
 `update_point` 占 58%（2026-12-06 插桩，未重测），是唯一的真实瓶颈。它每手要做 4 个方向 × 8 格窗口构造（17 次 `bit_at`）加等级重算。
 
-`gen_moves` 已从约 4～5 µs 压到约 500 ns（见 [03-optimizations.md](03-optimizations.md)），继续抠它的空间很小。
+`gen_moves` 已从约 4～5 µs 压到约 500 ns（见 [02-optimizations.md](02-optimizations.md)），继续抠它的空间很小。
 
 ## 4. 已知无效的提速方向
 
@@ -52,4 +52,4 @@
 - `nth_element` / quickselect / 最小堆 / 双向链表 / 模板特化
 - 跳零分（插入排序版本）
 
-原因与数据见 [03-optimizations.md](03-optimizations.md) 第 2 节。
+原因与数据见 [02-optimizations.md](02-optimizations.md) 第 2 节。

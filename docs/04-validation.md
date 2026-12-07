@@ -46,7 +46,7 @@
 | 执黑 | **60 胜 0 负** |
 | 执白 | **0 胜 60 负** |
 
-同引擎执黑 60 局全胜，说明评估与搜索对「先动手」的权重压倒性偏高、防守侧判断偏弱。这是当前最值得改进的地方，详见 [07-open-issues.md](07-open-issues.md)。
+同引擎执黑 60 局全胜，说明评估与搜索对「先动手」的权重压倒性偏高、防守侧判断偏弱。这是当前最值得改进的地方，详见 [06-open-issues.md](06-open-issues.md)。
 
 ### 3.3 对网上一些五子棋算法
 
@@ -68,6 +68,8 @@
 | x64 exe | PE 头 `machine` | `0x8664` 正确 |
 | x86 exe | PE 头 `machine` | `0x014c` 正确 |
 | Web 单文件 | 内联 JS 与 `gomoku_single.js` 逐字符比对 | 仅首尾换行差异，`strip()` 后完全一致；Node 加载后空盘 400 ms → 深度 10 落 (7,7) |
-| APK | `aapt2 dump badging` / `dexdump` / assets 逐字节 / `apksigner verify` / `zipalign -c` | 包名、Activity、三个类齐全；内嵌 HTML 与单文件版一致；v2 + v3 签名有效；对齐通过 |
+| APK | `aapt2 dump badging` / `dexdump` / assets 逐字节 / `apksigner verify` / `zipalign -c` | 包名、Activity、三个类齐全；内嵌 HTML 与单文件版逐字节一致；图标 mdpi～xxxhdpi 五档齐全；v2 + v3 签名有效；对齐通过 |
 
 **桌面 exe 只做了静态 PE 架构校验，没有实际双击运行过**（当前环境起不了图形窗口）。APK 也未在真机安装验证。
+
+2026-12-07 改完三端交互与图标后又复验了一轮：`release/Gomoku-Web.html` 与 APK 内 `assets/index.html` 逐字节相同（SHA-256 一致），`apksigner verify` 报 v2 / v3 均通过，`zipalign -c -p 4` 通过，`aapt2 dump badging` 显示 mdpi～xxxhdpi 五个图标资源都存在。

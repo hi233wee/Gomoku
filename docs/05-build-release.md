@@ -102,6 +102,8 @@ python pack.py
 
 深绿配色（棋盘 `#1e3d2a`、强调色 `#4fd08a`），思考预算滑条 `min=100 max=7000 step=100`（默认 400 ms）。
 
+交互与桌面版保持一致：**点棋盘落子，点「让 AI 走」才让引擎应手**；落子后不会自动替对方走棋。这样三端（exe / 网页 / APK）的操作节奏完全相同，滑条只是网页和 APK 额外的思考时间调节。
+
 PWA 四件套：`manifest.webmanifest` / `sw.js` / `icon-192.png` / `icon-512.png`。
 
 ## 4. 安卓版（APK）
@@ -130,6 +132,16 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 - 脚本里的 Python 必须写绝对路径，直接写 `python` 会被 Microsoft Store 别名劫持。
 
 **构建前要先把最新 HTML 同步到 `android/assets/index.html`**，否则 APK 里是旧页面。
+
+### 图标
+
+`android/make_icon.py` 只用标准库手写 PNG，一次产出 `mipmap-mdpi`～`mipmap-xxxhdpi` 五档 `ic_launcher.png`。图标直接取程序内部真实棋盘的样子：深绿棋盘底 `#1e3d2a`、格线 `#55946b`、一黑一白两枚带高光的棋子，4× 超采样抗锯齿。
+
+```powershell
+python android/make_icon.py
+```
+
+改了配色或造型后重跑一次、再执行 `build_apk.ps1` 即可；`aapt2` 会按密度自动选择对应图片。
 
 ## 5. 发布目录
 

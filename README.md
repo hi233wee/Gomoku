@@ -18,6 +18,15 @@ docs/                         详细文档
 - **搜索**：Negamax + PVS + 迭代加深 + Zobrist 置换表，候选点用 5 格掩码圈出后插入排序取 top-limit。
 - **分层**：界面层只用位操作，不碰评估缓存；缓存在 `AI()` 入口同步一次。
 
+## 三端同一套操作
+
+| 端 | 落子 | 让 AI 走 | 思考时间 |
+|---|---|---|---|
+| Windows exe | 鼠标点棋盘 | 点右侧栏「让 AI 走」 | 固定 777 ms |
+| 网页 / APK | 手指或鼠标点棋盘 | 点面板「让 AI 走」 | 滑条 100～7000 ms |
+
+三端都不在落子后自动应手：你先落子，什么时候让引擎接手由你决定。
+
 ## 运行环境
 
 | 项 | 值 |
@@ -55,13 +64,13 @@ docs/                         详细文档
 
 手机上直接点下面任意一条即可打开（绝对链接，不依赖目录层级）：
 
-- [架构与实现](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/02-architecture.md) — 数据结构、评估、搜索
-- [优化历程与实验记录](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/03-optimizations.md) — 含全部负收益尝试与原因
-- [性能实测](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/04-performance.md) — 耗时、热点分布
-- [正确性验证](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/05-validation.md) — 验证方法、对局战绩
-- [构建与发布](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/06-build-release.md) — 三平台流程、环境坑
-- [已知问题](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/07-open-issues.md) — 棋力短板、性能瓶颈
-- [开发历程与踩坑记录](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/08-history.md) — 按时间顺序，评估体系三个阶段、清表对照、QS/VCF 实验、bug 清单
+- [架构与实现](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/01-architecture.md) — 数据结构、评估、搜索
+- [优化历程与实验记录](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/02-optimizations.md) — 含全部负收益尝试与原因
+- [性能实测](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/03-performance.md) — 耗时、热点分布
+- [正确性验证](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/04-validation.md) — 验证方法、对局战绩
+- [构建与发布](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/05-build-release.md) — 三平台流程、环境坑
+- [已知问题](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/06-open-issues.md) — 棋力短板、性能瓶颈
+- [开发历程与踩坑记录](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/07-history.md) — 按时间顺序，评估体系三个阶段、清表对照、QS/VCF 实验、bug 清单
 
 ## 构建
 
@@ -88,4 +97,4 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
 - 执白明显弱（自我对弈执黑 60:0、执白 0:60，2026-12-07 重测），评估对先后手完全不敏感。
 - `update_point` 占 58%，是唯一真实瓶颈。
 
-细节见 [已知问题](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/07-open-issues.md)。
+细节见 [已知问题](https://github.com/hi233wee/C-Cpp-2026/blob/main/Gomoku/docs/06-open-issues.md)。
