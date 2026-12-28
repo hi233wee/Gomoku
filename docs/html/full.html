@@ -200,7 +200,7 @@ platform/build/     构建中间目录（忽略）</code></pre>
 <section id="d04" class="doc">
 <h1 id="d04-已知问题与后续方向" class="fullh2">已知问题与后续方向</h1>
 <p>棋力瓶颈定位与评估分析由 AI 辅助。历史对局数据与实验结论见 <a href="#d15">history/03-match-data.md</a>。</p>
-<div class="tbl"><table><thead><tr><th>优先级</th><th>问题</th><th>影响</th><th>代价</th></tr></thead><tbody><tr><td>高</td><td>当前 QS 分支偏宽</td><td>时间大头压向 QS，短预算深度损失</td><td>收缩 QS 候选与上限，小</td></tr><tr><td>高</td><td>执白明显弱</td><td>先后手不对称</td><td>重做先后手权重，中等</td></tr><tr><td>高</td><td>没有 VCF</td><td>20～30 步强制线搜不到</td><td>单独一层强制手搜索，中等</td></tr><tr><td>中</td><td>评估是单点静态打分</td><td>无「对方能否反制」的概念</td><td>换评估体系，大</td></tr><tr><td>低</td><td>LMR 收益不稳</td><td>减深策略在外敌前无法稳定转化</td><td>调参/组合，小</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th>优先级</th><th>问题</th><th>影响</th><th>代价</th></tr></thead><tbody><tr><td>高</td><td>当前 QS 分支偏宽</td><td>时间大头压向 QS，短预算深度损失</td><td>收缩 QS 候选与上限，小</td></tr><tr><td>高</td><td>执白明显弱</td><td>先后手不对称</td><td>重做先后手权重，中等</td></tr><tr><td>高</td><td>没有 VCF</td><td>20～30 步强制线搜不到</td><td>单独一层强制手搜索，中等</td></tr><tr><td>中</td><td>评估是单点静态打分</td><td>无「对方能否反制」的概念</td><td>换评估体系，大</td></tr></tbody></table></div>
 <h2 id="d04-1-棋力短板">1. 棋力短板</h2>
 <h3 id="d04-1-1-没有-vcf-连续冲四">1.1 没有 VCF（连续冲四）</h3>
 <p>深度 12 到不了「冲四 → 必应 → 冲四」的 20～30 步强制线。VCF 只搜强制手，每步分支极少，能在浅深度里穿很远；当前未实现，需在已修引擎上重写（见 history/01-timeline.md）。</p>
@@ -208,13 +208,11 @@ platform/build/     构建中间目录（忽略）</code></pre>
 <p>当前主线是 <code>engine/qs.hpp</code> 的窄 QS：<code>depth == 1</code> 进 QS，只沿威胁位图延伸，候选只搜己方 <code>TK_4</code>，带 stand-pat，<code>qs_score</code> 按剩余深度 <code>d</code> 递归、<code>d == 0</code> 返回加权静态分差（对方 9/8 + 空点潜力 1/4）。QS 节点约为主搜索的 1.61 倍，时间税明显；收益仍未证实，首要动作是继续收缩 QS 而不是扩展。历史复测见 <a href="#d15">history/03-match-data.md</a> §9.6、§12.3。</p>
 <h3 id="d04-1-3-执白偏弱">1.3 执白偏弱</h3>
 <p>评估对称，候选排序固定我方 1.0 / 对方 7/8，QS 叶值固定对方 9/8 加空点潜力 1/4，都不考虑「现在轮到谁走」；先手方的同型威胁实际更值钱。当前对局基线本身强烈黑优，A/B 需换平衡开局或看相对开局的增益，详见 <a href="#d15">history/03-match-data.md</a> §10.9。</p>
-<h3 id="d04-1-4-组合分表-结构正确">1.4 组合分表：结构正确</h3>
-<p>10^4 组合枚举审计：任一方向等级不变或变强时总分不下降，单调性 0 违例；18 档排序与理论一致。仅有的同分不同强度（活三+活二 == 连活三、活四 == 双四）可接受。</p>
 <h2 id="d04-2-性能瓶颈">2. 性能瓶颈</h2>
-<p>当前 <code>do_move + undo_move</code> 597.9 cyc/对、<code>gen_moves</code> 约 55 cyc/次（NPS 3.299 M），单节点层面已难再有大收益；时间大头在 QS（QS/主搜索节点比 1.610）。重点是<strong>收缩 QS、降节点数</strong>，而不是继续抠单节点或叠加 VCF / LMR。详见 <a href="#d03">03-performance.md</a>。</p>
+<p>当前 <code>do_move + undo_move</code> 597.9 cyc/对、<code>gen_moves</code> 约 55 cyc/次（NPS 3.299 M），单节点层面已难再有大收益；时间大头在 QS（QS/主搜索节点比 1.610）。重点是<strong>收缩 QS、降节点数</strong>。详见 <a href="#d03">03-performance.md</a>。</p>
 <p>搜索启发式的历次对外 A/B（期望窗口、QS 时机与 TT、候选宽度、评估表、威胁扩展、killer/history、迭代步长与统计预测等）均未稳定转化胜率，数据集中在 <a href="#d15">history/03-match-data.md</a> §9、§10、§12。</p>
 <h2 id="d04-3-工程遗留">3. 工程遗留</h2>
-<ul><li>桌面 exe 只做了 PE 架构校验和启动截图，未在真实交互中逐项验证。</li><li>APK 未在真机安装验证，只做静态校验（签名、dex、assets 一致性）。</li><li>无开局库：实测加入常见定式反而变弱，暂不做。</li></ul>
+<ul><li>桌面 exe 只做了 PE 架构校验和启动截图，未在真实交互中逐项验证。</li><li>APK 未在真机安装验证，只做静态校验（签名、dex、assets 一致性）。</li></ul>
 <h2 id="d04-4-评估体系的天花板">4. 评估体系的天花板</h2>
 <p>当前评估是「单点 4 方向棋型 + 组合分」静态打分，没有「这手之后对方能不能反制」的概念，防守判断全靠对方权重 7/8 与空点潜力 1/4 几个固定系数。更彻底的做法是换成神经网络的策略/价值双头，但那是另一个量级的工程，且需要训练数据。</p>
 <p>叶值现在只读一次分差；若每叶做一次网络推理，即使压到 1～2 µs 也是 1～2 个数量级的吞吐下降。可行路线是「更小、可增量维护的模型 + 受限调用（只在浅层/非强制叶节点）」，任何方案都要先量单叶开销再做 A/B。</p>
@@ -554,6 +552,7 @@ setCharacterSize(C); setScale(s, s)         // 屏幕上尺寸精确等于 size<
 <h3 id="d15-12-2-落盘改动-评估与搜索">12.2 落盘改动（评估与搜索）</h3>
 <div class="tbl"><table><thead><tr><th>项</th><th>结果</th></tr></thead><tbody><tr><td>空点分与权重（落盘）</td><td><code>sum_empty[2]</code> 增量维护，QS 叶值加 <code>(sum_empty[me]-sum_empty[me^1])&gt;&gt;2</code> 与对方 9/8 权重；候选排序改整数 7/8；空点分并入全部评估点明显更差（3-9 / 2-10）</td></tr></tbody></table></div>
 <h3 id="d15-12-3-启发式实验-均未落盘">12.3 启发式实验（均未落盘）</h3>
+<ul><li><strong>开局库</strong>：常见定式实测反而变弱，不采用。</li></ul>
 <ul><li><strong>迭代加深步长</strong>：700 ms 24+12 局 BASE 19-17 最好，s1 13-22-1、ad4 16-19-1、ad8 14-22；100 ms BASE 16-18-2、s1 18-17-1、ad4 17-18-1、ad8 19-15-2，差异在噪声内。</li><li><strong>统计预测版</strong>（按 5.3 倍率或深度表决定步长 2/1/停）：700 ms BASE 12-1-11，其余 10-2-12～11-0-13；100 ms BASE 13-1-10，其余 11-1-12～12-1-11。停止版能省时（700 ms 省 100～140 ms/手，100 ms 省 12～17 ms/手），不增胜率。</li><li><strong>候选宽度</strong>（40 局/变体）：根宽放宽 r_x15 26-1-13 / r_m12 24-0-16 vs BASE 22-0-18（700 ms）；100 ms BASE 25-2-13 vs r_x15 22-0-18 / r_m12 23-1-16；两档合计 BASE 47-31-2 vs r_x15 48-31-1、r_m12 47-32-1，无差异。威胁感知 t_free / t_prio / t_dyn / t_up 亦无收益；t_prio 700 ms 与 BASE 24/24 同胜负（威胁点已被排序置顶）。半径 3 候选 6-18 明显更差。</li><li><strong>预算乘系数</strong>（40 局/变体×2 档）：700 ms BASE 22-18、k13 23-16-1、k15 26-14、k20 24-16、n50 24-16、n40 24-15-1；100 ms BASE 25-14-1、k13 22-18、k15 22-18、k20 24-16、n50 20-19-1、n40 23-16-1。100 ms 时 k13/k15/k20 与 BASE 逐位等价却打出 22～25 胜，700 ms 时 n50/n40 与 BASE 等价却打出 22～24 胜，全部变体差异落在等价组波动带内，无增益。</li></ul>
 </section>
 <section id="d16" class="doc">
@@ -589,6 +588,7 @@ setCharacterSize(C); setScale(s, s)         // 屏幕上尺寸精确等于 size<
 <p>见 ../03-performance.md §2、§4、§5。要点：do+undo 807→597.9 cyc、gen_moves 85→55 cyc、NPS 2.82→3.299 M、100 ms 均深 15.775、QS/主 1.610；2000 ms 下 <code>T(d+2)≈5.32×T(d)</code>（R²≈0.996），上轮耗时外推 79% 落在 0.5～2 倍。</p>
 <h3 id="d16-4-2-判型审计与线窗整条存">4.2 判型审计与线窗整条存</h3>
 <div class="tbl"><table><thead><tr><th>项</th><th>结果</th></tr></thead><tbody><tr><td>判型表 3^8 穷举审计</td><td>旧 4 个 6 格窗口 max 在五连/冲四+/眠三+ 上 0 差异，活四漏 34 码、活三漏 27 码（根因是看不到跨中心两侧相距 4 的成五点）；递归按成五点分类已补齐</td></tr><tr><td>线窗整条存（落盘）</td><td>1bit 位棋盘保留，<code>g_line[2][88]</code> 存 2bit 线窗；do+undo 800→624 cyc，30 局 100 ms NPS 2.638→3.150 M(+19.4%)</td></tr><tr><td>统一 2bit 棋盘 / ui8 线存储</td><td>前者 NPS 无收益；后者 do+undo +34%、NPS −4.6%，均不采用</td></tr><tr><td>判输分支插桩</td><td>100 ms 12 局 368 手：lose_gen 249,823、lose_nm 249,799、lose_qs 4,043,762、lose_root 24；win_gen 12、win_qs 0 → 判输分支非死代码</td></tr></tbody></table></div>
+<p>组合分表 10^4 枚举审计：任一方向等级不变或变强时总分不下降，单调性 0 违例；18 档排序与理论一致。仅有的同分不同强度（活三+活二 == 连活三、活四 == 双四）可接受。</p>
 <h2 id="d16-5-ui-绘制降耗实测-2026-12-28">5. UI 绘制降耗实测（2026-12-28）</h2>
 <p>MSVC + 静态 SFML，窗口 1163×798，DPI 1.25：整屏 22.3 ms → 常驻 <code>sf::Text</code> 池后 0.6 ms（根因是 SFML 3 字形缓存随 <code>Text</code> 析构回收）。关闭 vsync 时 120 帧分段平均：整帧 1.60～1.81 ms，CPU 提交 0.394～0.528 ms、GPU 完成约 1.0 ms；20 子时 <code>draw_buttons</code> 0.077 ms、<code>stones</code> 0.067 ms、<code>board_bg</code> 0.061 ms、滑条 0.040 ms、统计 0.035 ms，60 子时 <code>stones</code> 0.188 ms。空闲 3 秒 CPU 时间：8 ms sleep 空转 78 ms（单核 2.6%）→ <code>waitEvent(12ms)</code> 加补足下限 47 ms（单核 1.6%）。</p>
 </section>

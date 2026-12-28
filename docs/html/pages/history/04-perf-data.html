@@ -105,6 +105,7 @@ p,li{font-size:14.5px}
 <p>见 ../03-performance.md §2、§4、§5。要点：do+undo 807→597.9 cyc、gen_moves 85→55 cyc、NPS 2.82→3.299 M、100 ms 均深 15.775、QS/主 1.610；2000 ms 下 <code>T(d+2)≈5.32×T(d)</code>（R²≈0.996），上轮耗时外推 79% 落在 0.5～2 倍。</p>
 <h3 id="4-2-判型审计与线窗整条存">4.2 判型审计与线窗整条存</h3>
 <div class="tbl"><table><thead><tr><th>项</th><th>结果</th></tr></thead><tbody><tr><td>判型表 3^8 穷举审计</td><td>旧 4 个 6 格窗口 max 在五连/冲四+/眠三+ 上 0 差异，活四漏 34 码、活三漏 27 码（根因是看不到跨中心两侧相距 4 的成五点）；递归按成五点分类已补齐</td></tr><tr><td>线窗整条存（落盘）</td><td>1bit 位棋盘保留，<code>g_line[2][88]</code> 存 2bit 线窗；do+undo 800→624 cyc，30 局 100 ms NPS 2.638→3.150 M(+19.4%)</td></tr><tr><td>统一 2bit 棋盘 / ui8 线存储</td><td>前者 NPS 无收益；后者 do+undo +34%、NPS −4.6%，均不采用</td></tr><tr><td>判输分支插桩</td><td>100 ms 12 局 368 手：lose_gen 249,823、lose_nm 249,799、lose_qs 4,043,762、lose_root 24；win_gen 12、win_qs 0 → 判输分支非死代码</td></tr></tbody></table></div>
+<p>组合分表 10^4 枚举审计：任一方向等级不变或变强时总分不下降，单调性 0 违例；18 档排序与理论一致。仅有的同分不同强度（活三+活二 == 连活三、活四 == 双四）可接受。</p>
 <h2 id="5-ui-绘制降耗实测-2026-12-28">5. UI 绘制降耗实测（2026-12-28）</h2>
 <p>MSVC + 静态 SFML，窗口 1163×798，DPI 1.25：整屏 22.3 ms → 常驻 <code>sf::Text</code> 池后 0.6 ms（根因是 SFML 3 字形缓存随 <code>Text</code> 析构回收）。关闭 vsync 时 120 帧分段平均：整帧 1.60～1.81 ms，CPU 提交 0.394～0.528 ms、GPU 完成约 1.0 ms；20 子时 <code>draw_buttons</code> 0.077 ms、<code>stones</code> 0.067 ms、<code>board_bg</code> 0.061 ms、滑条 0.040 ms、统计 0.035 ms，60 子时 <code>stones</code> 0.188 ms。空闲 3 秒 CPU 时间：8 ms sleep 空转 78 ms（单核 2.6%）→ <code>waitEvent(12ms)</code> 加补足下限 47 ms（单核 1.6%）。</p></div></div>
 <a class="top" href="#" title="回到顶部">↑</a></body></html>
