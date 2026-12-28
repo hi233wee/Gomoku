@@ -74,6 +74,7 @@ engine/ai_def.hpp 里 19 个组合分常量按棋型强弱排开：
 | S_S4 | 177,777 | S_S3 | 777 |
 | | | S_O2O2 | 177 |
 | | | S_CO2 | 37 |
+| | | S_JO2 | 17 |
 | | | S_JJO2 | 7 |
 
 候选排序按整数权重 `empty_val[me] + empty_val[me^1] - (empty_val[me^1] >> 3)`（我方 1.0 / 对方 7/8）：同一落点，我方成型价值略高于破坏对方。QS 叶值用对方 9/8 加权并加空点潜力 1/4，见 §5.1。
@@ -151,7 +152,7 @@ AI_OPEN.hpp 和 UI_OPEN.hpp 只放 _app_ 命名空间的转发函数，主程序
 
 include 一律从 src/ 写起（如 engine/search.hpp、ui/gui.hpp），编译时 include 根是 src。
 
-共享状态：棋盘与走子操作放 core/GLOBAL.hpp；g_think_ms 由界面滑条写、引擎读；g_last_depth/score/ms 由引擎写、界面读。这些都放全局，所以 ui/ui.hpp 不 include 任何 engine/ 头。
+共享状态：棋盘与走子操作放 core/GLOBAL.hpp；g_think_ms 由界面滑条写、引擎读；g_last_depth/score/ms 由引擎写、界面读；g_ai_busy、g_abort、g_search_active 与 g_ui_req/ack/done 是主线程与搜索线程之间的原子量。这些都放全局，所以 ui/ui.hpp 不 include 任何 engine/ 头。
 
 界面层与引擎层解耦：main_game.cpp 只用位操作棋盘，不碰任何评估缓存。缓存的唯一同步点是 root() 入口的 eval_board() + hash_board() + tbmp_rebuild()（都在 ai_init.hpp）。check_win 特意写成扫描版（不读 empty_val），网页入口也能复用。
 

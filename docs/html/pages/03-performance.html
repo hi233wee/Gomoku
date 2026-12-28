@@ -96,6 +96,7 @@ p,li{font-size:14.5px}
 <div class="tbl"><table><thead><tr><th>预算</th><th>对手数</th><th>局数</th><th>胜-平-负</th></tr></thead><tbody><tr><td>700 ms</td><td>22</td><td>264</td><td>247-0-17</td></tr><tr><td>100 ms</td><td>22</td><td>528</td><td>488-1-39</td></tr></tbody></table></div>
 <p>100 ms 下 5.6% 的手 wall 时间落在 125～167 ms（超时检查粒度与收尾超调，集中在开局 ply4/5）。</p>
 <h2 id="7-正确性校验">7. 正确性校验</h2>
+<p>以下为独立校验程序（工作区临时程序，未入库）的结果：</p>
 <ul><li><code>full_check</code>：600 步随机 do/undo 每步与 <code>eval_board</code> + <code>hash_board</code> + <code>tbmp_rebuild</code> 全量重建逐项比对（含 <code>sum_empty</code>），ALL OK；162 次 <code>gen_moves</code> 只读与候选合法；<code>ai_think</code> 2 局合法；全 undo 回初态、<code>undo_top=0</code>。</li><li><code>rebuild_check</code>：不依赖增量路径的独立参考，先灌随机垃圾再重建；10 个种子各 413 盘 + 300 增量步全部 ALL OK；88 条线几何、<code>g_line</code> 全部 88×2 个 64 位字、重建幂等与中途重建后旧 undo 栈撤销均通过。</li><li><code>verify_tables.py</code>：独立实现对照 <code>g_enlevel</code> 65536 项、<code>g_combo</code> 10000 项，0 不一致。</li></ul>
 <h2 id="8-每步固定开销">8. 每步固定开销</h2>
 <p><code>root()</code> 先调 <code>ai_init()</code>，其第一行就是 <code>timer_start(g_think_ms)</code>；随后才执行置换表清理（当前 <code>g_clear_tt_each_move = false</code>，不执行）、<code>eval_board()</code> + <code>hash_board()</code> + <code>tbmp_rebuild()</code> 与根节点候选生成，因此这些每步固定开销都<strong>计入</strong>搜索预算（三项全量重建合计约 9102 cyc，约 2.6 µs）。只有九格判型表 <code>g_enlevel</code> 的运行期初始化发生在静态初始化阶段、只做一次，不计入单步预算。</p>

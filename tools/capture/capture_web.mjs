@@ -14,7 +14,7 @@ import { spawn } from 'node:child_process';
 
 function parseArgs() {
   const a = process.argv.slice(2);
-  const o = { html: '', out: '.', size: '930,720', name: 'web', moves: '', edge: '' };
+  const o = { html: '', out: '.', size: '930,720', name: 'web', moves: '', edge: '', full: false };
   for (let i = 0; i < a.length; i++) {
     if (a[i] === '--html') o.html = a[++i];
     else if (a[i] === '--out') o.out = a[++i];
@@ -22,6 +22,7 @@ function parseArgs() {
     else if (a[i] === '--name') o.name = a[++i];
     else if (a[i] === '--moves') o.moves = a[++i];
     else if (a[i] === '--edge') o.edge = a[++i];
+    else if (a[i] === '--full') o.full = true;
   }
   if (!o.html) { console.error('--html is required'); process.exit(2); }
   o.html = path.resolve(o.html);
@@ -121,7 +122,7 @@ async function evaluate(send, expression) {
       }
       await sleep(300);
     }
-    const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+    const r = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: opt.full });
     return r.result?.data;
   });
 

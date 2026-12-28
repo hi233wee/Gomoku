@@ -100,7 +100,7 @@ UNDO_MAX   = 161 × 64 = 10304 条</code></pre>
 <p>四个方向的等级组成 4 元组，查 g_combo（10000 项编译期表）得到该点总分，能识别双活三、四三等组合。</p>
 <h3 id="4-2-权重常量">4.2 权重常量</h3>
 <p>engine/ai_def.hpp 里 19 个组合分常量按棋型强弱排开：</p>
-<div class="tbl"><table><thead><tr><th>棋型</th><th>值</th><th>棋型</th><th>值</th></tr></thead><tbody><tr><td>S_5</td><td>77,777,777,777</td><td>S_O3S3</td><td>37,777</td></tr><tr><td>S_O4 / S_S4S4</td><td>7,777,777,777</td><td>S_O3O2</td><td>17,777</td></tr><tr><td>S_S4O3</td><td>77,777,777</td><td>S_CO3</td><td>17,777</td></tr><tr><td>S_O3O3</td><td>7,777,777</td><td>S_JO3</td><td>12,777</td></tr><tr><td>S_S4S3</td><td>1,777,777</td><td>S_S3S3</td><td>1,777</td></tr><tr><td>S_S4O2</td><td>777,777</td><td>S_S3O2</td><td>1,277</td></tr><tr><td>S_S4</td><td>177,777</td><td>S_S3</td><td>777</td></tr><tr><td></td><td></td><td>S_O2O2</td><td>177</td></tr><tr><td></td><td></td><td>S_CO2</td><td>37</td></tr><tr><td></td><td></td><td>S_JJO2</td><td>7</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th>棋型</th><th>值</th><th>棋型</th><th>值</th></tr></thead><tbody><tr><td>S_5</td><td>77,777,777,777</td><td>S_O3S3</td><td>37,777</td></tr><tr><td>S_O4 / S_S4S4</td><td>7,777,777,777</td><td>S_O3O2</td><td>17,777</td></tr><tr><td>S_S4O3</td><td>77,777,777</td><td>S_CO3</td><td>17,777</td></tr><tr><td>S_O3O3</td><td>7,777,777</td><td>S_JO3</td><td>12,777</td></tr><tr><td>S_S4S3</td><td>1,777,777</td><td>S_S3S3</td><td>1,777</td></tr><tr><td>S_S4O2</td><td>777,777</td><td>S_S3O2</td><td>1,277</td></tr><tr><td>S_S4</td><td>177,777</td><td>S_S3</td><td>777</td></tr><tr><td></td><td></td><td>S_O2O2</td><td>177</td></tr><tr><td></td><td></td><td>S_CO2</td><td>37</td></tr><tr><td></td><td></td><td>S_JO2</td><td>17</td></tr><tr><td></td><td></td><td>S_JJO2</td><td>7</td></tr></tbody></table></div>
 <p>候选排序按整数权重 <code>empty_val[me] + empty_val[me^1] - (empty_val[me^1] &gt;&gt; 3)</code>（我方 1.0 / 对方 7/8）：同一落点，我方成型价值略高于破坏对方。QS 叶值用对方 9/8 加权并加空点潜力 1/4，见 §5.1。</p>
 <h2 id="5-搜索">5. 搜索</h2>
 <h3 id="5-1-negamax-pvs">5.1 Negamax + PVS</h3>
@@ -136,7 +136,7 @@ platform/build/     构建中间目录（忽略）</code></pre>
 <div class="tbl"><table><thead><tr><th>命名空间</th><th>用途</th></tr></thead><tbody><tr><td>_app_</td><td>只有主程序用（AI_OPEN.hpp / UI_OPEN.hpp 的转发壳）</td></tr><tr><td>_ui_</td><td>只有界面用</td></tr><tr><td>_ai_</td><td>只有引擎用</td></tr><tr><td>core</td><td>主程序 / AI / UI 任意两方共用（TYPE / DEF / GLOBAL，无命名空间）</td></tr></tbody></table></div>
 <p>AI_OPEN.hpp 和 UI_OPEN.hpp 只放 _app_ 命名空间的转发函数，主程序只调用这些壳，不直接碰 _ui:: / _ai::。条件编译、字体内嵌、窗口/DPI 初始化全收在 UI_OPEN.hpp，main_game.cpp 里一个条件编译都没有。</p>
 <p>include 一律从 src/ 写起（如 engine/search.hpp、ui/gui.hpp），编译时 include 根是 src。</p>
-<p>共享状态：棋盘与走子操作放 core/GLOBAL.hpp；g_think_ms 由界面滑条写、引擎读；g_last_depth/score/ms 由引擎写、界面读。这些都放全局，所以 ui/ui.hpp 不 include 任何 engine/ 头。</p>
+<p>共享状态：棋盘与走子操作放 core/GLOBAL.hpp；g_think_ms 由界面滑条写、引擎读；g_last_depth/score/ms 由引擎写、界面读；g_ai_busy、g_abort、g_search_active 与 g_ui_req/ack/done 是主线程与搜索线程之间的原子量。这些都放全局，所以 ui/ui.hpp 不 include 任何 engine/ 头。</p>
 <p>界面层与引擎层解耦：main_game.cpp 只用位操作棋盘，不碰任何评估缓存。缓存的唯一同步点是 root() 入口的 eval_board() + hash_board() + tbmp_rebuild()（都在 ai_init.hpp）。check_win 特意写成扫描版（不读 empty_val），网页入口也能复用。</p>
 <p>界面细节（版面、缩放、DPI、网格线/星位）见 <a href="UI/README.html">UI/</a>。</p></div></div>
 <a class="top" href="#" title="回到顶部">↑</a></body></html>

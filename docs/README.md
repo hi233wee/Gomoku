@@ -16,7 +16,7 @@
 
 | 目录 | 内容 | 索引 |
 |---|---|---|
-| [UI/](UI/README.md) | 当前界面记录：版面缩放、DPI、网格线/星位对齐、截图 | UI/README.md |
+| [UI/](UI/README.md) | 当前界面记录：版面缩放、DPI、网格线/星位对齐、截图、异步渲染与降耗 | UI/README.md |
 | [history/](history/README.md) | 历史时间线、修复记录、历次实验与对局数据 | history/README.md |
 | html/ | 全文版 HTML + 分文件版 HTML（结构与本目录同构） | html/full.html |
 

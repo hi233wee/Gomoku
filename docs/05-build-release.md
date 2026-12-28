@@ -22,7 +22,7 @@ release/ 成品不进版本库，二进制只走 GitHub Release。
 字体与脚本口径：
 tools/asset/msyh.ttf（2.96 MB）是构建依赖必须入库。
 根 .gitignore 无 ttf/ttc/otf 规则。
-tools/asset/make_font_subset.py 非构建必需已单独忽略。
+tools/asset/make_font_subset.py 非构建必需，供重新生成字体子集用。
 src/ui/font_data.hpp（单文件版字体数组）构建时现生成、已忽略。
 
 ## 2. 桌面版

@@ -8,7 +8,7 @@
 | make_icon_win.py | Windows 图标：icon.ico（文件图标）+ src/ui/icon_data.hpp（窗口图标） |
 | make_icons.py | PWA 图标 icon-192 / icon-512（深绿圆角底 + 棋盘 + 两子） |
 | msyh.ttf | 字体子集源，构建依赖，入库 |
-| icon.ico / icon.rc / icon.aps | Windows 图标源与资源脚本 |
+| icon.ico / icon.rc | Windows 图标源与资源脚本 |
 
 ## 链路
 

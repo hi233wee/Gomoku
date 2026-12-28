@@ -73,6 +73,8 @@
 
 ## 7. 正确性校验
 
+以下为独立校验程序（工作区临时程序，未入库）的结果：
+
 - `full_check`：600 步随机 do/undo 每步与 `eval_board` + `hash_board` + `tbmp_rebuild` 全量重建逐项比对（含 `sum_empty`），ALL OK；162 次 `gen_moves` 只读与候选合法；`ai_think` 2 局合法；全 undo 回初态、`undo_top=0`。
 - `rebuild_check`：不依赖增量路径的独立参考，先灌随机垃圾再重建；10 个种子各 413 盘 + 300 增量步全部 ALL OK；88 条线几何、`g_line` 全部 88×2 个 64 位字、重建幂等与中途重建后旧 undo 栈撤销均通过。
 - `verify_tables.py`：独立实现对照 `g_enlevel` 65536 项、`g_combo` 10000 项，0 不一致。

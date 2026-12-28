@@ -90,7 +90,7 @@ docs/                   本套文档</code></pre>
 <p>字体与脚本口径：
 tools/asset/msyh.ttf（2.96 MB）是构建依赖必须入库。
 根 .gitignore 无 ttf/ttc/otf 规则。
-tools/asset/make_font_subset.py 非构建必需已单独忽略。
+tools/asset/make_font_subset.py 非构建必需，供重新生成字体子集用。
 src/ui/font_data.hpp（单文件版字体数组）构建时现生成、已忽略。</p>
 <h2 id="2-桌面版">2. 桌面版</h2>
 <div class="tbl"><table><thead><tr><th>方式</th><th>命令 / 操作</th><th>产物</th></tr></thead><tbody><tr><td>Visual Studio</td><td>打开 Gomoku.slnx，Release x64（或 Win32），Ctrl+Shift+B</td><td>按配置输出到 platform/build/vs/</td></tr><tr><td>CMake</td><td>cmake -S . -B build -G "Visual Studio 18 2026" -A x64，再 cmake --build build --config Release</td><td>自动拷 SFML DLL 与 msyh.ttf 到输出目录</td></tr><tr><td>cl.exe</td><td>设 INCLUDE/LIB 后直编 src/main_game.cpp，链 sfml-graphics/window/system.lib</td><td>无 CMake 时用</td></tr></tbody></table></div>

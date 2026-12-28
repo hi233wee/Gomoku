@@ -93,5 +93,6 @@ p,li{font-size:14.5px}
 <h2 id="12-17-无-ui-改动">12-17 无 UI 改动</h2>
 <p>窄 QS 合入只动 src/engine/ 与 platform/web/api.cpp，未改 UI 版面代码，release 重建后未重跑版面与 DPI 回归。当前 UI 状态即 12-12 之后的状态。</p>
 <h2 id="验证过程补充">验证过程补充</h2>
+<ul><li>DPI harness（dpi_probe.cpp 复用 UI_OPEN.hpp，给自己发带合法 RECT 的 WM_DPICHANGED）：启动 120 dpi 得 g_dpi 1.25、1163×798；120 dpi 1163×798、面板高 602.4；192 dpi 1860×1276；建议 rect 为 0 时不挪窗、逻辑宽 = 物理宽 / 1.5；回到 96 dpi 930×638；fails = 0、window_alive = true。</li><li>纯计算断言（dpi_layout.cpp）：当时 Layout 68 个 f32 + 8 个字号共 76 字段，5 组用例全过，最大差 0.40002 px（物理尺寸取整残差，不是版面算错）。当前 Layout 为 84 个 f32 字段。</li></ul>
 <ul><li>矢量棋盘底色改动实测最多 +0.051 ms（≤ 1 ms 要求）。</li><li>实机截屏口径：早期 CopyFromScreen 因会话锁屏抓到全白；锁屏前在同一台机、同一驱动、同一 125% 屏抓的四档与「同参数同进程 GPU 回读」逐项一致，所以 GPU 回读等价于实机像素。后续文档重测时会话未锁屏，exe 实机截图已成功（见 ../../UI/04-screenshots.md）。</li></ul></div></div>
 <a class="top" href="#" title="回到顶部">↑</a></body></html>
