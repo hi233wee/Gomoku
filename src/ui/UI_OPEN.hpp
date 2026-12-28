@@ -10,6 +10,7 @@
 #include "ui/icon.hpp"
 
 #include <SFML/Graphics.hpp>
+#include <SFML/System/Sleep.hpp>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -246,10 +247,17 @@ inline void discard_events()
 inline void ui_sync_real()
 {
     std::memcpy(_ui_::g_real_board, board, sizeof(_ui_::g_real_board));
+    _ui_::g_dirty = true;
+}
+
+inline bool need_draw()
+{
+    return _ui_::g_dirty || g_ai_busy;
 }
 
 inline void draw()
 {
+    _ui_::g_dirty = false;
     _ui_::draw_screen();
 }
 
@@ -266,6 +274,12 @@ inline void draw_result()
 inline void present()
 {
     _ui_::g_window.display();
+}
+
+// 没有任何变化时让出 CPU, 避免空转
+inline void idle_wait()
+{
+    sf::sleep(sf::milliseconds(8));
 }
 
 }   // namespace _app_

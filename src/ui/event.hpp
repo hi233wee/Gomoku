@@ -38,6 +38,8 @@ inline Event poll_ui()
 {
     while (auto event = g_window.pollEvent())
     {
+        g_dirty = true;
+
         if (event->is<sf::Event::Closed>())
         {
             return { EventType::Close };

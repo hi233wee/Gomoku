@@ -42,6 +42,7 @@ inline Window get_window(cf32 scale = 1.f)
     cui32 h = cast_<ui32>(std::lround(WINDOW_H * scale));
 
     Window win(sf::VideoMode(Vec2u(w, h)), "Gomoku", sf::Style::Default);
+    win.setVerticalSyncEnabled(true);
     apply_min_size(win, scale);
     return win;
 }

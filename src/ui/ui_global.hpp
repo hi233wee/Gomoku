@@ -16,6 +16,7 @@ namespace _ui_
     inline Window g_window;             // 唯一的窗口
     inline Font   g_font;               // 唯一的字体
     inline bool   g_drag = false;       // 滑条是否正在拖
+    inline bool   g_dirty = true;       // 需要重绘 (事件 / 落子 / 缩放后置位)
 
     inline ui64   g_real_board[SIZE] = { 0 };   // 真实棋盘快照
     inline ui64   g_snap_board[SIZE] = { 0 };   // 搜索棋盘快照
@@ -76,5 +77,6 @@ namespace _ui_
 
         g_window.setView(sf::View(RectF({ 0.f, 0.f }, { w, h })));
         g_lay = make_layout(w, h);
+        g_dirty = true;
     }
 }

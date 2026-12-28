@@ -12,7 +12,7 @@ namespace _ai_
 {
     inline constexpr ui8  MAX_DEPTH   = 77;     // 迭代加深上限
     inline constexpr ui16 TIME_CHECK  = 1023;   // 每 1024 个节点查一次时钟
-    inline constexpr ui32 UI_CHECK    = 4095;   // 每 4096 个节点给 UI 让一次路
+    inline constexpr ui32 UI_CHECK    = 1048575;// 每 1048576 个节点给 UI 让一次路
     
     inline constexpr bool g_clear_tt_each_move = false; // 每步是否清置换表
 

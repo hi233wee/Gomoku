@@ -147,6 +147,12 @@ static i32 run()
             }
         }
 
+        if (!need_draw())
+        {
+            idle_wait();
+            continue;
+        }
+
         draw();
 
         Event h = hover();
