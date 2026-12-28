@@ -10,6 +10,15 @@
 #include <thread>
 
 
+#ifdef _WIN32
+// 只声明用到的 Win32 函数, 避免 include windows.h 撞名
+struct WinPoint { i32 x; i32 y; };
+extern "C" __declspec(dllimport) i32 __stdcall GetCursorPos(WinPoint *pt);
+extern "C" __declspec(dllimport) void *__stdcall WindowFromPoint(WinPoint pt);
+extern "C" __declspec(dllimport) void *__stdcall GetAncestor(void *hwnd, ui32 flags);
+#endif
+
+
 // UI 运行期状态, 窗口 / 字体 / 版面 / 交互
 namespace _ui_
 {
@@ -17,6 +26,7 @@ namespace _ui_
     inline Font   g_font;               // 唯一的字体
     inline bool   g_drag = false;       // 滑条是否正在拖
     inline bool   g_dirty = true;       // 需要重绘 (事件 / 落子 / 缩放后置位)
+    inline bool   g_mouse_over = false; // 上一帧画出时鼠标是否在可操作区且本窗口在最上层
 
     inline ui64   g_real_board[SIZE] = { 0 };   // 真实棋盘快照
     inline ui64   g_snap_board[SIZE] = { 0 };   // 搜索棋盘快照
@@ -65,6 +75,30 @@ namespace _ui_
     inline Vec2f pixel_ratio_xy()
     {
         return Vec2f(g_dpi.x > 0.f ? g_dpi.x : 1.f, g_dpi.y > 0.f ? g_dpi.y : 1.f);
+    }
+
+
+    // 鼠标是否在可操作区域 (棋盘 / 面板) 内, 且鼠标处最上层窗口是本窗口
+    inline bool cursor_over_ui()
+    {
+        Layout const &L = g_lay;
+        Vec2f const p = g_window.mapPixelToCoords(sf::Mouse::getPosition(g_window));
+
+        bool const in_board = p.x >= L.board_x && p.x <= L.board_x + L.board_side
+            && p.y >= L.board_y && p.y <= L.board_y + L.board_side;
+        bool const in_panel = p.x >= L.panel_x && p.x <= L.panel_x + L.panel_w
+            && p.y >= L.panel_y && p.y <= L.panel_y + L.panel_h;
+        if (!in_board && !in_panel) { return false; }
+
+#ifdef _WIN32
+        WinPoint pt{};
+        if (!GetCursorPos(&pt)) { return false; }
+        void *const hit = WindowFromPoint(pt);
+        void *const root = hit ? GetAncestor(hit, 2u) : nullptr;    // GA_ROOT = 2
+        void *const self = g_window.getNativeHandle();
+        if (root != self) { return false; }
+#endif
+        return true;
     }
 
 

@@ -27,6 +27,7 @@
 | 12-12 | 矢量棋盘取代 602² 纹理，大窗不糊；网格线与星位像素吸附（见 UI/03-grid-star.md） |
 | 12-15 | THINK_MAX / g_think_ms / timer_start / 滑条 / 网页端 cast 统一改 ui32 |
 | 12-24 | 工具/适配层同步 `g_step_count`：`perf_cli.cpp` 去掉已迁走的 step_x/step_y/step_count/winner，`api.cpp` 同步 |
+| 12-28 | `bench.py` 探针锚点按 `tick()` / 新 `gen_moves` / `qs_score` 签名与空格缩进重写；`perf_cli.cpp` 增 `rebuild_all()` 保证输入局面后全量重建；`tt_clear()` 的 memset 改 `static_cast<void*>` 消除 `-Wclass-memaccess` |
 
 ## 必败条件误判与非法手（2026-12-26）
 
@@ -44,3 +45,11 @@
 - `full_check`：600 步随机 do/undo 每步与 `eval_board` + `hash_board` + `tbmp_rebuild` 逐项一致（含 `sum_empty`），162 次 `gen_moves` 只读与候选合法，`ai_think` 2 局无崩溃，全 undo 回初态且 `undo_top=0`。
 - `rebuild_check`：不依赖增量路径，独立按 9 格窗口与线几何重算全部评估数组，先灌随机垃圾再重建；10 个种子各 413 盘 + 300 增量步全部一致。
 - `verify_tables.py`：独立实现对照 `g_enlevel` 65536 项、`g_combo` 10000 项，0 不一致。
+
+## UI 搜索期冻结与画面撕裂（2026-12-28）
+
+| 项 | 内容 |
+|---|---|
+| 现象 | AI 搜索在主线程同步执行，思考期界面冻结；改 worker 线程后搜索临时改写全局 `board` 与 `g_step_count`，一帧内读到不同时期的棋盘与统计 |
+| 修法 | 搜索移入 `ai_thread`，撤销/重开置 `g_abort` 并 `join()`；`draw_screen()` 帧首在 `ui_copy_begin/end` 握手保护下抄 `g_snap_board` 与统计快照，真子画实子、搜索临时子画虚影；起线程前先置 `g_search_active` 封住启动窗口 |
+| 验证 | 高频拷贝探针（拉长抄盘窗口至 200 µs）347 次撕裂为 0；命中取消后 `join()` 约 0.3 ms、棋盘复原；`g++ -Wall -Wextra` 与 MSVC `/W3` 0 警告。详见 [../UI/05-async-render.md](../UI/05-async-render.md) |

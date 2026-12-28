@@ -29,3 +29,17 @@ src/engine/qs.hpp 与 src/engine/root.hpp 有更新，VS 工程路径和 ps1 编
 | Gomoku.zip | 6 232 536 | 630486ffdbe76f850446bf15b541c0107ce307c66d6d61d0f9db83a602515ff4 |
 
 复验：两个 exe 的 PE machine 为 0x8664 / 0x014c；APK 内 assets/index.html 与单文件 HTML 逐字节相同；apksigner 报 v2/v3 签名有效；VS 工程 XML 可解析，所有实际文件引用均存在。本轮没改 UI 版面代码，未重跑版面与 DPI 回归。
+
+## 2026-12-28 UI 异步化与降耗后的 release 重建
+
+本轮改动涉及 UI 异步渲染、快照握手、绘制降耗与代码风格，引擎搜索入口 `platform/web/api.cpp` 未改，仍按 ../05-build-release.md §6 的完整顺序重跑（不上传），构建成功。em++ 的 binaryen 版本提示（134/133）与 javac 的 -source 11 模块路径警告未影响产物。
+
+| 产物 | 字节 | SHA-256 |
+|---|---:|---|
+| Gomoku.win64.exe | 8 095 232 | c451c2ebf764d09c68b6303d675e3f3c857fd7e5e212371683237cebab26b2b8 |
+| Gomoku.win32.exe | 7 206 400 | cf579c25a50d4c751ffe1ae47d7529baee1ad4871ba442a8b4ba6401147cff17 |
+| Gomoku.web.html | 167 971 | f5cd832097f21574c5c16d6bcbc10c9526c01d7db3c8c875b9e06c835364228f |
+| gomoku.apk | 70 504 | c049592d5b287e2140d826a0f44af7312d3d235dfe8f637b5466d56bd3039a31 |
+| Gomoku.zip | 6 244 036 | 5ba9d44a7ac9e8f3d4e62d8a3fc51b04ac2bb2120f255c986f543fc86e236f6d |
+
+复验：两个 exe 的 PE machine 为 0x8664 / 0x014c，无 sfml-graphics-3.dll 字符串；APK 内 assets/index.html 与单文件 HTML 逐字节相同；apksigner 报 v2/v3 签名有效。本轮未改布局口径，未重跑版面与 DPI 回归。

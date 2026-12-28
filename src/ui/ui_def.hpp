@@ -82,6 +82,8 @@ inline constexpr ui16 THINK_TICK_MAX   = 139;   // 77000 ms 对应的刻度
 inline constexpr ui32 THINK_MID        = 7000;  // 两段的分界值
 inline constexpr ui16 THINK_HI_STEP    = 1000;  // 高段步长
 
+inline constexpr ui32 IDLE_WAIT_MS     = 12;    // 空闲等待下限 (ms)
+
 
 inline constexpr ui32 think_from_tick(ui16 tick)
 {

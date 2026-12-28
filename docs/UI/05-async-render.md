@@ -1,0 +1,43 @@
+# 异步渲染与空闲降耗
+
+桌面版把 AI 搜索移到 worker 线程，界面线程持续刷新；搜索过程中的临时落子以虚影显示，真实棋盘只在落子/撤销/重开时变化。本文记录当前实现与实测数据，版面与缩放见 [01-layout-scaling.md](01-layout-scaling.md)。
+
+## 1. 线程模型与取消
+
+| 位置 | 职责 |
+|---|---|
+| `core/GLOBAL.hpp` | `g_ai_busy`、`g_abort`、`g_search_active`、`g_ui_req/ack/done` 跨线程原子量 |
+| `main_game.cpp` | `ai_thread`、`ai_done`、`ai_move` 仅主程序使用；`cancel_ai()` 置 `g_abort` 并 `join()` |
+| `engine/AI_OPEN.hpp` | `ai_think()` 转发 `root()` |
+| `engine/tick.hpp` | `tick()` 统一检查点，`SearchScope` 在 `root()` 入口置搜索中 |
+
+主循环在 `g_ai_busy && ai_done` 时回收线程并落子；点击撤销或重开先调 `cancel_ai()`，搜索线程在下一次 `tick()` 检查点退出，`join()` 实测约 0.3 ms。起线程前先置 `g_search_active`，避免线程启动到进入 `root()` 之间的窗口让 UI 抄到半改的棋盘。
+
+搜索期间 `hover()` 不生效；AI 按钮等交互在 `g_ai_busy` 时禁用，撤销/重开仍放行。
+
+## 2. 帧首快照与握手
+
+搜索会反复改写全局 `board` 与 `g_step_count` / `g_last_depth` / `g_last_score` / `g_last_ms`，一帧内多次读会读到不同时刻的状态。做法：
+
+- `ui/ui_global.hpp` 保存真实盘 `g_real_board`（play/undo/reset 后由 `ui_sync_real()` 同步）与帧快照 `g_snap_board`、`g_fs_steps/depth/score/ms`。
+- `draw_screen()` 帧首调用 `ui_copy_begin()`，等搜索线程停在检查点后一次 `memcpy` 抄盘与标量，随即 `ui_copy_end()` 放行；`ui_copy_begin/end` 只在 UI 侧调用，配对使用。
+- `tick()` 每 `TIME_CHECK + 1` 次访问查时钟与 `g_abort`，每 `UI_CHECK + 1` 次访问响应 `g_ui_req`（阻塞让路，让 UI 完成快照）。常量 `TIME_CHECK = 1023`、`UI_CHECK = 1048575` 定义在 `engine/ai_def.hpp`。
+- 绘制棋子时：真实盘有子画实子，快照有而真实盘无（搜索临时子）画 `draw_hover_stone()` 虚影。
+
+探针在高频握手（UI_CHECK = 4095）下测得平均等 ack 约 1.8 ms、抄盘窗口约 200 µs，3 次各约 320 次拷贝撕裂为 0；当前主线取 UI_CHECK = 1048575 降低握手频率，搜索期间真实盘变化为 0。
+
+## 3. 绘制降耗
+
+| 措施 | 位置 | 效果 |
+|---|---|---|
+| `sf::Text` 常驻池 | `ui/gui.hpp` `text_obj()` | SFML 3 按字号缓存字形页，最后一个 `Text` 析构即回收；池化后整屏 22.3 ms → 0.6 ms，`text_size()` / `text_center()` / `text()` 共用 |
+| 垂直同步 | `ui/ui.hpp` `get_window()` | 建窗后 `setVerticalSyncEnabled(true)`，避免无上限刷新拉满 GPU |
+| 脏标记重绘 | `ui_global.hpp` `g_dirty`、`event.hpp` `poll_ui()`、`UI_OPEN.hpp` `need_draw()` | 无事件/落子/缩放时不重绘；`g_ai_busy` 时仍逐帧画搜索虚影与统计 |
+| 可操作区判断 | `ui_global.hpp` `cursor_over_ui()` | 鼠标不在棋盘/面板内，或最上层窗口不是本窗口（`GetCursorPos` + `WindowFromPoint` + `GetAncestor(GA_ROOT)`）时不触发重绘；离开时补一帧清掉旧悬停 |
+| 空闲等事件 | `event.hpp` `wait_ui_event()`、`UI_OPEN.hpp` `idle_wait()`、`ui_def.hpp` `IDLE_WAIT_MS = 12` | 空闲阻塞等事件，提前返回也补足到至少 12 ms；事件暂存 `g_pending_event`，下次 `poll_ui()` 优先取出 |
+
+## 4. 实测
+
+MSVC + 静态 SFML，窗口 1163×798，DPI 1.25，关闭 vsync 时 120 帧平均：整帧约 1.60～1.81 ms，其中 CPU 提交 0.394～0.528 ms、GPU 完成约 1.0 ms；20 子时最大 CPU 项为 `draw_buttons` 0.077 ms，60 子时 `stones` 0.188 ms 成为最大项。文字池化后不再是瓶颈。
+
+空闲 3 秒 CPU 时间：8 ms sleep 空转约 78 ms（单核 2.6%），改为 `waitEvent(12ms)` + 补足下限后约 47 ms（单核 1.6%）。`g++ -Wall -Wextra` 与 MSVC `/W3 /utf-8` 均为 0 警告。

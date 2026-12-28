@@ -27,6 +27,7 @@ DOCLIST = [
     ('UI/02-dpi.md',               'UI DPI',        '运行时系统 DPI 变化'),
     ('UI/03-grid-star.md',         'UI 网格星位',   '网格线与星位的像素对齐'),
     ('UI/04-screenshots.md',       'UI 截图',       'UI 截图集'),
+    ('UI/05-async-render.md',      'UI 异步渲染',   '异步渲染与空闲降耗'),
     ('history/README.md',          '历史索引',      '历史数据索引'),
     ('history/01-timeline.md',     '历史 时间线',   '开发时间线'),
     ('history/02-fixes.md',        '历史 修复',     '更新与修复记录'),

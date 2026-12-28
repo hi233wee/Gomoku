@@ -10,6 +10,7 @@
 #include "ui/icon.hpp"
 
 #include <SFML/Graphics.hpp>
+#include <SFML/System/Clock.hpp>
 #include <SFML/System/Sleep.hpp>
 #include <cmath>
 #include <cstdint>
@@ -276,10 +277,14 @@ inline void present()
     _ui_::g_window.display();
 }
 
-// 没有任何变化时让出 CPU, 避免空转
+// 没有任何变化时等事件, 事件提前到达也补足到至少 IDLE_WAIT_MS, 保证轮询间隔
 inline void idle_wait()
 {
-    sf::sleep(sf::milliseconds(8));
+    sf::Clock clock;
+    _ui_::wait_ui_event(_ui_::IDLE_WAIT_MS);
+
+    sf::Time const left = sf::milliseconds(cast_<i32>(_ui_::IDLE_WAIT_MS)) - clock.getElapsedTime();
+    if (left > sf::Time::Zero) { sf::sleep(left); }
 }
 
 }   // namespace _app_

@@ -89,7 +89,7 @@ if (n <= 0) { return board_val[me] - board_val[me^1]; }
 
 根搜索在 root.hpp 的 root()（迭代加深 + 根节点胜负早返 + 根层表手优先），递归在 search.hpp 的 negamax()：gen_moves 后走 put_first（查置换表表手），主循环用 search_move()（拆出的单手法：PVS 空窗、LMR 减深、落子/撤销、更新最优）。第一手全窗口，之后零窗口试探，超出再补搜。
 
-超时处理：over_time() 在 negamax 与 qs_score 内每 1024 节点查一次真实时钟（TIME_CHECK = 1023），命中后按静态估值返回；被打断的这层不完整，**不写置换表**，避免污染下一轮迭代。
+超时与取消：`engine/tick.hpp` 的 `tick()` 在 negamax 与 qs_score 内按访问次数做统一检查，每 1024 次查真实时钟与 `g_abort`（TIME_CHECK = 1023），每 1048576 次配合 UI 快照握手（UI_CHECK = 1048575），命中超时后按静态估值返回；被打断的这层不完整，**不写置换表**，避免污染下一轮迭代。
 
 Node 只保留 best / alpha / beta / tt / list，pvs、cut、bigger 改由函数参数传递；node 数组按 `depth` 下标（空窗/减深用 `node[sd]`，全窗全深重搜用 `node[cd]`），不再带 ply。QS 在 engine/qs.hpp 的 `qs_score(QS_Node&, ui8 me, ui8 d)`：按剩余 qs 深度 d 递归，`d == 0` 返回 `board_val[me] - (board_val[me^1] + (board_val[me^1] >> 3)) + ((sum_empty[me] - sum_empty[me^1]) >> 2)`，只沿威胁位图延伸并带 stand-pat。
 

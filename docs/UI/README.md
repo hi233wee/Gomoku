@@ -12,6 +12,7 @@
 | [02-dpi.md](02-dpi.md) | 运行时系统 DPI 变化、取整、验证方法 |
 | [03-grid-star.md](03-grid-star.md) | 网格线与星位的像素对齐（BugFix） |
 | [04-screenshots.md](04-screenshots.md) | 截图集（exe 实机 + web 版，多档窗口） |
+| [05-async-render.md](05-async-render.md) | AI 搜索 worker 线程、帧首快照握手、文字池与空闲降耗 |
 
 ## 截图
 

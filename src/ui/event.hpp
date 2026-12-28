@@ -11,10 +11,35 @@
 #include <SFML/Graphics.hpp>
 #include <algorithm>
 #include <cmath>
+#include <optional>
 
 
 namespace _ui_
 {
+inline std::optional<sf::Event> g_pending_event;    // 等待到的事件, 下次 poll 优先取
+
+
+// 取一个事件, 先取等待时暂存的, 再 poll
+inline std::optional<sf::Event> next_event()
+{
+    if (g_pending_event)
+    {
+        std::optional<sf::Event> ev = g_pending_event;
+        g_pending_event.reset();
+        return ev;
+    }
+    return g_window.pollEvent();
+}
+
+
+// 空闲时阻塞等事件, 最多等 ms 毫秒, 可能提前返回, 返回是否等到
+inline bool wait_ui_event(ui32 ms)
+{
+    if (!g_pending_event) { g_pending_event = g_window.waitEvent(sf::milliseconds(ms)); }
+    return g_pending_event.has_value();
+}
+
+
 // 由横坐标反算思考时间
 inline void set_think_from_x(cf32 x)
 {
@@ -36,10 +61,8 @@ inline void set_think_from_x(cf32 x)
 // 访问交互事件
 inline Event poll_ui()
 {
-    while (auto event = g_window.pollEvent())
+    while (auto event = next_event())
     {
-        g_dirty = true;
-
         if (event->is<sf::Event::Closed>())
         {
             return { EventType::Close };
@@ -54,9 +77,33 @@ inline Event poll_ui()
 
         if (auto *moved = event->getIf<sf::Event::MouseMoved>())
         {
-            if (g_drag && !g_ai_busy) { set_think_from_x(g_window.mapPixelToCoords(moved->position).x); }
+            if (g_drag && !g_ai_busy)
+            {
+                set_think_from_x(g_window.mapPixelToCoords(moved->position).x);
+                g_dirty = true;
+                continue;
+            }
+
+            // 只有鼠标在可操作区且本窗口在最上层才重绘
+            // 刚离开时补一帧清掉旧悬停, 之后在外面的移动不再画
+            if (cursor_over_ui() || g_mouse_over) { g_dirty = true; }
             continue;
         }
+
+        if (event->is<sf::Event::MouseEntered>())
+        {
+            if (cursor_over_ui() || g_mouse_over) { g_dirty = true; }
+            continue;
+        }
+
+        if (event->is<sf::Event::MouseLeft>())
+        {
+            if (g_mouse_over || g_drag) { g_dirty = true; }
+            continue;
+        }
+
+        // 其余事件很少, 一律重绘
+        g_dirty = true;
 
         if (auto *released = event->getIf<sf::Event::MouseButtonReleased>())
         {
@@ -121,6 +168,7 @@ inline Event poll_hover()
     Layout const &L = g_lay;
 
     if (L.board_cell <= 0.f) { return {}; } // 极窄窗棋盘为 0, 不判悬停
+    if (!cursor_over_ui()) { return {}; }    // 鼠标不在可操作区 / 被别的窗口盖住
 
     Vec2f const world = g_window.mapPixelToCoords(sf::Mouse::getPosition(g_window));
     i16 gx = cast_<i16>(std::round((world.x - L.board_x - L.board_offset) / cast_<f64>(L.board_cell)));

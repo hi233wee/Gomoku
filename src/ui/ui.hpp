@@ -138,7 +138,7 @@ inline void draw_button_box(i32 idx, bool primary)
 
     bool const off = primary && (g_ai_busy || g_winner != 0);
 
-    if (!r.contains(m) || off)
+    if (!cursor_over_ui() || !r.contains(m) || off)
     {
         rounded_box(c, r.size,
             primary ? (off ? btn_hot_off_bg : btn_hot_bg) : btn_bg,
@@ -393,6 +393,9 @@ inline void draw_screen()
     draw_stats();
     draw_buttons();
     draw_hint();
+
+    // 记录本帧鼠标状态, 供事件轮询判断离开可操作区时要不要补一帧清掉悬停
+    g_mouse_over = cursor_over_ui();
 }
 
 

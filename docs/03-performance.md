@@ -7,10 +7,10 @@
 | 项 | 说明 |
 |---|---|
 | 局面 | cand_sym30 30 局自对弈，每步独立计时；曲线统计另用 12 个固定局面 |
-| 计数器 | 只在探针副本加 `over_time` / `gen_moves` / `qs_score` 调用计数，不改搜索逻辑 |
+| 计数器 | 只在探针副本加 `tick` / `gen_moves` / `qs_score` 调用计数，不改搜索逻辑 |
 | 编译器 | g++ -O2 -std=c++20；绝对耗时随负载浮动，节点数与深度可跨次逐位比对 |
 
-`gen_moves` 调用数 = 主搜索内部节点数；`qs_score` 调用数 = QS 节点数；`over_time` 包含主搜索与 QS。
+`gen_moves` 调用数 = 主搜索内部节点数；`qs_score` 调用数 = QS 节点数；`tick` 包含主搜索与 QS（旧称 `over_time`）。
 
 ## 2. 微基准与搜索指标（12-28 实测）
 
@@ -58,4 +58,4 @@
 
 ## 7. 后续方向
 
-单节点已难再有大收益；提速重点应回到**降节点数**（QS 收缩、VCF、LMR）。棋力短板与未决问题见 [04-open-issues.md](04-open-issues.md)，已排除的提速方向见 [02-optimizations.md](02-optimizations.md)。
+单节点已难再有大收益；提速重点应回到**降节点数**（QS 收缩、VCF、LMR）。棋力短板与未决问题见 [04-open-issues.md](04-open-issues.md)，已排除的提速方向见 [02-optimizations.md](02-optimizations.md)，界面绘制与空闲占用见 [UI/05-async-render.md](UI/05-async-render.md)。

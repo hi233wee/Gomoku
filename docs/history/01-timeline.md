@@ -26,6 +26,7 @@
 | 12-26 | 条件压栈 / 威胁计数 / 分层与 depth 下标重构 | 全天十余方向均无对外胜率收益；仅纯提速落盘：do/undo 1288→785 cyc、gen_moves 183→85 cyc、NPS 1.41→2.01 M、均深 11.67→12.33；`point_score`→`eval`、`board_score`→`incr`、新建 `ai_init`、`try_move` 删除；qs/negamax 改 depth 下标 |
 | 12-27 | 线窗整条存 / 递归判型表 | 保留 1bit 位棋盘，`g_line[2][88]` 按线整条存 2bit 线窗；`g_enlevel` 改递归按成五点分类，补齐旧 6 格窗口 max 漏判的活四 34 码、活三 27 码；统一 2bit 棋盘与 ui8 线存储均负收益，半径 3 候选 6-18 更差 |
 | 12-28 | 空点分 / 全员循环赛 / 校验 | `sum_empty[2]` 增量维护并计入 QS 叶值 1/4；候选排序改 7/8 整数权重；全员 700 ms 12 局、100 ms 24 局循环赛；全量重建独立校验与查表对照全过；迭代步长、统计预测、候选宽度与预算系数等实验均无稳定收益，未落盘 |
+| 12-28 晚 | UI 异步化 / 降耗 / 代码风格 | AI 搜索移入 worker 线程，搜索临时子画虚影，撤销/重开立即取消；帧首快照握手消除撕裂；`over_time`→`tick()`、`time.hpp`→`tick.hpp`；Text 池化、VSync、脏标记重绘、可操作区与顶层窗口判断、至少 12 ms 空闲等事件；全仓 C++ TAB→空格与指针/别名风格统一，bench 探针同步 |
 
 ## 2. 评估体系三阶段
 
@@ -72,3 +73,4 @@
 - 12-26：`point_score.hpp` → `eval.hpp`（判型/组合分/线型），`board_score.hpp` → `incr.hpp`（增量维护、撤销栈、`do_move`/`undo_move`），`try_move.hpp` 删除；新建 `ai_init.hpp` 收拢 `eval_point`/`eval_empty`/`eval_board`/`tbmp_rebuild`/`hash_board`；`threat_bmp.hpp` 去 `tbmp_rebuild`、`hash.hpp` 去 `hash_board`；`Gomoku.vcxproj`/`.filters` 同步。
 - 12-27：`eval.hpp` 增 `g_line[2][SIZE*6-2]` 与 `g_line_pos[4][SIZE*SIZE]`（线窗整条存），`g_enlevel` 改 `EnlevelSolver` 递归分类；`ai_def.hpp` 增 `LOW`；`ai_init.hpp`/`incr.hpp`/`threat_bmp.hpp`/`gen_moves.hpp` 同步线窗增量与空点值维护。
 - 12-28：`ai_global.hpp` 增 `sum_empty[2]`，`ai_init.hpp`/`incr.hpp` 增量维护，`qs.hpp` 叶值加 `(sum_empty[me]-sum_empty[me^1])>>2` 与对方 9/8 权重；`gen_moves.hpp` 排序改整数 7/8；`root.hpp` 的 `init_ai` 清 `g_last_depth/score/ms`。
+- 12-28 晚：`engine/time.hpp` → `engine/tick.hpp`，`over_time()` → `tick()`，跨线程原子量收进 `core/GLOBAL.hpp`、UI 抄盘握手 `ui_copy_begin/end` 放 `ui/ui_global.hpp`；`main_game.cpp` 的 `ai_thread/ai_done/ai_move` 去 `g_`；全仓 C++ 源码 TAB 按 4 列展开为空格，变量/参数 `&`/`*` 紧贴变量名、返回类型紧贴类型，能用类型别名处用别名；`tools/bench/bench.py` 探针锚点与 `perf_cli.cpp` 全量重建同步；UI 异步与降耗见 [../UI/05-async-render.md](../UI/05-async-render.md)。
