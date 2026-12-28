@@ -54,4 +54,4 @@
 | 修法 | 搜索移入 `ai_thread`，撤销/重开置 `g_abort` 并 `join()`；`draw_screen()` 帧首在 `ui_copy_begin/end` 握手保护下抄 `g_snap_board` 与统计快照，真子画实子、搜索临时子画虚影；起线程前先置 `g_search_active` 封住启动窗口 |
 | 验证 | 高频握手探针（`UI_CHECK = 4095`，平均等 ack 约 1.8 ms，拉长抄盘窗口至 200 µs）347 次撕裂为 0；命中取消后 `join()` 约 0.3 ms、棋盘复原；`g++ -Wall -Wextra` 与 MSVC `/W3` 0 警告。详见 [../UI/05-async-render.md](../UI/05-async-render.md) |
 
-UI 绘制降耗的分段实测见 [05-perf-data.md](05-perf-data.md) §5。
+UI 绘制降耗的分段实测见 [04-perf-data.md](04-perf-data.md) §5。
