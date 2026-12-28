@@ -38,10 +38,6 @@ g_dpi 乘法从截断改成 lround：930×1.25 = 1162.5 → 1163，638×1.25 = 7
 
 缩小时网格线消失、粗细不均、星位异常。修法与验证见 ../../UI/03-grid-star.md。这轮把 exe 与 zip 字节数更新到 win64 8,090,624 / win32 7,204,352；网页与 APK 逐字节未变（api.cpp 只依赖 core + engine）。
 
-## 12-17 无 UI 改动
-
-窄 QS 合入只动 src/engine/ 与 platform/web/api.cpp，未改 UI 版面代码，release 重建后未重跑版面与 DPI 回归。当前 UI 状态见 ../../UI/README.md。
-
 ## 12-28 异步渲染与空闲降耗
 
 - 绘制耗时定位：整屏 22.3 ms 几乎全在文字，根因是每帧局部构造 `sf::Text` 使 SFML 3 字形页在析构时回收；改为按字号常驻 `Text` 池后约 0.6 ms。
