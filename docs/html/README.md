@@ -32,7 +32,8 @@ pages/
 │   ├── 01-layout-scaling.html
 │   ├── 02-dpi.html
 │   ├── 03-grid-star.html
-│   └── 04-screenshots.html
+│   ├── 04-screenshots.html
+│   └── 05-async-render.html
 ├── history/
 │   ├── README.html
 │   ├── 01-timeline.html

@@ -38,6 +38,15 @@
 
 ## 4. 实测
 
-MSVC + 静态 SFML，窗口 1163×798，DPI 1.25，关闭 vsync 时 120 帧平均：整帧约 1.60～1.81 ms，其中 CPU 提交 0.394～0.528 ms、GPU 完成约 1.0 ms；20 子时最大 CPU 项为 `draw_buttons` 0.077 ms，60 子时 `stones` 0.188 ms 为最大项；文字不是瓶颈。
+MSVC + 静态 SFML，窗口 1163×798，DPI 1.25，关闭 vsync 时 120 帧平均：
+
+| 帧状态 | 整帧 | CPU 提交 | display | GPU 完成 |
+|---|---:|---:|---:|---:|
+| 空闲，20 子 | 1.60 ms | 0.394 ms | 0.196 ms | 1.013 ms |
+| 空闲，60 子 | 1.81 ms | 0.528 ms | 0.215 ms | 1.071 ms |
+| AI 思考，20 子 + 5 虚影 | 1.63 ms | 0.408 ms | 0.244 ms | 0.975 ms |
+| 终局，20 子 + 结果卡 | 1.62 ms | 0.426 ms | 0.220 ms | 0.972 ms |
+
+20 子时 CPU 提交分项：`draw_buttons` 0.077、`stones` 0.067、`draw_board_bg` 0.061、`draw_slider` 0.040、`draw_stats` 0.035、网格 0.028、`clear` 0.025、`draw_title` 0.022 ms，其余均低于 0.015 ms；60 子时 `stones` 0.188 ms 为最大项，结果卡额外约 0.020 ms。文字不是瓶颈。
 
 空闲 3 秒 CPU 时间约 47 ms（单核 1.6%）。`g++ -Wall -Wextra` 与 MSVC `/W3 /utf-8` 均为 0 警告。

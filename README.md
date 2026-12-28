@@ -10,12 +10,12 @@
 
 | 位置 | 内容 |
 |---|---|
-| [docs/01-architecture.md](docs/01-architecture.md) | 结构：位棋盘、五组缓存、评估、搜索、分层 |
-| [docs/02-optimizations.md](docs/02-optimizations.md) | 表现：优化实验与负收益清单 |
-| [docs/03-performance.md](docs/03-performance.md) | 表现：性能实测 |
+| [docs/01-architecture.md](docs/01-architecture.md) | 结构：位棋盘、六组缓存、评估、搜索、分层 |
+| [docs/02-optimizations.md](docs/02-optimizations.md) | 表现：现行优化方案要点 |
+| [docs/03-performance.md](docs/03-performance.md) | 表现：当前性能画像与实测口径 |
 | [docs/04-open-issues.md](docs/04-open-issues.md) | 表现：已知问题与后续方向 |
 | [docs/05-build-release.md](docs/05-build-release.md) | 构建：四平台构建、发布、环境坑 |
-| [docs/UI/](docs/UI/README.md) | **界面全部内容**：版面缩放、DPI、网格线星位、字体、截图 |
+| [docs/UI/](docs/UI/README.md) | **界面全部内容**：版面缩放、DPI、网格线星位、字体、截图、异步渲染与降耗 |
 | [docs/history/](docs/history/README.md) | 历史：时间线、修复记录、对局数据、历史 UI |
 | [docs/html/](docs/html/README.md) | 全文版 HTML 与分文件版 HTML |
 | [tools/](tools/README.md) | 构建、资源、验证（压测/截图）、文档生成工具 |
@@ -30,12 +30,12 @@ UI 相关代码、记录、截图**全部**集中在 docs/UI/；历史 UI 在 do
 | 类别 | AI 辅助内容 | 作者负责 |
 |---|---|---|
 | 对局 | A/B 对局、战绩统计、胜负分析的执行与记录 | 测试方案与结论取舍 |
-| 性能 | 压测程序、插桩、计时、热点统计的设计与实测（含 2026-12-18 重测） | 优化方向与验收 |
+| 性能 | 压测程序、插桩、计时、热点统计的设计与实测 | 优化方向与验收 |
 | UI | 布局、绘制、交互、字体、图标代码；版面/DPI/网格线的 harness 与对拍 | 视觉风格与交互定案 |
 | 文件 | 文档撰写、目录重组、HTML 生成 | 内容审定 |
 | 构建 | 跨平台构建脚本、单文件打包、发布流程的搭建与调试 | 发布决策 |
 
-引擎核心（评估、搜索、置换表）由作者实现并决策。所有性能/对局/界面数值均标注了测试口径与日期。
+引擎核心（评估、搜索、置换表）由作者实现并决策。现状文档只写当前状态，数值均标注测试口径；历次实测与过程见 [docs/history/](docs/history/README.md)。
 
 ## 快速上手
 

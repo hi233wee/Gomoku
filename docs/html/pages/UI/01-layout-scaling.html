@@ -91,7 +91,7 @@ p,li{font-size:14.5px}
 <p style="text-align:center"><img src="../images/exe_small.png" alt="exe 小窗" loading="lazy"></p>
 <p>图：exe 小窗。线性缩放下棋盘与面板同步缩小，无上下限。</p>
 <h2 id="3-矢量棋盘与字体">3. 矢量棋盘与字体</h2>
-<p>大窗下棋盘不糊的做法是<strong>矢量绘制</strong>：棋盘底色与木纹全部现画，不吃纹理缩放。draw_screen 里没有棋盘纹理，改成圆角矩形画底色 + 86 条木纹折线（一个 VertexArray，3956 顶点 / 1 次绘制），越出圆角的采样点按圆弧裁剪。棋子仍用 128px 渐变纹理——现实窗口下棋子直径上限约 120 px（4K 全屏），始终是缩小采样，不会糊。棋盘底色改动实测最多 +0.051 ms（≤ 1 ms 要求）。</p>
+<p>大窗下棋盘不糊的做法是<strong>矢量绘制</strong>：棋盘底色与木纹全部现画，不吃纹理缩放。draw_screen 里没有棋盘纹理，用圆角矩形画底色 + 86 条木纹折线（一个 VertexArray，3956 顶点 / 1 次绘制），越出圆角的采样点按圆弧裁剪。棋子仍用 128px 渐变纹理——现实窗口下棋子直径上限约 120 px（4K 全屏），始终是缩小采样，不会糊。</p>
 <p>字体单独处理：SFML 的 setCharacterSize 只能是整数且按逻辑像素栅格化，放大后笔画发虚、看着比 html 小。解法是按物理像素栅格化再补偿缩放：</p>
 <pre class="code"><code>C = max(1, lround(size × pixel_ratio()))   // 物理像素字号
 s = size / C                                // 补偿取整残差
