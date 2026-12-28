@@ -40,7 +40,15 @@ g_dpi 乘法从截断改成 lround：930×1.25 = 1162.5 → 1163，638×1.25 = 7
 
 ## 12-17 无 UI 改动
 
-窄 QS 合入只动 src/engine/ 与 platform/web/api.cpp，未改 UI 版面代码，release 重建后未重跑版面与 DPI 回归。当前 UI 状态即 12-12 之后的状态。
+窄 QS 合入只动 src/engine/ 与 platform/web/api.cpp，未改 UI 版面代码，release 重建后未重跑版面与 DPI 回归。当前 UI 状态见 ../../UI/README.md。
+
+## 12-28 异步渲染与空闲降耗
+
+- 绘制耗时定位：整屏 22.3 ms 几乎全在文字，根因是每帧局部构造 `sf::Text` 使 SFML 3 字形页在析构时回收；改为按字号常驻 `Text` 池后约 0.6 ms。
+- 搜索异步化：AI 搜索移到 worker 线程以消除思考期冻结，搜索临时落子画 hover 虚影，撤销/重开立即置 `g_abort` 并 `join()`。直接读共享 `board` 会出现闪屏与撕裂，遂引入真实盘 `g_real_board`、帧首 `memcpy` 快照与 `tick()` 检查点握手；起线程前先置 `g_search_active` 封住启动窗口，高频拷贝探针撕裂为 0。
+- 空闲降耗：加垂直同步与脏标记重绘；鼠标不在棋盘/面板内或最上层窗口不是本窗口时不触发重绘；空闲用 `waitEvent` 等事件并补足到 `IDLE_WAIT_MS = 12`，事件暂存 `g_pending_event` 不丢。
+- 同步整理：跨线程原子量收进 `core/GLOBAL.hpp`，UI 抄盘握手归 `ui/ui_global.hpp`，`engine/time.hpp` 改名 `tick.hpp`；全仓 C++ 去 TAB、规范指针/引用与类型别名。
+- 当前实现与实测见 ../../UI/05-async-render.md，历史分段耗时见 ../04-perf-data.md §5。
 
 ## 验证过程补充
 
