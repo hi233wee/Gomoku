@@ -43,3 +43,17 @@ src/engine/qs.hpp 与 src/engine/root.hpp 有更新，VS 工程路径和 ps1 编
 | Gomoku.zip | 6 244 036 | 5ba9d44a7ac9e8f3d4e62d8a3fc51b04ac2bb2120f255c986f543fc86e236f6d |
 
 复验：两个 exe 的 PE machine 为 0x8664 / 0x014c，无 sfml-graphics-3.dll 字符串；APK 内 assets/index.html 与单文件 HTML 逐字节相同；apksigner 报 v2/v3 签名有效。本轮未改布局口径，未重跑版面与 DPI 回归。
+
+## 2026-12-28 APK 版本号改为 v7.7
+
+`platform/android/AndroidManifest.xml` 的 `versionCode` 改 77、`versionName` 改 `v7.7`，其余源码未变；按完整顺序重跑 release.ps1（不上传）。
+
+| 产物 | 字节 | SHA-256 |
+|---|---:|---|
+| Gomoku.win64.exe | 8 095 232 | fc245c8e79d4ff4524793c7e880d3a2f53b6396b8a6268727128a13896a26010 |
+| Gomoku.win32.exe | 7 206 400 | 03c9555246fe690792b6b4f591ba2e1c7ead992c9029ecea3137708bf4708891 |
+| Gomoku.web.html | 167 971 | f5cd832097f21574c5c16d6bcbc10c9526c01d7db3c8c875b9e06c835364228f |
+| gomoku.apk | 70 504 | cd353f86f18a87b8b4c58d26c27c4770537ee6e070280cd7b1857617f36cb172 |
+| Gomoku.zip | 6 244 032 | 1ff960f683b551eadbd84ec850d380bbeba15bae4024cfc7d88f2935e43ebe9 |
+
+复验：`aapt2 dump badging` 报 `versionCode='77' versionName='v7.7'`；两个 exe 的 PE machine 为 0x8664 / 0x014c；APK 内 assets/index.html 与单文件 HTML 逐字节相同；apksigner 报 v2/v3 签名有效。
