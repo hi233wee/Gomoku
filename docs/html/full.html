@@ -126,7 +126,7 @@ if (n &lt;= 0) { return board_val[me] - board_val[me^1]; }</code></pre>
 <p>只搜偶数深度——奇数层几乎全是「我方落子」节点，收益低代价高。时间到即中断，保留上一轮完整结果。</p>
 <h3 id="d01-5-3-zobrist-置换表">5.3 Zobrist 置换表</h3>
 <div class="tbl"><table><thead><tr><th>项</th><th>实现</th></tr></thead><tbody><tr><td>键</td><td>每个 (色, 格) 一个 64 位随机数，g_key 随落子异或</td></tr><tr><td>结构</td><td>4 路 bucket：1&lt;&lt;21 条目分成 1&lt;&lt;19 个 bucket × 4 槽</td></tr><tr><td>条目</td><td>TTEntry{ key, score, mx, my, gen(ui16), depth(ui8), flag }</td></tr><tr><td>查找</td><td>tt_probe 扫 bucket 4 槽找同 key</td></tr><tr><td>写入</td><td>tt_store 空槽直写、同 key 不覆盖更深的、都满按 gen 代际换最旧的（同代换 depth 较浅的）</td></tr></tbody></table></div>
-<p>置换表跨手保留（<code>g_clear_tt_each_move = false</code>），加窄 QS 后同一步分数更可比；清表在 <code>timer_start</code> 之前，与局面初始化、根节点候选生成都不占搜索预算。清与不清的对照见 <a href="#d15">history/03-match-data.md</a> §1。</p>
+<p>置换表跨手保留（<code>g_clear_tt_each_move = false</code>），加窄 QS 后同一步分数更可比。<code>ai_init()</code> 开头先 <code>timer_start(g_think_ms)</code>，故置换表清理（当前不执行）、局面初始化与根节点候选生成都计入搜索预算；九格判型表 <code>g_enlevel</code> 在静态初始化阶段只建一次，不计入单步预算。清与不清的对照见 <a href="#d15">history/03-match-data.md</a> §1。</p>
 <h3 id="d01-5-4-候选生成与排序">5.4 候选生成与排序</h3>
 <p>行掩码圈出「距已有子列差 ≤2 且行差 ≤2」的点：每行先算本行所有子的 ±2 列掩码，再 OR 到上下 5 行。</p>
 <p>按落点分数用单趟插入排序维护 top-limit：小 limit 下每次位移只有个位数元素、L1 命中，比选择排序和分治都快（实验数据见 02-optimizations.md）。行掩码圈点、胜负与威胁早返都直接读 <code>g_tbmp</code> / <code>g_tcnt</code>。</p>
@@ -192,7 +192,7 @@ platform/build/     构建中间目录（忽略）</code></pre>
 <h2 id="d03-7-正确性校验">7. 正确性校验</h2>
 <ul><li><code>full_check</code>：600 步随机 do/undo 每步与 <code>eval_board</code> + <code>hash_board</code> + <code>tbmp_rebuild</code> 全量重建逐项比对（含 <code>sum_empty</code>），ALL OK；162 次 <code>gen_moves</code> 只读与候选合法；<code>ai_think</code> 2 局合法；全 undo 回初态、<code>undo_top=0</code>。</li><li><code>rebuild_check</code>：不依赖增量路径的独立参考，先灌随机垃圾再重建；10 个种子各 413 盘 + 300 增量步全部 ALL OK；88 条线几何、<code>g_line</code> 全部 88×2 个 64 位字、重建幂等与中途重建后旧 undo 栈撤销均通过。</li><li><code>verify_tables.py</code>：独立实现对照 <code>g_enlevel</code> 65536 项、<code>g_combo</code> 10000 项，0 不一致。</li></ul>
 <h2 id="d03-8-每步固定开销">8. 每步固定开销</h2>
-<p><code>root()</code> 里 <code>timer_start</code> 排在置换表清理、局面评估、哈希、根节点候选生成之后，这几项不计入搜索预算（三项全量重建合计约 9102 cyc）。九格判型表运行期初始化只做一次，也不计入预算。</p>
+<p><code>root()</code> 先调 <code>ai_init()</code>，其第一行就是 <code>timer_start(g_think_ms)</code>；随后才执行置换表清理（当前 <code>g_clear_tt_each_move = false</code>，不执行）、<code>eval_board()</code> + <code>hash_board()</code> + <code>tbmp_rebuild()</code> 与根节点候选生成，因此这些每步固定开销都<strong>计入</strong>搜索预算（三项全量重建合计约 9102 cyc，约 2.6 µs）。只有九格判型表 <code>g_enlevel</code> 的运行期初始化发生在静态初始化阶段、只做一次，不计入单步预算。</p>
 <h2 id="d03-9-后续方向">9. 后续方向</h2>
 <p>单节点已难再有大收益；提速重点应回到<strong>降节点数</strong>（QS 收缩、VCF、LMR）。棋力短板与未决问题见 <a href="#d04">04-open-issues.md</a>，已排除的提速方向见 <a href="#d02">02-optimizations.md</a>，界面绘制与空闲占用见 <a href="#d11">UI/05-async-render.md</a>。</p>
 </section>
@@ -570,7 +570,8 @@ setCharacterSize(C); setScale(s, s)         // 屏幕上尺寸精确等于 size<
 <p>九格窗口表 + 行掩码（2026-12-15）之后，热点摊平：</p>
 <div class="tbl"><table><thead><tr><th>指标</th><th>clean</th><th>九格表后</th></tr></thead><tbody><tr><td>update_line 占 AI 周期</td><td>52.7%</td><td>30.7%</td></tr><tr><td>单次 update_line</td><td>552.6 cyc</td><td>212.9 cyc（2.6×）</td></tr><tr><td>update_point 微基准</td><td>691 ns</td><td>193 ns（3.6×）</td></tr><tr><td>gen_moves 占 AI 周期</td><td>29.7%</td><td>约 28%</td></tr></tbody></table></div>
 <p>当前 update_line（30.7%）与 gen_moves（约 28%）是两个大头，剩下约 40% 分散在快照压栈 / undo_move / negamax 自身 / 置换表 / 着法判断里，<strong>没有新的单点瓶颈</strong>。窄 QS 合入后时间大头转到 QS（见 §12.1）。2026-12-26 剖面显示 do/undo 占约 70%（1288 cyc）、gen_moves 183 cyc（4 次 tbmp 查询约 98 cyc），条件压栈与 <code>g_tcnt</code> 计数把这两块分别降到 785 cyc 与 85 cyc（见 §10.8）；12-27 线窗整条存后进一步降到约 598 cyc 与 55 cyc（见 §13.1）。</p>
-<h3 id="d15-12-4-每步固定开销在计时之外">12.4 每步固定开销在计时之外</h3>
+<h3 id="d15-12-4-每步固定开销在计时之外-已作废">12.4 每步固定开销在计时之外（已作废）</h3>
+<blockquote><p>更正：该结论与现行代码不符。<code>ai_init()</code> 的第一行就是 <code>timer_start(g_think_ms)</code>，随后才执行置换表清理、局面评估、哈希、威胁位图重建，根节点候选生成也在 <code>root()</code> 的 <code>ai_init()</code> 之后；这些每步固定开销均计入搜索预算。表中数值保留为当时的测量记录，现行口径见 <a href="#d03">../03-performance.md</a> §8。</p></blockquote>
 <p>root() 里 timer_start 排在置换表清理、局面评估、哈希、根节点候选生成之后，这几项不计入 700 ms 搜索预算：</p>
 <div class="tbl"><table><thead><tr><th>项</th><th>耗时</th><th>计入预算</th></tr></thead><tbody><tr><td>置换表清理</td><td>0.16 ms</td><td>否</td></tr><tr><td>局面评估 + 哈希</td><td>27 µs</td><td>否</td></tr><tr><td>根节点候选生成（17 手）</td><td>1.9 µs</td><td>否</td></tr><tr><td>九格表运行期初始化</td><td>0.20 ms</td><td>否（只做一次）</td></tr></tbody></table></div>
 <h2 id="d15-13-12-27-12-28-实测与实验-落盘项见-13-3">13. 12-27～12-28 实测与实验（落盘项见 §13.3）</h2>

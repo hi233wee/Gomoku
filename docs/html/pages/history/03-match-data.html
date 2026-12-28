@@ -176,7 +176,8 @@ p,li{font-size:14.5px}
 <p>九格窗口表 + 行掩码（2026-12-15）之后，热点摊平：</p>
 <div class="tbl"><table><thead><tr><th>指标</th><th>clean</th><th>九格表后</th></tr></thead><tbody><tr><td>update_line 占 AI 周期</td><td>52.7%</td><td>30.7%</td></tr><tr><td>单次 update_line</td><td>552.6 cyc</td><td>212.9 cyc（2.6×）</td></tr><tr><td>update_point 微基准</td><td>691 ns</td><td>193 ns（3.6×）</td></tr><tr><td>gen_moves 占 AI 周期</td><td>29.7%</td><td>约 28%</td></tr></tbody></table></div>
 <p>当前 update_line（30.7%）与 gen_moves（约 28%）是两个大头，剩下约 40% 分散在快照压栈 / undo_move / negamax 自身 / 置换表 / 着法判断里，<strong>没有新的单点瓶颈</strong>。窄 QS 合入后时间大头转到 QS（见 §12.1）。2026-12-26 剖面显示 do/undo 占约 70%（1288 cyc）、gen_moves 183 cyc（4 次 tbmp 查询约 98 cyc），条件压栈与 <code>g_tcnt</code> 计数把这两块分别降到 785 cyc 与 85 cyc（见 §10.8）；12-27 线窗整条存后进一步降到约 598 cyc 与 55 cyc（见 §13.1）。</p>
-<h3 id="12-4-每步固定开销在计时之外">12.4 每步固定开销在计时之外</h3>
+<h3 id="12-4-每步固定开销在计时之外-已作废">12.4 每步固定开销在计时之外（已作废）</h3>
+<blockquote><p>更正：该结论与现行代码不符。<code>ai_init()</code> 的第一行就是 <code>timer_start(g_think_ms)</code>，随后才执行置换表清理、局面评估、哈希、威胁位图重建，根节点候选生成也在 <code>root()</code> 的 <code>ai_init()</code> 之后；这些每步固定开销均计入搜索预算。表中数值保留为当时的测量记录，现行口径见 <a href="../03-performance.html">../03-performance.md</a> §8。</p></blockquote>
 <p>root() 里 timer_start 排在置换表清理、局面评估、哈希、根节点候选生成之后，这几项不计入 700 ms 搜索预算：</p>
 <div class="tbl"><table><thead><tr><th>项</th><th>耗时</th><th>计入预算</th></tr></thead><tbody><tr><td>置换表清理</td><td>0.16 ms</td><td>否</td></tr><tr><td>局面评估 + 哈希</td><td>27 µs</td><td>否</td></tr><tr><td>根节点候选生成（17 手）</td><td>1.9 µs</td><td>否</td></tr><tr><td>九格表运行期初始化</td><td>0.20 ms</td><td>否（只做一次）</td></tr></tbody></table></div>
 <h2 id="13-12-27-12-28-实测与实验-落盘项见-13-3">13. 12-27～12-28 实测与实验（落盘项见 §13.3）</h2>

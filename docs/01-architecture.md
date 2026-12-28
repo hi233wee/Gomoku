@@ -111,7 +111,7 @@ for (d = 2; d <= MAX_DEPTH; d += 2)
 | 查找 | tt_probe 扫 bucket 4 槽找同 key |
 | 写入 | tt_store 空槽直写、同 key 不覆盖更深的、都满按 gen 代际换最旧的（同代换 depth 较浅的） |
 
-置换表跨手保留（`g_clear_tt_each_move = false`），加窄 QS 后同一步分数更可比；清表在 `timer_start` 之前，与局面初始化、根节点候选生成都不占搜索预算。清与不清的对照见 [history/03-match-data.md](history/03-match-data.md) §1。
+置换表跨手保留（`g_clear_tt_each_move = false`），加窄 QS 后同一步分数更可比。`ai_init()` 开头先 `timer_start(g_think_ms)`，故置换表清理（当前不执行）、局面初始化与根节点候选生成都计入搜索预算；九格判型表 `g_enlevel` 在静态初始化阶段只建一次，不计入单步预算。清与不清的对照见 [history/03-match-data.md](history/03-match-data.md) §1。
 
 ### 5.4 候选生成与排序
 

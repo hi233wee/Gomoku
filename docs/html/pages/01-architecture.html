@@ -114,7 +114,7 @@ if (n &lt;= 0) { return board_val[me] - board_val[me^1]; }</code></pre>
 <p>只搜偶数深度——奇数层几乎全是「我方落子」节点，收益低代价高。时间到即中断，保留上一轮完整结果。</p>
 <h3 id="5-3-zobrist-置换表">5.3 Zobrist 置换表</h3>
 <div class="tbl"><table><thead><tr><th>项</th><th>实现</th></tr></thead><tbody><tr><td>键</td><td>每个 (色, 格) 一个 64 位随机数，g_key 随落子异或</td></tr><tr><td>结构</td><td>4 路 bucket：1&lt;&lt;21 条目分成 1&lt;&lt;19 个 bucket × 4 槽</td></tr><tr><td>条目</td><td>TTEntry{ key, score, mx, my, gen(ui16), depth(ui8), flag }</td></tr><tr><td>查找</td><td>tt_probe 扫 bucket 4 槽找同 key</td></tr><tr><td>写入</td><td>tt_store 空槽直写、同 key 不覆盖更深的、都满按 gen 代际换最旧的（同代换 depth 较浅的）</td></tr></tbody></table></div>
-<p>置换表跨手保留（<code>g_clear_tt_each_move = false</code>），加窄 QS 后同一步分数更可比；清表在 <code>timer_start</code> 之前，与局面初始化、根节点候选生成都不占搜索预算。清与不清的对照见 <a href="history/03-match-data.html">history/03-match-data.md</a> §1。</p>
+<p>置换表跨手保留（<code>g_clear_tt_each_move = false</code>），加窄 QS 后同一步分数更可比。<code>ai_init()</code> 开头先 <code>timer_start(g_think_ms)</code>，故置换表清理（当前不执行）、局面初始化与根节点候选生成都计入搜索预算；九格判型表 <code>g_enlevel</code> 在静态初始化阶段只建一次，不计入单步预算。清与不清的对照见 <a href="history/03-match-data.html">history/03-match-data.md</a> §1。</p>
 <h3 id="5-4-候选生成与排序">5.4 候选生成与排序</h3>
 <p>行掩码圈出「距已有子列差 ≤2 且行差 ≤2」的点：每行先算本行所有子的 ±2 列掩码，再 OR 到上下 5 行。</p>
 <p>按落点分数用单趟插入排序维护 top-limit：小 limit 下每次位移只有个位数元素、L1 命中，比选择排序和分治都快（实验数据见 02-optimizations.md）。行掩码圈点、胜负与威胁早返都直接读 <code>g_tbmp</code> / <code>g_tcnt</code>。</p>
