@@ -73,7 +73,7 @@ p,li{font-size:14.5px}
 ::selection{background:#2f6d47;color:#eafff0}
 </style>
 </head>
-<body><div class="mhead">全文版（全部文档 · 内部跳转）</div><details class="mnav"><summary>目录</summary><div class="mlinks"><a class="" href="#d00">总索引</a><a class="sub" href="#d00-现状文档">现状文档</a><a class="sub" href="#d00-子目录">子目录</a><a class="sub" href="#d00-读到某类内容时去哪">读到某类内容时去哪</a><a class="" href="#d01">01 架构</a><a class="sub" href="#d01-1-位棋盘">1. 位棋盘</a><a class="sub" href="#d01-2-增量维护的六组缓存">2. 增量维护的六组缓存</a><a class="sub" href="#d01-3-撤销栈">3. 撤销栈</a><a class="sub" href="#d01-4-局面评估">4. 局面评估</a><a class="sub" href="#d01-5-搜索">5. 搜索</a><a class="sub" href="#d01-6-分层">6. 分层</a><a class="" href="#d02">02 优化</a><a class="sub" href="#d02-1-候选生成与排序">1. 候选生成与排序</a><a class="sub" href="#d02-2-增量评估与威胁计数">2. 增量评估与威胁计数</a><a class="sub" href="#d02-3-条件压栈">3. 条件压栈</a><a class="sub" href="#d02-4-查表与小优化">4. 查表与小优化</a><a class="sub" href="#d02-5-搜索与置换表要点">5. 搜索与置换表要点</a><a class="" href="#d03">03 性能</a><a class="sub" href="#d03-1-测试口径">1. 测试口径</a><a class="sub" href="#d03-2-微基准-cycles-次">2. 微基准（cycles/次）</a><a class="sub" href="#d03-3-预算档扫描-12-个固定局面-每档-12-局">3. 预算档扫描（12 个固定局面，每档 12 局）</a><a class="sub" href="#d03-4-自对弈搜索指标-100-ms-预算-30-局-1895-步">4. 自对弈搜索指标（100 ms 预算，30 局 1895 步）</a><a class="sub" href="#d03-5-深度-时间曲线">5. 深度—时间曲线</a><a class="sub" href="#d03-6-对外成绩">6. 对外成绩</a><a class="sub" href="#d03-7-正确性校验">7. 正确性校验</a><a class="sub" href="#d03-8-每步固定开销">8. 每步固定开销</a><a class="sub" href="#d03-9-后续方向">9. 后续方向</a><a class="" href="#d04">04 未决问题</a><a class="sub" href="#d04-1-棋力短板">1. 棋力短板</a><a class="sub" href="#d04-2-性能瓶颈">2. 性能瓶颈</a><a class="sub" href="#d04-3-工程遗留">3. 工程遗留</a><a class="sub" href="#d04-4-评估体系的天花板">4. 评估体系的天花板</a><a class="" href="#d05">05 构建发布</a><a class="sub" href="#d05-1-目录约定">1. 目录约定</a><a class="sub" href="#d05-2-桌面版">2. 桌面版</a><a class="sub" href="#d05-3-网页版-wasm">3. 网页版（WASM）</a><a class="sub" href="#d05-4-安卓版-apk">4. 安卓版（APK）</a><a class="sub" href="#d05-5-环境坑">5. 环境坑</a><a class="sub" href="#d05-6-发布目录">6. 发布目录</a><a class="sub" href="#d05-7-历史-release-记录">7. 历史 release 记录</a><a class="" href="#d06">UI 索引</a><a class="sub" href="#d06-文档">文档</a><a class="sub" href="#d06-截图">截图</a><a class="" href="#d07">UI 布局缩放</a><a class="sub" href="#d07-1-两个手改基准">1. 两个手改基准</a><a class="sub" href="#d07-2-横版-唯一缩放基准">2. 横版：唯一缩放基准</a><a class="sub" href="#d07-3-矢量棋盘与字体">3. 矢量棋盘与字体</a><a class="sub" href="#d07-4-exe-与-html-对拍">4. exe 与 html 对拍</a><a class="sub" href="#d07-5-网格线与星位的像素对齐">5. 网格线与星位的像素对齐</a><a class="" href="#d08">UI DPI</a><a class="sub" href="#d08-1-实现要点">1. 实现要点</a><a class="sub" href="#d08-2-验证">2. 验证</a><a class="sub" href="#d08-3-自动化验不到的部分">3. 自动化验不到的部分</a><a class="" href="#d09">UI 网格星位</a><a class="sub" href="#d09-1-机理">1. 机理</a><a class="sub" href="#d09-2-修法">2. 修法</a><a class="sub" href="#d09-3-验证-ai-辅助实测">3. 验证（AI 辅助实测）</a><a class="sub" href="#d09-4-不吸附的部分与遗留">4. 不吸附的部分与遗留</a><a class="sub" href="#d09-5-复验点">5. 复验点</a><a class="" href="#d10">UI 截图</a><a class="sub" href="#d10-1-exe-实机-桌面版">1. exe 实机（桌面版）</a><a class="sub" href="#d10-2-web-版-wasm">2. web 版（WASM）</a><a class="" href="#d11">UI 异步渲染</a><a class="sub" href="#d11-1-线程模型与取消">1. 线程模型与取消</a><a class="sub" href="#d11-2-帧首快照与握手">2. 帧首快照与握手</a><a class="sub" href="#d11-3-绘制降耗">3. 绘制降耗</a><a class="sub" href="#d11-4-实测">4. 实测</a><a class="" href="#d12">历史索引</a><a class="sub" href="#d12-文件">文件</a><a class="sub" href="#d12-口径说明">口径说明</a><a class="" href="#d13">历史 时间线</a><a class="sub" href="#d13-1-时间线">1. 时间线</a><a class="sub" href="#d13-2-评估体系三阶段">2. 评估体系三阶段</a><a class="sub" href="#d13-3-qs-vcf-历史实验-均未合入">3. QS / VCF 历史实验（均未合入）</a><a class="sub" href="#d13-4-置换表清-不清">4. 置换表清 / 不清</a><a class="sub" href="#d13-5-其他踩过的坑">5. 其他踩过的坑</a><a class="sub" href="#d13-6-结构与目录改动">6. 结构与目录改动</a><a class="" href="#d14">历史 修复</a><a class="sub" href="#d14-撤销后-board-val-单向漂移-2026-12-10">撤销后 board_val 单向漂移（2026-12-10）</a><a class="sub" href="#d14-窄-qs-合入-2026-12-17">窄 QS 合入（2026-12-17）</a><a class="sub" href="#d14-其他修复">其他修复</a><a class="sub" href="#d14-必败条件误判与非法手-2026-12-26">必败条件误判与非法手（2026-12-26）</a><a class="sub" href="#d14-全量重建独立校验-2026-12-27-12-28">全量重建独立校验（2026-12-27～12-28）</a><a class="sub" href="#d14-ui-搜索期冻结与画面撕裂-2026-12-28">UI 搜索期冻结与画面撕裂（2026-12-28）</a><a class="sub" href="#d14-ui-绘制降耗实测-2026-12-28">UI 绘制降耗实测（2026-12-28）</a><a class="" href="#d15">历史 对局数据</a><a class="sub" href="#d15-1-置换表清-不清">1. 置换表清 / 不清</a><a class="sub" href="#d15-2-先手依赖">2. 先手依赖</a><a class="sub" href="#d15-3-三种候选-limit-与筛选-已删功能的重测">3. 三种候选 limit 与筛选（已删功能的重测）</a><a class="sub" href="#d15-4-静止搜索-qs-旧版-未合入">4. 静止搜索 QS（旧版，未合入）</a><a class="sub" href="#d15-5-九格表-行掩码-2-路-tt-的-a-b-700-ms-seed-20261214-同开局双色">5. 九格表 / 行掩码 / 2 路 TT 的 A/B（700 ms，seed 20261214，同开局双色）</a><a class="sub" href="#d15-6-12-15-12-17-对外部基准与多预算对局">6. 12-15～12-17 对外部基准与多预算对局</a><a class="sub" href="#d15-7-12-17-六档预算对局-0-1-0-7-3-7-17-37-s">7. 12-17 六档预算对局（0.1 / 0.7 / 3 / 7 / 17 / 37 s）</a><a class="sub" href="#d15-8-12-24-威胁位图-qs-复用位图-a-b-700-ms-6-并行">8. 12-24 威胁位图 / QS 复用位图 A/B（700 ms，6 并行）</a><a class="sub" href="#d15-9-12-24-深夜-12-25-实验汇总-未合入为主">9. 12-24 深夜～12-25 实验汇总（未合入为主）</a><a class="sub" href="#d15-10-12-26-全天实验汇总-同批含-base">10. 12-26 全天实验汇总（同批含 BASE）</a><a class="sub" href="#d15-11-早期候选生成与排序实验-12-06">11. 早期候选生成与排序实验（12-06）</a><a class="sub" href="#d15-12-早期性能诊断-12-08-12-18">12. 早期性能诊断（12-08～12-18）</a><a class="sub" href="#d15-13-12-27-12-28-实测与实验-落盘项见-13-3">13. 12-27～12-28 实测与实验（落盘项见 §13.3）</a><a class="" href="#d16">历史 构建发布</a><a class="sub" href="#d16-2026-12-17-窄-qs-合入后的-release-重建">2026-12-17 窄 QS 合入后的 release 重建</a><a class="sub" href="#d16-2026-12-18-源码更新后的-release-重建">2026-12-18 源码更新后的 release 重建</a><a class="sub" href="#d16-2026-12-28-ui-异步化与降耗后的-release-重建">2026-12-28 UI 异步化与降耗后的 release 重建</a><a class="sub" href="#d16-2026-12-28-apk-版本号改为-v7-7">2026-12-28 APK 版本号改为 v7.7</a><a class="" href="#d17">历史UI 索引</a><a class="sub" href="#d17-文件">文件</a><a class="" href="#d18">历史UI 演进</a><a class="sub" href="#d18-11-05-纯界面起点">11-05 纯界面起点</a><a class="sub" href="#d18-12-07-三端交互统一与图标">12-07 三端交互统一与图标</a><a class="sub" href="#d18-12-07-下午-单文件-exe-与界面统一">12-07 下午 单文件 exe 与界面统一</a><a class="sub" href="#d18-12-10-ui-与缓存解耦">12-10 UI 与缓存解耦</a><a class="sub" href="#d18-12-11-dpi-取整修正">12-11 DPI 取整修正</a><a class="sub" href="#d18-12-12-缩放口径重写-横版纯线性-矢量棋盘">12-12 缩放口径重写（横版纯线性 + 矢量棋盘）</a><a class="sub" href="#d18-12-12-网格线与星位对齐-bugfix">12-12 网格线与星位对齐（BugFix）</a><a class="sub" href="#d18-12-17-无-ui-改动">12-17 无 UI 改动</a><a class="sub" href="#d18-验证过程补充">验证过程补充</a></div></details><nav class="nav"><div class="head">文档</div><a class="" href="#d00">总索引</a><a class="" href="#d01">01 架构</a><a class="" href="#d02">02 优化</a><a class="" href="#d03">03 性能</a><a class="" href="#d04">04 未决问题</a><a class="" href="#d05">05 构建发布</a><a class="" href="#d06">UI 索引</a><a class="" href="#d07">UI 布局缩放</a><a class="" href="#d08">UI DPI</a><a class="" href="#d09">UI 网格星位</a><a class="" href="#d10">UI 截图</a><a class="" href="#d11">UI 异步渲染</a><a class="" href="#d12">历史索引</a><a class="" href="#d13">历史 时间线</a><a class="" href="#d14">历史 修复</a><a class="" href="#d15">历史 对局数据</a><a class="" href="#d16">历史 构建发布</a><a class="" href="#d17">历史UI 索引</a><a class="" href="#d18">历史UI 演进</a></nav><div class="body"><div class="wrap"><section id="d00" class="doc">
+<body><div class="mhead">全文版（全部文档 · 内部跳转）</div><details class="mnav"><summary>目录</summary><div class="mlinks"><a class="" href="#d00">总索引</a><a class="sub" href="#d00-现状文档">现状文档</a><a class="sub" href="#d00-子目录">子目录</a><a class="sub" href="#d00-读到某类内容时去哪">读到某类内容时去哪</a><a class="" href="#d01">01 架构</a><a class="sub" href="#d01-1-位棋盘">1. 位棋盘</a><a class="sub" href="#d01-2-增量维护的六组缓存">2. 增量维护的六组缓存</a><a class="sub" href="#d01-3-撤销栈">3. 撤销栈</a><a class="sub" href="#d01-4-局面评估">4. 局面评估</a><a class="sub" href="#d01-5-搜索">5. 搜索</a><a class="sub" href="#d01-6-分层">6. 分层</a><a class="" href="#d02">02 优化</a><a class="sub" href="#d02-1-候选生成与排序">1. 候选生成与排序</a><a class="sub" href="#d02-2-增量评估与威胁计数">2. 增量评估与威胁计数</a><a class="sub" href="#d02-3-条件压栈">3. 条件压栈</a><a class="sub" href="#d02-4-查表与小优化">4. 查表与小优化</a><a class="sub" href="#d02-5-搜索与置换表要点">5. 搜索与置换表要点</a><a class="" href="#d03">03 性能</a><a class="sub" href="#d03-1-测试口径">1. 测试口径</a><a class="sub" href="#d03-2-微基准-cycles-次">2. 微基准（cycles/次）</a><a class="sub" href="#d03-3-预算档扫描-12-个固定局面-每档-12-局">3. 预算档扫描（12 个固定局面，每档 12 局）</a><a class="sub" href="#d03-4-自对弈搜索指标-100-ms-预算-30-局-1895-步">4. 自对弈搜索指标（100 ms 预算，30 局 1895 步）</a><a class="sub" href="#d03-5-深度-时间曲线">5. 深度—时间曲线</a><a class="sub" href="#d03-6-对外成绩">6. 对外成绩</a><a class="sub" href="#d03-7-正确性校验">7. 正确性校验</a><a class="sub" href="#d03-8-每步固定开销">8. 每步固定开销</a><a class="sub" href="#d03-9-后续方向">9. 后续方向</a><a class="" href="#d04">04 未决问题</a><a class="sub" href="#d04-1-棋力短板">1. 棋力短板</a><a class="sub" href="#d04-2-性能瓶颈">2. 性能瓶颈</a><a class="sub" href="#d04-3-工程遗留">3. 工程遗留</a><a class="sub" href="#d04-4-评估体系的天花板">4. 评估体系的天花板</a><a class="" href="#d05">05 构建发布</a><a class="sub" href="#d05-1-目录约定">1. 目录约定</a><a class="sub" href="#d05-2-桌面版">2. 桌面版</a><a class="sub" href="#d05-3-网页版-wasm">3. 网页版（WASM）</a><a class="sub" href="#d05-4-安卓版-apk">4. 安卓版（APK）</a><a class="sub" href="#d05-5-环境坑">5. 环境坑</a><a class="sub" href="#d05-6-发布目录">6. 发布目录</a><a class="sub" href="#d05-7-历史-release-记录">7. 历史 release 记录</a><a class="" href="#d06">UI 索引</a><a class="sub" href="#d06-文档">文档</a><a class="sub" href="#d06-截图">截图</a><a class="" href="#d07">UI 布局缩放</a><a class="sub" href="#d07-1-两个手改基准">1. 两个手改基准</a><a class="sub" href="#d07-2-横版-唯一缩放基准">2. 横版：唯一缩放基准</a><a class="sub" href="#d07-3-矢量棋盘与字体">3. 矢量棋盘与字体</a><a class="sub" href="#d07-4-exe-与-html-对拍">4. exe 与 html 对拍</a><a class="sub" href="#d07-5-网格线与星位的像素对齐">5. 网格线与星位的像素对齐</a><a class="" href="#d08">UI DPI</a><a class="sub" href="#d08-1-实现要点">1. 实现要点</a><a class="sub" href="#d08-2-验证">2. 验证</a><a class="sub" href="#d08-3-自动化验不到的部分">3. 自动化验不到的部分</a><a class="" href="#d09">UI 网格星位</a><a class="sub" href="#d09-1-机理">1. 机理</a><a class="sub" href="#d09-2-修法">2. 修法</a><a class="sub" href="#d09-3-验证-ai-辅助实测">3. 验证（AI 辅助实测）</a><a class="sub" href="#d09-4-不吸附的部分与遗留">4. 不吸附的部分与遗留</a><a class="sub" href="#d09-5-复验点">5. 复验点</a><a class="" href="#d10">UI 截图</a><a class="sub" href="#d10-1-exe-实机-桌面版">1. exe 实机（桌面版）</a><a class="sub" href="#d10-2-web-版-wasm">2. web 版（WASM）</a><a class="" href="#d11">UI 异步渲染</a><a class="sub" href="#d11-1-线程模型与取消">1. 线程模型与取消</a><a class="sub" href="#d11-2-帧首快照与握手">2. 帧首快照与握手</a><a class="sub" href="#d11-3-绘制降耗">3. 绘制降耗</a><a class="sub" href="#d11-4-实测">4. 实测</a><a class="" href="#d12">历史索引</a><a class="sub" href="#d12-文件">文件</a><a class="sub" href="#d12-口径说明">口径说明</a><a class="" href="#d13">历史 时间线</a><a class="sub" href="#d13-1-时间线">1. 时间线</a><a class="sub" href="#d13-2-评估体系三阶段">2. 评估体系三阶段</a><a class="sub" href="#d13-3-qs-vcf-历史实验-均未合入">3. QS / VCF 历史实验（均未合入）</a><a class="sub" href="#d13-4-置换表清-不清">4. 置换表清 / 不清</a><a class="sub" href="#d13-5-其他踩过的坑">5. 其他踩过的坑</a><a class="sub" href="#d13-6-结构与目录改动">6. 结构与目录改动</a><a class="" href="#d14">历史 修复</a><a class="sub" href="#d14-撤销后-board-val-单向漂移-2026-12-10">撤销后 board_val 单向漂移（2026-12-10）</a><a class="sub" href="#d14-窄-qs-合入-2026-12-17">窄 QS 合入（2026-12-17）</a><a class="sub" href="#d14-其他修复">其他修复</a><a class="sub" href="#d14-必败条件误判与非法手-2026-12-26">必败条件误判与非法手（2026-12-26）</a><a class="sub" href="#d14-全量重建独立校验-2026-12-27-12-28">全量重建独立校验（2026-12-27～12-28）</a><a class="sub" href="#d14-ui-搜索期冻结与画面撕裂-2026-12-28">UI 搜索期冻结与画面撕裂（2026-12-28）</a><a class="" href="#d15">历史 对局数据</a><a class="sub" href="#d15-1-置换表清-不清">1. 置换表清 / 不清</a><a class="sub" href="#d15-2-先手依赖">2. 先手依赖</a><a class="sub" href="#d15-3-三种候选-limit-与筛选-已删功能的重测">3. 三种候选 limit 与筛选（已删功能的重测）</a><a class="sub" href="#d15-4-静止搜索-qs-旧版-未合入">4. 静止搜索 QS（旧版，未合入）</a><a class="sub" href="#d15-5-九格表-行掩码-2-路-tt-的-a-b-700-ms-seed-20261214-同开局双色">5. 九格表 / 行掩码 / 2 路 TT 的 A/B（700 ms，seed 20261214，同开局双色）</a><a class="sub" href="#d15-6-12-15-12-17-对外部基准与多预算对局">6. 12-15～12-17 对外部基准与多预算对局</a><a class="sub" href="#d15-7-12-17-六档预算对局-0-1-0-7-3-7-17-37-s">7. 12-17 六档预算对局（0.1 / 0.7 / 3 / 7 / 17 / 37 s）</a><a class="sub" href="#d15-8-12-24-威胁位图-qs-复用位图-a-b-700-ms-6-并行">8. 12-24 威胁位图 / QS 复用位图 A/B（700 ms，6 并行）</a><a class="sub" href="#d15-9-12-24-深夜-12-25-实验汇总-未合入为主">9. 12-24 深夜～12-25 实验汇总（未合入为主）</a><a class="sub" href="#d15-10-12-26-全天实验汇总-同批含-base">10. 12-26 全天实验汇总（同批含 BASE）</a><a class="sub" href="#d15-11-早期候选生成与排序实验-12-06">11. 早期候选生成与排序实验（12-06）</a><a class="sub" href="#d15-12-12-27-12-28-实测与实验-落盘项见-12-2">12. 12-27～12-28 实测与实验（落盘项见 §12.2）</a><a class="" href="#d16">历史 构建发布</a><a class="sub" href="#d16-2026-12-17-窄-qs-合入后的-release-重建">2026-12-17 窄 QS 合入后的 release 重建</a><a class="sub" href="#d16-2026-12-18-源码更新后的-release-重建">2026-12-18 源码更新后的 release 重建</a><a class="sub" href="#d16-2026-12-28-ui-异步化与降耗后的-release-重建">2026-12-28 UI 异步化与降耗后的 release 重建</a><a class="sub" href="#d16-2026-12-28-apk-版本号改为-v7-7">2026-12-28 APK 版本号改为 v7.7</a><a class="" href="#d17">历史 性能数据</a><a class="sub" href="#d17-1-12-06-小优化">1. 12-06 小优化</a><a class="sub" href="#d17-2-早期性能诊断-12-08-12-18">2. 早期性能诊断（12-08～12-18）</a><a class="sub" href="#d17-3-12-26-纯提速-variants-speed-已合入主线">3. 12-26 纯提速（variants_speed/，已合入主线）</a><a class="sub" href="#d17-4-12-27-12-28-性能画像与判型审计">4. 12-27～12-28 性能画像与判型审计</a><a class="sub" href="#d17-5-ui-绘制降耗实测-2026-12-28">5. UI 绘制降耗实测（2026-12-28）</a><a class="" href="#d18">历史UI 索引</a><a class="sub" href="#d18-文件">文件</a><a class="" href="#d19">历史UI 演进</a><a class="sub" href="#d19-11-05-纯界面起点">11-05 纯界面起点</a><a class="sub" href="#d19-12-07-三端交互统一与图标">12-07 三端交互统一与图标</a><a class="sub" href="#d19-12-07-下午-单文件-exe-与界面统一">12-07 下午 单文件 exe 与界面统一</a><a class="sub" href="#d19-12-10-ui-与缓存解耦">12-10 UI 与缓存解耦</a><a class="sub" href="#d19-12-11-dpi-取整修正">12-11 DPI 取整修正</a><a class="sub" href="#d19-12-12-缩放口径重写-横版纯线性-矢量棋盘">12-12 缩放口径重写（横版纯线性 + 矢量棋盘）</a><a class="sub" href="#d19-12-12-网格线与星位对齐-bugfix">12-12 网格线与星位对齐（BugFix）</a><a class="sub" href="#d19-12-17-无-ui-改动">12-17 无 UI 改动</a><a class="sub" href="#d19-验证过程补充">验证过程补充</a></div></details><nav class="nav"><div class="head">文档</div><a class="" href="#d00">总索引</a><a class="" href="#d01">01 架构</a><a class="" href="#d02">02 优化</a><a class="" href="#d03">03 性能</a><a class="" href="#d04">04 未决问题</a><a class="" href="#d05">05 构建发布</a><a class="" href="#d06">UI 索引</a><a class="" href="#d07">UI 布局缩放</a><a class="" href="#d08">UI DPI</a><a class="" href="#d09">UI 网格星位</a><a class="" href="#d10">UI 截图</a><a class="" href="#d11">UI 异步渲染</a><a class="" href="#d12">历史索引</a><a class="" href="#d13">历史 时间线</a><a class="" href="#d14">历史 修复</a><a class="" href="#d15">历史 对局数据</a><a class="" href="#d16">历史 构建发布</a><a class="" href="#d17">历史 性能数据</a><a class="" href="#d18">历史UI 索引</a><a class="" href="#d19">历史UI 演进</a></nav><div class="body"><div class="wrap"><section id="d00" class="doc">
 <h1 id="d00-docs-文档索引" class="fullh2">docs · 文档索引</h1>
 <p>本目录记录程序现状。按"结构/表现/构建"分文件，界面内容单独放 UI/，历史数据放 history/，HTML 版放 html/。</p>
 <h2 id="d00-现状文档">现状文档</h2>
@@ -154,7 +154,7 @@ platform/build/     构建中间目录（忽略）</code></pre>
 </section>
 <section id="d02" class="doc">
 <h1 id="d02-当前优化实现" class="fullh2">当前优化实现</h1>
-<p>只描述现行方案。历次实验、负收益记录与实测数据见 <a href="#d15">history/03-match-data.md</a>，修复记录见 <a href="#d14">history/02-fixes.md</a>。</p>
+<p>只描述现行方案。历次对局与实验结论见 <a href="#d15">history/03-match-data.md</a>，历史性能实测见 <a href="#d17">history/05-perf-data.md</a>，修复记录见 <a href="#d14">history/02-fixes.md</a>。</p>
 <h2 id="d02-1-候选生成与排序">1. 候选生成与排序</h2>
 <ul><li>行掩码圈出「距已有子列差 ≤2 且行差 ≤2」的点，再按位与清掉已占格，不逐格判断。</li><li>按落点分数用单趟插入排序维护 top-limit：小 limit 下位移只有个位数元素、连续地址、L1 命中。</li><li>落点分数 <code>empty_val[me] + empty_val[me^1] - (empty_val[me^1] &gt;&gt; 3)</code>（整数权重 1.0 / 7/8），我方成型价值略高于破坏对方。</li><li>胜负与威胁早返直接读 <code>g_tbmp</code> / <code>g_tcnt</code>：<code>g_tcnt[me][TK_5]</code> 判成五、<code>g_tcnt[me^1][TK_5] &gt;= 2</code> 判双五必败、<code>g_tcnt[me][TK_O4]</code> 判活四等，均为 O(1)。</li><li>当前口径：根节点候选池一次生成到 <code>MAX_DEPTH</code>，每轮取 <code>d + ui8log2(d)</code> 手；子节点取 <code>depth + ui8log2(depth)</code>。</li></ul>
 <h2 id="d02-2-增量评估与威胁计数">2. 增量评估与威胁计数</h2>
@@ -168,7 +168,7 @@ platform/build/     构建中间目录（忽略）</code></pre>
 </section>
 <section id="d03" class="doc">
 <h1 id="d03-当前性能画像" class="fullh2">当前性能画像</h1>
-<p>只描述当前状态。历史对照与早期诊断见 <a href="#d15">history/03-match-data.md</a> §11～§13。</p>
+<p>只描述当前状态。历史对局见 <a href="#d15">history/03-match-data.md</a>，历史性能与早期诊断见 <a href="#d17">history/05-perf-data.md</a>。</p>
 <h2 id="d03-1-测试口径">1. 测试口径</h2>
 <div class="tbl"><table><thead><tr><th>项</th><th>说明</th></tr></thead><tbody><tr><td>微基准</td><td><code>tools/bench/perf/data/positions.txt</code> 第 3 局面（20 子）固定布局，rdtsc 计 9 批、每批 N 次取中位</td></tr><tr><td>预算扫描</td><td>同文件前 12 个局面，每局面先 <code>ai_reset_stats()</code> 清 TT，再以 <code>ai_think(0)</code> 搜索 100 / 300 / 700 / 2000 ms</td></tr><tr><td>自对弈</td><td>cand_sym30 30 局，每步独立计时；深度—时间曲线另用 12 个固定局面</td></tr><tr><td>计数器</td><td>探针副本只在 <code>tick</code> / <code>gen_moves</code> / <code>qs_score</code> / <code>tt_probe</code> / <code>tt_store</code> 加纯计数，不改搜索逻辑</td></tr><tr><td>编译器</td><td>g++ -O2 -std=c++20；绝对耗时随负载浮动，节点数与深度可跨次逐位比对</td></tr></tbody></table></div>
 <p><code>tick</code> 调用数含主搜索与 QS 的检查点访问；<code>gen_moves</code> 调用数 = 主搜索内部节点数；<code>qs_score</code> 调用数 = QS 节点数；QS/主 = 两者之比。</p>
@@ -184,7 +184,7 @@ platform/build/     构建中间目录（忽略）</code></pre>
 <h2 id="d03-5-深度-时间曲线">5. 深度—时间曲线</h2>
 <p>口径：2000 ms 预算，12 个局面（6 个三手开局 + 6 个中盘截点），逐轮记录迭代耗时。</p>
 <ul><li><code>T(d+2) ≈ 5.32 × T(d)</code>（每加 2 层约 ×5.3，单层等效 ×2.31；对数拟合 R²≈0.996），<code>d−2 → d</code> 倍率在 3.6～7.7。</li><li>用上轮实测耗时外推下一轮，预测误差中位 1.03、p10～p90 为 0.62～2.22，79% 落在 0.5～2 倍；用单倍率表外推更差（67% 在 0.5～2 倍内）。</li></ul>
-<p>据此做的迭代步长与统计预测版均未转化胜率，见 <a href="#d15">history/03-match-data.md</a> §13.4。</p>
+<p>据此做的迭代步长与统计预测版均未转化胜率，见 <a href="#d15">history/03-match-data.md</a> §12.3。</p>
 <h2 id="d03-6-对外成绩">6. 对外成绩</h2>
 <p>15×15、同预算、每局新进程，无非法手与崩溃：</p>
 <div class="tbl"><table><thead><tr><th>预算</th><th>对手数</th><th>局数</th><th>胜-平-负</th></tr></thead><tbody><tr><td>700 ms</td><td>22</td><td>264</td><td>247-0-17</td></tr><tr><td>100 ms</td><td>22</td><td>528</td><td>488-1-39</td></tr></tbody></table></div>
@@ -205,14 +205,14 @@ platform/build/     构建中间目录（忽略）</code></pre>
 <h3 id="d04-1-1-没有-vcf-连续冲四">1.1 没有 VCF（连续冲四）</h3>
 <p>深度 12 到不了「冲四 → 必应 → 冲四」的 20～30 步强制线。VCF 只搜强制手，每步分支极少，能在浅深度里穿很远；当前未实现，需在已修引擎上重写（见 history/01-timeline.md）。</p>
 <h3 id="d04-1-2-窄-qs-收益未证">1.2 窄 QS：收益未证</h3>
-<p>当前主线是 <code>engine/qs.hpp</code> 的窄 QS：<code>depth == 1</code> 进 QS，只沿威胁位图延伸，候选只搜己方 <code>TK_4</code>，带 stand-pat，<code>qs_score</code> 按剩余深度 <code>d</code> 递归、<code>d == 0</code> 返回加权静态分差（对方 9/8 + 空点潜力 1/4）。QS 节点约为主搜索的 1.61 倍，时间税明显；收益仍未证实，首要动作是继续收缩 QS 而不是扩展。历史复测见 <a href="#d15">history/03-match-data.md</a> §9.6、§13.4。</p>
+<p>当前主线是 <code>engine/qs.hpp</code> 的窄 QS：<code>depth == 1</code> 进 QS，只沿威胁位图延伸，候选只搜己方 <code>TK_4</code>，带 stand-pat，<code>qs_score</code> 按剩余深度 <code>d</code> 递归、<code>d == 0</code> 返回加权静态分差（对方 9/8 + 空点潜力 1/4）。QS 节点约为主搜索的 1.61 倍，时间税明显；收益仍未证实，首要动作是继续收缩 QS 而不是扩展。历史复测见 <a href="#d15">history/03-match-data.md</a> §9.6、§12.3。</p>
 <h3 id="d04-1-3-执白偏弱">1.3 执白偏弱</h3>
-<p>评估对称，候选排序固定我方 1.0 / 对方 7/8，QS 叶值固定对方 9/8 加空点潜力 1/4，都不考虑「现在轮到谁走」；先手方的同型威胁实际更值钱。当前对局基线本身强烈黑优，A/B 需换平衡开局或看相对开局的增益，详见 <a href="#d15">history/03-match-data.md</a> §10.10。</p>
+<p>评估对称，候选排序固定我方 1.0 / 对方 7/8，QS 叶值固定对方 9/8 加空点潜力 1/4，都不考虑「现在轮到谁走」；先手方的同型威胁实际更值钱。当前对局基线本身强烈黑优，A/B 需换平衡开局或看相对开局的增益，详见 <a href="#d15">history/03-match-data.md</a> §10.9。</p>
 <h3 id="d04-1-4-组合分表-结构正确">1.4 组合分表：结构正确</h3>
 <p>10^4 组合枚举审计：任一方向等级不变或变强时总分不下降，单调性 0 违例；18 档排序与理论一致。仅有的同分不同强度（活三+活二 == 连活三、活四 == 双四）可接受。</p>
 <h2 id="d04-2-性能瓶颈">2. 性能瓶颈</h2>
 <p>当前 <code>do_move + undo_move</code> 597.9 cyc/对、<code>gen_moves</code> 约 55 cyc/次（NPS 3.299 M），单节点层面已难再有大收益；时间大头在 QS（QS/主搜索节点比 1.610）。重点是<strong>收缩 QS、降节点数</strong>，而不是继续抠单节点或叠加 VCF / LMR。详见 <a href="#d03">03-performance.md</a>。</p>
-<p>搜索启发式的历次对外 A/B（期望窗口、QS 时机与 TT、候选宽度、评估表、威胁扩展、killer/history、迭代步长与统计预测等）均未稳定转化胜率，数据集中在 <a href="#d15">history/03-match-data.md</a> §9、§10、§13。</p>
+<p>搜索启发式的历次对外 A/B（期望窗口、QS 时机与 TT、候选宽度、评估表、威胁扩展、killer/history、迭代步长与统计预测等）均未稳定转化胜率，数据集中在 <a href="#d15">history/03-match-data.md</a> §9、§10、§12。</p>
 <h2 id="d04-3-工程遗留">3. 工程遗留</h2>
 <ul><li>桌面 exe 只做了 PE 架构校验和启动截图，未在真实交互中逐项验证。</li><li>APK 未在真机安装验证，只做静态校验（签名、dex、assets 一致性）。</li><li>无开局库：实测加入常见定式反而变弱，暂不做。</li></ul>
 <h2 id="d04-4-评估体系的天花板">4. 评估体系的天花板</h2>
@@ -285,7 +285,7 @@ tools\build\build_single.ps1 -Arch x86    # x86 → release\Gomoku.win32.exe</co
 <h2 id="d06-截图">截图</h2>
 <p>截图放在 images/ 文件夹，按对应段落引用：</p>
 <div class="tbl"><table><thead><tr><th>截图</th><th>说明</th></tr></thead><tbody><tr><td>exe_930.png</td><td>exe 默认窗口 930×638，125% 缩放屏实机</td></tr><tr><td>exe_wide.png</td><td>exe 大窗，棋盘/侧栏按 k 铺满</td></tr><tr><td>exe_small.png</td><td>exe 小窗</td></tr><tr><td>web_930.png</td><td>网页版空盘</td></tr><tr><td>web_midgame.png</td><td>网页版进行中局面（含最后一手黄点）</td></tr><tr><td>web_wide.png / web_narrow.png / web_small.png</td><td>网页版大窗/竖版/小窗</td></tr></tbody></table></div>
-<p>历史 UI 演进见 <a href="#d17">history/UI/</a>。</p>
+<p>历史 UI 演进见 <a href="#d18">history/UI/</a>。</p>
 </section>
 <section id="d07" class="doc">
 <h1 id="d07-布局与缩放" class="fullh2">布局与缩放</h1>
@@ -330,7 +330,7 @@ setCharacterSize(C); setScale(s, s)         // 屏幕上尺寸精确等于 size<
 <ul><li>窗口按物理像素创建（125% → 乘 1.25），<code>_ui_::resize()</code> 再除以 <code>g_dpi</code> 得到 CSS 逻辑像素，视图和版面用同一套逻辑单位。</li><li>WM_DPICHANGED 消息处理更新 g_dpi 并重排版面；带合法 RECT 的分支用 SetWindowPos 跟着系统建议的尺寸走。</li><li>取整用 lround 而非截断：930×1.25 = 1162.5 → 1163，638×1.25 = 797.5 → 798；启动路径与 WM_DPICHANGED 路径给出同一客户区尺寸。</li><li>棋盘与字体都不需要因 DPI 变化重建：棋盘是矢量的，每帧按逻辑坐标现画；字体每帧按物理像素栅格化（见 01-layout-scaling.md §3）。</li></ul>
 <h2 id="d08-2-验证">2. 验证</h2>
 <p>编译矩阵：x64 单文件、x64 动态版、x86 单文件（走 SetWindowLongW 分支）三套全过，零警告。</p>
-<p>进程内 harness 给自己发带合法 RECT 的 WM_DPICHANGED，120 / 192 / 96 dpi 与建议 rect 尺寸为 0 四种路径均通过；纯计算断言检验同一块屏幕区域在不同 scale 下解出的 <code>Layout</code>（当前 84 个 f32 字段）逐字段一致，仅有物理尺寸取整残差。逐档实测数据见 <a href="#d18">history/UI/01-ui-evolution.md</a>。</p>
+<p>进程内 harness 给自己发带合法 RECT 的 WM_DPICHANGED，120 / 192 / 96 dpi 与建议 rect 尺寸为 0 四种路径均通过；纯计算断言检验同一块屏幕区域在不同 scale 下解出的 <code>Layout</code>（当前 84 个 f32 字段）逐字段一致，仅有物理尺寸取整残差。逐档实测数据见 <a href="#d19">history/UI/01-ui-evolution.md</a>。</p>
 <h2 id="d08-3-自动化验不到的部分">3. 自动化验不到的部分</h2>
 <div class="tbl"><table><thead><tr><th>项</th><th>原因</th></tr></thead><tbody><tr><td>真实跨屏拖动</td><td>需要两块不同 DPI 显示器，DWM 才发带合法 RECT 的 WM_DPICHANGED；本机只有一块，跨进程注入又被 user32 拒</td></tr><tr><td>观感一致</td><td>缩放后字形是否发虚、描边是否仍是 1px、棋子边缘是否糊，要人眼和 html 比</td></tr><tr><td>混合 DPI 首启落点</td><td>窗口启动到非主屏检查初始尺寸，同样要双屏</td></tr></tbody></table></div>
 <p>跨进程冒烟的实测结论：外部进程造的 WM_DPICHANGED 会被 user32 过滤——PostMessage 返回 FALSE (ERROR_MESSAGE_SYNC_ONLY)，SendMessage / SendMessageTimeout 返回 0；同一时刻的 WM_NULL 正常，说明句柄和消息泵是好的，被拦的是这条消息本身。所以跨进程只能验「注入不会把窗口/进程搞坏」，四档注入后窗口尺寸逐字节不变、仍响应 WM_NULL、WM_CLOSE 后正常退出。</p>
@@ -418,9 +418,9 @@ setCharacterSize(C); setScale(s, s)         // 屏幕上尺寸精确等于 size<
 </section>
 <section id="d12" class="doc">
 <h1 id="d12-history-历史数据与修复记录" class="fullh2">history · 历史数据与修复记录</h1>
-<p>这里放历史数据：开发时间线、更新修复记录、对局数据、历史 UI。当前程序状态见 <a href="#d00">../README.md</a>，界面现状见 <a href="#d06">../UI/</a>。</p>
+<p>这里放历史数据：开发时间线、更新修复记录、对局数据、性能实测、构建记录、历史 UI。当前程序状态见 <a href="#d00">../README.md</a>，界面现状见 <a href="#d06">../UI/</a>。</p>
 <h2 id="d12-文件">文件</h2>
-<div class="tbl"><table><thead><tr><th>文件</th><th>讲什么</th></tr></thead><tbody><tr><td><a href="#d13">01-timeline.md</a></td><td>开发时间线、评估体系三阶段、QS/VCF 历史实验、各阶段改动</td></tr><tr><td><a href="#d14">02-fixes.md</a></td><td>更新与修复记录（按 bug / 问题逐条）</td></tr><tr><td><a href="#d15">03-match-data.md</a></td><td>对局数据（战绩、A/B、各档预算对局）</td></tr><tr><td><a href="#d16">04-build-release.md</a></td><td>各轮 release 重建记录（产物、SHA-256、复验）</td></tr><tr><td><a href="#d17">UI/</a></td><td>历史 UI 记录（界面演进过程）</td></tr></tbody></table></div>
+<div class="tbl"><table><thead><tr><th>文件</th><th>讲什么</th></tr></thead><tbody><tr><td><a href="#d13">01-timeline.md</a></td><td>开发时间线、评估体系三阶段、QS/VCF 历史实验、各阶段改动</td></tr><tr><td><a href="#d14">02-fixes.md</a></td><td>更新与修复记录（按 bug / 问题逐条）</td></tr><tr><td><a href="#d15">03-match-data.md</a></td><td>对局数据（战绩、A/B、各档预算对局）</td></tr><tr><td><a href="#d17">05-perf-data.md</a></td><td>历史性能与校验数据（微基准、热点诊断、纯提速、UI 绘制实测）</td></tr><tr><td><a href="#d16">04-build-release.md</a></td><td>各轮 release 重建记录（产物、SHA-256、复验）</td></tr><tr><td><a href="#d18">UI/</a></td><td>历史 UI 记录（界面演进过程）</td></tr></tbody></table></div>
 <h2 id="d12-口径说明">口径说明</h2>
 <ul><li>历史数据按时间顺序保留，即使结论后来被推翻也不删，只标注「已作废 / 未合入 / 当前已变」。</li><li>历次对局数据单独放在这里，不进现状文档；当前成绩摘要见 <a href="#d03">../03-performance.md</a> §6。</li><li>当前棋力短板与未决问题见 ../04-open-issues.md。</li></ul>
 </section>
@@ -460,11 +460,11 @@ setCharacterSize(C); setScale(s, s)         // 屏幕上尺寸精确等于 size<
 <ul><li><code>check_state</code> 在 SIZE=13/15/17/27 下随机 do/undo 与全量重建逐项一致；<code>line_level</code> 与棋盘逐格直算表下标一致；<code>gen_cand</code> 邻域与 <code>gen_moves</code> 坐标合法无重复；<code>tbmp_del</code> 计数与重建一致。</li><li><code>full_check</code>：600 步随机 do/undo 每步与 <code>eval_board</code> + <code>hash_board</code> + <code>tbmp_rebuild</code> 逐项一致（含 <code>sum_empty</code>），162 次 <code>gen_moves</code> 只读与候选合法，<code>ai_think</code> 2 局无崩溃，全 undo 回初态且 <code>undo_top=0</code>。</li><li><code>rebuild_check</code>：不依赖增量路径，独立按 9 格窗口与线几何重算全部评估数组，先灌随机垃圾再重建；10 个种子各 413 盘 + 300 增量步全部一致。</li><li><code>verify_tables.py</code>：独立实现对照 <code>g_enlevel</code> 65536 项、<code>g_combo</code> 10000 项，0 不一致。</li></ul>
 <h2 id="d14-ui-搜索期冻结与画面撕裂-2026-12-28">UI 搜索期冻结与画面撕裂（2026-12-28）</h2>
 <div class="tbl"><table><thead><tr><th>项</th><th>内容</th></tr></thead><tbody><tr><td>现象</td><td>AI 搜索在主线程同步执行，思考期界面冻结；改 worker 线程后搜索临时改写全局 <code>board</code> 与 <code>g_step_count</code>，一帧内读到不同时期的棋盘与统计</td></tr><tr><td>修法</td><td>搜索移入 <code>ai_thread</code>，撤销/重开置 <code>g_abort</code> 并 <code>join()</code>；<code>draw_screen()</code> 帧首在 <code>ui_copy_begin/end</code> 握手保护下抄 <code>g_snap_board</code> 与统计快照，真子画实子、搜索临时子画虚影；起线程前先置 <code>g_search_active</code> 封住启动窗口</td></tr><tr><td>验证</td><td>高频握手探针（<code>UI_CHECK = 4095</code>，平均等 ack 约 1.8 ms，拉长抄盘窗口至 200 µs）347 次撕裂为 0；命中取消后 <code>join()</code> 约 0.3 ms、棋盘复原；<code>g++ -Wall -Wextra</code> 与 MSVC <code>/W3</code> 0 警告。详见 <a href="#d11">../UI/05-async-render.md</a></td></tr></tbody></table></div>
-<h2 id="d14-ui-绘制降耗实测-2026-12-28">UI 绘制降耗实测（2026-12-28）</h2>
-<p>MSVC + 静态 SFML，窗口 1163×798，DPI 1.25：整屏 22.3 ms → 常驻 <code>sf::Text</code> 池后 0.6 ms（根因是 SFML 3 字形缓存随 <code>Text</code> 析构回收）。关闭 vsync 时 120 帧分段平均：整帧 1.60～1.81 ms，CPU 提交 0.394～0.528 ms、GPU 完成约 1.0 ms；20 子时 <code>draw_buttons</code> 0.077 ms、<code>stones</code> 0.067 ms、<code>board_bg</code> 0.061 ms、滑条 0.040 ms、统计 0.035 ms，60 子时 <code>stones</code> 0.188 ms。空闲 3 秒 CPU 时间：8 ms sleep 空转 78 ms（单核 2.6%）→ <code>waitEvent(12ms)</code> 加补足下限 47 ms（单核 1.6%）。</p>
+<p>UI 绘制降耗的分段实测见 <a href="#d17">05-perf-data.md</a> §5。</p>
 </section>
 <section id="d15" class="doc">
 <h1 id="d15-对局数据" class="fullh2">对局数据</h1>
+<p>记录历次 A/B 与对外对局。纯提速、热点诊断与性能实测见 <a href="#d17">05-perf-data.md</a>。</p>
 <p>历史对局数据，按时间保留。这些是当时的测量值，<strong>不代表当前棋力结论</strong>——当前短板与未决问题见 ../04-open-issues.md。对局与统计由 AI 辅助执行。</p>
 <h2 id="d15-1-置换表清-不清">1. 置换表清 / 不清</h2>
 <p>60 局随机开局（前 30 黑清白保留、后 30 反过来）：清 30 : 29 保留（1 和），差异在噪声内。外部基准 2 同预算反而不清表 9:3 更好。</p>
@@ -526,15 +526,12 @@ setCharacterSize(C); setScale(s, s)         // 屏幕上尺寸精确等于 size<
 <p>qcut/qopp/qopp2/qsp/fut/inw 自对弈 100 ms：8-16-0 / 13-11 / 11-11-2 / 14-9-1 / 9-14-1 / 12-12；外部基准 1 100 ms（BASE 13-11-0）：6-18 / 7-16-1 / 9-15 / 12-12 / — / 10-13-1；700 ms（BASE 1-10-1）：qsp 2-10、inw 2-10、qopp2 1-10-1。d2 QS 超深权重（own=256/opp=64）：自对弈 w_opp0 14-9-1、w_opp32 15-9、w_opp128 10-12-2、w_opp256 11-11-2、w_own64 11-11-2、w_own64_opp64 14-8-2、w_own0 14-10；外部基准 1 100 ms（BASE 11-13-0）d_qsp 与 w_opp0 逐项同 BASE、w_opp32 12-12、w_own64_opp64 / w_own0 10-14。多数逐项一致 → d2 QS 很少走到 d==0。</p>
 <h3 id="d15-10-7-威胁扩展-lmr">10.7 威胁扩展 / LMR</h3>
 <p>深搜内 <code>depth+=1</code> 与 node 按 depth 下标同槽冲突 → 0-24 作废；只保留叶子 <code>qs_depth+2</code>。自对弈 100 ms：lmr_noo 11-13、lmr_noa 11-12-1、leaf_opp 14-10、leaf_any 12-11-1、leaf_oppO4 14-9-1、leaf_own4 10-12-2；外部基准 1 100 ms（BASE 10-14-0）：e_leaf_opp 10-14-0（逐项同）、e_leaf_any 10-14-0、e_leaf_oppO4 10-13-1、e_lmr_noa 12-12-0（黑 11-1）→ 无对外提升。</p>
-<h3 id="d15-10-8-纯提速-variants-speed-已合入主线">10.8 纯提速（variants_speed/，已合入主线）</h3>
-<div class="tbl"><table><thead><tr><th>变体</th><th>改动</th><th>结果</th></tr></thead><tbody><tr><td>sp1</td><td>insert_move 打分整数化</td><td>NPS 1.40→1.40 M</td></tr><tr><td>sp2</td><td><code>g_tcnt[2][4]</code> 计数，tbmp_any/count O(1)</td><td>gen_moves 183→85 cyc、NPS 1.46 M</td></tr><tr><td>sp3</td><td>combo_score 直算</td><td>1827 cyc，弃</td></tr><tr><td>sp4</td><td>sp2 + 条件压栈</td><td>do+undo 1288→785 cyc、NPS 1.41→2.01 M(+42%)、30 局均深 11.67→12.33</td></tr></tbody></table></div>
-<p><code>check_state</code> 随机 400 步全量重建逐项一致、undo_top=0；<code>check_tbmp</code> 60 步 <code>OK</code>。对外：自对弈 100 ms BASE 10-14（sp4 胜 14）；外部基准 1 100 ms BASE 11-13 vs sp4 9-14-1；700 ms BASE 1-11 vs sp4 3-8-1；多样化开局 100 ms 60 局 BASE 14-43-3（黑 11-18 白 3-25）vs sp4 16-40-4（黑 15-11 白 1-29）→ 黑变好白变差，总胜持平略多。12-26 晚落盘条件压栈 + <code>g_tcnt</code> 与文件分层，详见 ../02-optimizations.md。</p>
-<h3 id="d15-10-9-killer-history">10.9 killer / history</h3>
+<h3 id="d15-10-8-killer-history">10.8 killer / history</h3>
 <p>root 每轮已将上轮 best swap 到 list[0] 并存根 TT。k1 killer：自对弈 BASE 13-11、外部基准 1 100 ms BASE 10-14-0 vs k_k1 8-14-2；k2 history 自对弈 BASE 19-4-1、k3 killer+history BASE 18-6 → 负收益。</p>
-<h3 id="d15-10-10-诊断-开局基线与输局复盘">10.10 诊断：开局基线与输局复盘</h3>
+<h3 id="d15-10-9-诊断-开局基线与输局复盘">10.9 诊断：开局基线与输局复盘</h3>
 <ul><li>开局基线（diag_games.py）：cand12 三手开局强烈黑优——BASE 自对弈 100 ms 黑 15-8-1(65%)、700 ms 16-3-5；外部基准 1 100 ms 黑 20-3-1(83%)、700 ms 16-2-6。BASE vs 外部基准 1 100 ms 24 局执黑 8-4(67%)、执白 3-9(25%)，外部基准 1 自对弈执白仅 3/24=12.5% →「执白全输」主要是开局基线，真正短板是<strong>执黑转化</strong>（67% vs 83%）。</li><li>输局复盘（deep_series / deep_check / deep_4s）：13 个输局逐手 1 s 深搜全呈悬崖型；悬崖前一手 7/13 个 1 s 首选与 100 ms 不同，g04 p09 1 s +2480 同选 (6,5)、4 s 翻 -74654 选 (5,5)；4 s 复验 12 个局面 7 个直接 LOSS/~-1e5，仅 g11 p14 有 -2331 活路。黑输局早盘 +2800～+70000「赢棋评估」后被反杀，白输局从 p03 起 -2000～-4800 → 漏着第一原因是<strong>深度</strong>（100 ms d10～12 vs 1 s d14～16 vs 4 s d16+）。</li></ul>
-<h3 id="d15-10-11-12-26-结论">10.11 12-26 结论</h3>
-<p>十余个启发式方向均无稳定对外胜率收益（自对弈提升多次无法转化）；唯一进主线的是纯提速（条件压栈 + <code>g_tcnt</code>），深度增益真实、棋力未证。后续优先提速/加深与开局基线校准。</p>
+<h3 id="d15-10-10-12-26-结论">10.10 12-26 结论</h3>
+<p>十余个启发式方向均无稳定对外胜率收益（自对弈提升多次无法转化）；唯一进主线的是纯提速（条件压栈 + <code>g_tcnt</code>，微基准与热点见 <a href="#d17">05-perf-data.md</a> §3）：自对弈 100 ms BASE 10-14（sp4 胜 14）；外部基准 1 100 ms BASE 11-13 vs sp4 9-14-1；700 ms BASE 1-11 vs sp4 3-8-1；多样化开局 100 ms 60 局 BASE 14-43-3（黑 11-18 白 3-25）vs sp4 16-40-4（黑 15-11 白 1-29）→ 黑变好白变差，总胜持平略多。深度增益真实、棋力未证；后续优先提速/加深与开局基线校准。</p>
 <h2 id="d15-11-早期候选生成与排序实验-12-06">11. 早期候选生成与排序实验（12-06）</h2>
 <h3 id="d15-11-1-候选生成与排序">11.1 候选生成与排序</h3>
 <p>起点是「全盘扫 225 格 + 选择排序取 top-limit」，单次 gen_moves 在 26 子局面要 4～5 µs。先确认「扫」本身不贵（纯扫 225 格读两次 empty_val 只要 102 ns），钱全花在排序上。</p>
@@ -549,38 +546,14 @@ setCharacterSize(C); setScale(s, s)         // 屏幕上尺寸精确等于 size<
 <h3 id="d15-11-2-五个-看起来该优化-但负收益">11.2 五个「看起来该优化」但负收益</h3>
 <div class="tbl"><table><thead><tr><th>尝试</th><th>结果</th><th>原因</th></tr></thead><tbody><tr><td>Node.list 225 → 81（改 Move* 指针）</td><td>−3%</td><td>指针化让编译器失去别名信息</td></tr><tr><td>score[225] → score[81]</td><td>−2.5%</td><td>栈和缓存不是瓶颈</td></tr><tr><td>掩码候选加空点跳过判断</td><td>−2%</td><td>掩码里的点必然邻近有子，多一个分支纯亏</td></tr><tr><td>combo_score 只在等级真变了才重算</td><td>−8.7%</td><td>比较和存旧值超过省下的查表</td></tr><tr><td>跳零分（插入排序版）</td><td>−4～6%</td><td>见 §11.1</td></tr></tbody></table></div>
 <p>规律：这套代码在编译器优化下已到位，任何「手动指示编译器」的写法都在帮倒忙。</p>
-<h3 id="d15-11-3-小优化">11.3 小优化</h3>
-<p>局部数组改 static：update_line 的窗口数组、line_level 的窗口数组改 static 省栈分配。但不能无脑加——gen_moves 里用 |= 累积的 cand 数组不能加 static，否则残留历史候选点。</p>
-<h2 id="d15-12-早期性能诊断-12-08-12-18">12. 早期性能诊断（12-08～12-18）</h2>
-<h3 id="d15-12-1-700-ms-手诊断-qs-开-19-个有效局面">12.1 700 ms / 手诊断（QS 开，19 个有效局面）</h3>
-<p>20 个局面前清空棋盘、缓存与置换表，每个局面单独起进程跑 700 ms 预算。剔除 1 个根节点直接早返的 0 ms 局面，余 19 个：</p>
-<div class="tbl"><table><thead><tr><th>指标</th><th>本次实测</th><th>昨晚同口径</th></tr></thead><tbody><tr><td>平均主搜索深度</td><td>13.68</td><td>13.68</td></tr><tr><td>平均用时</td><td>700.1 ms</td><td>700.1 ms</td></tr><tr><td>平均 over_time 调用数</td><td>783,076</td><td>732,162</td></tr><tr><td>平均 gen_moves 调用数</td><td>239,140</td><td>224,378</td></tr><tr><td>平均 qs_score 调用数</td><td>695,912</td><td>643,006</td></tr></tbody></table></div>
-<p>深度与用时逐位一致。调用数的差异来自本次「每项单独进程」与昨晚「连跑」的进程隔离方式不同（独立进程每局都要重建九格表、走完整的初始化路径），不影响选点与深度结论。QS 调用数约为主搜索 gen_moves 的 2.9 倍——当前时间预算里大头已转到 QS。</p>
-<h3 id="d15-12-2-定深对照-前-6-个局面合计">12.2 定深对照（前 6 个局面合计）</h3>
-<p>QS 开 / 关只差一处：negamax 的 depth == 1 是进窄 QS 还是直接静态估值，其余逐字相同。</p>
-<div class="tbl"><table><thead><tr><th>深度</th><th>版本</th><th>耗时</th><th>gen_moves</th><th>qs_score</th><th>over_time</th></tr></thead><tbody><tr><td>12</td><td>QS 开</td><td>911 ms</td><td>343,831</td><td>814,477</td><td>1,043,149</td></tr><tr><td>12</td><td>QS 关</td><td>480 ms</td><td>322,805</td><td>0</td><td>322,799</td></tr><tr><td>14</td><td>QS 开</td><td>5,087 ms</td><td>1,938,196</td><td>4,335,633</td><td>5,639,906</td></tr><tr><td>14</td><td>QS 关</td><td>2,310 ms</td><td>1,472,110</td><td>0</td><td>1,472,104</td></tr></tbody></table></div>
-<p>节点数与昨晚逐位相同（343,831 / 814,477 / 1,938,196 / 4,335,633 等全部对上），耗时因独立进程略高。</p>
-<div class="tbl"><table><thead><tr><th>指标</th><th>深度 12</th><th>深度 14</th></tr></thead><tbody><tr><td>QS 时间税</td><td>1.9×</td><td>2.2×</td></tr><tr><td>主搜索节点增幅</td><td>+6.5%</td><td>+31.7%</td></tr></tbody></table></div>
-<p>QS 节点数远大于进入 QS 前的主节点数，但每个 QS 节点只做邻域扫描和静态差值，不能和 gen_moves 节点等价比较。</p>
-<h3 id="d15-12-3-热点变化">12.3 热点变化</h3>
-<p>早期（2026-12-08）插桩显示 update_point 占每节点 57%（4,169 / 7,356 tick），是唯一真实瓶颈。</p>
-<p>九格窗口表 + 行掩码（2026-12-15）之后，热点摊平：</p>
-<div class="tbl"><table><thead><tr><th>指标</th><th>clean</th><th>九格表后</th></tr></thead><tbody><tr><td>update_line 占 AI 周期</td><td>52.7%</td><td>30.7%</td></tr><tr><td>单次 update_line</td><td>552.6 cyc</td><td>212.9 cyc（2.6×）</td></tr><tr><td>update_point 微基准</td><td>691 ns</td><td>193 ns（3.6×）</td></tr><tr><td>gen_moves 占 AI 周期</td><td>29.7%</td><td>约 28%</td></tr></tbody></table></div>
-<p>当前 update_line（30.7%）与 gen_moves（约 28%）是两个大头，剩下约 40% 分散在快照压栈 / undo_move / negamax 自身 / 置换表 / 着法判断里，<strong>没有新的单点瓶颈</strong>。窄 QS 合入后时间大头转到 QS（见 §12.1）。2026-12-26 剖面显示 do/undo 占约 70%（1288 cyc）、gen_moves 183 cyc（4 次 tbmp 查询约 98 cyc），条件压栈与 <code>g_tcnt</code> 计数把这两块分别降到 785 cyc 与 85 cyc（见 §10.8）；12-27 线窗整条存后进一步降到约 598 cyc 与 55 cyc（见 §13.1）。</p>
-<h3 id="d15-12-4-每步固定开销在计时之外-已作废">12.4 每步固定开销在计时之外（已作废）</h3>
-<blockquote><p>更正：该结论与现行代码不符。<code>ai_init()</code> 的第一行就是 <code>timer_start(g_think_ms)</code>，随后才执行置换表清理、局面评估、哈希、威胁位图重建，根节点候选生成也在 <code>root()</code> 的 <code>ai_init()</code> 之后；这些每步固定开销均计入搜索预算。表中数值保留为当时的测量记录，现行口径见 <a href="#d03">../03-performance.md</a> §8。</p></blockquote>
-<p>root() 里 timer_start 排在置换表清理、局面评估、哈希、根节点候选生成之后，这几项不计入 700 ms 搜索预算：</p>
-<div class="tbl"><table><thead><tr><th>项</th><th>耗时</th><th>计入预算</th></tr></thead><tbody><tr><td>置换表清理</td><td>0.16 ms</td><td>否</td></tr><tr><td>局面评估 + 哈希</td><td>27 µs</td><td>否</td></tr><tr><td>根节点候选生成（17 手）</td><td>1.9 µs</td><td>否</td></tr><tr><td>九格表运行期初始化</td><td>0.20 ms</td><td>否（只做一次）</td></tr></tbody></table></div>
-<h2 id="d15-13-12-27-12-28-实测与实验-落盘项见-13-3">13. 12-27～12-28 实测与实验（落盘项见 §13.3）</h2>
+<h2 id="d15-12-12-27-12-28-实测与实验-落盘项见-12-2">12. 12-27～12-28 实测与实验（落盘项见 §12.2）</h2>
 <p>口径：对外 A/B 均为 15×15、同预算、每局新进程，同批含 BASE，4～6 并行；单轮 24 局噪声约 ±2～3 局。</p>
-<h3 id="d15-13-1-性能画像更新">13.1 性能画像更新</h3>
-<p>见 ../03-performance.md §2、§3。要点：do+undo 807→597.9 cyc、gen_moves 85→55 cyc、NPS 2.82→3.299 M、100 ms 均深 15.775、QS/主 1.610；2000 ms 下 <code>T(d+2)≈5.32×T(d)</code>（R²≈0.996），上轮耗时外推 79% 落在 0.5～2 倍。</p>
-<h3 id="d15-13-2-全员循环赛-22-个外部引擎">13.2 全员循环赛（22 个外部引擎）</h3>
+<h3 id="d15-12-1-全员循环赛-22-个外部引擎">12.1 全员循环赛（22 个外部引擎）</h3>
 <div class="tbl"><table><thead><tr><th>预算</th><th>局数</th><th>胜-平-负</th><th>备注</th></tr></thead><tbody><tr><td>700 ms</td><td>264</td><td>247-0-17</td><td>12 局/对手</td></tr><tr><td>100 ms</td><td>528</td><td>488-1-39</td><td>24 局/对手；唯一平局为满盘</td></tr></tbody></table></div>
 <p>无非法手、超时或崩溃；100 ms 下 5.6% 手 wall 125～167 ms（超时检查粒度与收尾超调，集中在开局 ply4/5）。</p>
-<h3 id="d15-13-3-落盘改动与判型审计">13.3 落盘改动与判型审计</h3>
-<div class="tbl"><table><thead><tr><th>项</th><th>结果</th></tr></thead><tbody><tr><td>判型表 3^8 穷举审计</td><td>旧 4 个 6 格窗口 max 在五连/冲四+/眠三+ 上 0 差异，活四漏 34 码、活三漏 27 码（根因是看不到跨中心两侧相距 4 的成五点）；递归按成五点分类已补齐</td></tr><tr><td>线窗整条存（落盘）</td><td>1bit 位棋盘保留，<code>g_line[2][88]</code> 存 2bit 线窗；do+undo 800→624 cyc，30 局 100 ms NPS 2.638→3.150 M(+19.4%)</td></tr><tr><td>统一 2bit 棋盘 / ui8 线存储</td><td>前者 NPS 无收益；后者 do+undo +34%、NPS −4.6%，均不采用</td></tr><tr><td>空点分与权重（落盘）</td><td><code>sum_empty[2]</code> 增量维护，QS 叶值加 <code>(sum_empty[me]-sum_empty[me^1])&gt;&gt;2</code> 与对方 9/8 权重；候选排序改整数 7/8；空点分并入全部评估点明显更差（3-9 / 2-10）</td></tr><tr><td>判输分支插桩</td><td>100 ms 12 局 368 手：lose_gen 249,823、lose_nm 249,799、lose_qs 4,043,762、lose_root 24；win_gen 12、win_qs 0 → 判输分支非死代码</td></tr></tbody></table></div>
-<h3 id="d15-13-4-启发式实验-均未落盘">13.4 启发式实验（均未落盘）</h3>
+<h3 id="d15-12-2-落盘改动-评估与搜索">12.2 落盘改动（评估与搜索）</h3>
+<div class="tbl"><table><thead><tr><th>项</th><th>结果</th></tr></thead><tbody><tr><td>空点分与权重（落盘）</td><td><code>sum_empty[2]</code> 增量维护，QS 叶值加 <code>(sum_empty[me]-sum_empty[me^1])&gt;&gt;2</code> 与对方 9/8 权重；候选排序改整数 7/8；空点分并入全部评估点明显更差（3-9 / 2-10）</td></tr></tbody></table></div>
+<h3 id="d15-12-3-启发式实验-均未落盘">12.3 启发式实验（均未落盘）</h3>
 <ul><li><strong>迭代加深步长</strong>：700 ms 24+12 局 BASE 19-17 最好，s1 13-22-1、ad4 16-19-1、ad8 14-22；100 ms BASE 16-18-2、s1 18-17-1、ad4 17-18-1、ad8 19-15-2，差异在噪声内。</li><li><strong>统计预测版</strong>（按 5.3 倍率或深度表决定步长 2/1/停）：700 ms BASE 12-1-11，其余 10-2-12～11-0-13；100 ms BASE 13-1-10，其余 11-1-12～12-1-11。停止版能省时（700 ms 省 100～140 ms/手，100 ms 省 12～17 ms/手），不增胜率。</li><li><strong>候选宽度</strong>（40 局/变体）：根宽放宽 r_x15 26-1-13 / r_m12 24-0-16 vs BASE 22-0-18（700 ms）；100 ms BASE 25-2-13 vs r_x15 22-0-18 / r_m12 23-1-16；两档合计 BASE 47-31-2 vs r_x15 48-31-1、r_m12 47-32-1，无差异。威胁感知 t_free / t_prio / t_dyn / t_up 亦无收益；t_prio 700 ms 与 BASE 24/24 同胜负（威胁点已被排序置顶）。半径 3 候选 6-18 明显更差。</li><li><strong>预算乘系数</strong>（40 局/变体×2 档）：700 ms BASE 22-18、k13 23-16-1、k15 26-14、k20 24-16、n50 24-16、n40 24-15-1；100 ms BASE 25-14-1、k13 22-18、k15 22-18、k20 24-16、n50 20-19-1、n40 23-16-1。100 ms 时 k13/k15/k20 与 BASE 逐位等价却打出 22～25 胜，700 ms 时 n50/n40 与 BASE 等价却打出 22～24 胜，全部变体差异落在等价组波动带内，无增益。</li></ul>
 </section>
 <section id="d16" class="doc">
@@ -604,32 +577,68 @@ setCharacterSize(C); setScale(s, s)         // 屏幕上尺寸精确等于 size<
 <p>复验：<code>aapt2 dump badging</code> 报 <code>versionCode='77' versionName='v7.7'</code>；两个 exe 的 PE machine 为 0x8664 / 0x014c；APK 内 assets/index.html 与单文件 HTML 逐字节相同；apksigner 报 v2/v3 签名有效。</p>
 </section>
 <section id="d17" class="doc">
-<h1 id="d17-history-ui-历史-ui-记录" class="fullh2">history/UI · 历史 UI 记录</h1>
-<p>界面的历史演进过程。当前界面状态见 ../../UI/README.md，本目录只记「怎么变成现在这样」。由 AI 辅助整理。</p>
-<h2 id="d17-文件">文件</h2>
-<div class="tbl"><table><thead><tr><th>文件</th><th>讲什么</th></tr></thead><tbody><tr><td><a href="#d18">01-ui-evolution.md</a></td><td>界面演进：三端交互统一、单文件 exe、配色、字体、图标、缩放口径的历次变化</td></tr></tbody></table></div>
+<h1 id="d17-历史性能与校验数据" class="fullh2">历史性能与校验数据</h1>
+<p>按时间记录历次微基准、热点诊断、纯提速与判型审计。当前性能画像见 <a href="#d03">../03-performance.md</a>，历史对局数据见 <a href="#d15">03-match-data.md</a>，修复记录见 <a href="#d14">02-fixes.md</a>。</p>
+<h2 id="d17-1-12-06-小优化">1. 12-06 小优化</h2>
+<p>局部数组改 static：update_line 的窗口数组、line_level 的窗口数组改 static 省栈分配。但不能无脑加——gen_moves 里用 |= 累积的 cand 数组不能加 static，否则残留历史候选点。</p>
+<h2 id="d17-2-早期性能诊断-12-08-12-18">2. 早期性能诊断（12-08～12-18）</h2>
+<h3 id="d17-2-1-700-ms-手诊断-qs-开-19-个有效局面">2.1 700 ms / 手诊断（QS 开，19 个有效局面）</h3>
+<p>20 个局面前清空棋盘、缓存与置换表，每个局面单独起进程跑 700 ms 预算。剔除 1 个根节点直接早返的 0 ms 局面，余 19 个：</p>
+<div class="tbl"><table><thead><tr><th>指标</th><th>本次实测</th><th>昨晚同口径</th></tr></thead><tbody><tr><td>平均主搜索深度</td><td>13.68</td><td>13.68</td></tr><tr><td>平均用时</td><td>700.1 ms</td><td>700.1 ms</td></tr><tr><td>平均 over_time 调用数</td><td>783,076</td><td>732,162</td></tr><tr><td>平均 gen_moves 调用数</td><td>239,140</td><td>224,378</td></tr><tr><td>平均 qs_score 调用数</td><td>695,912</td><td>643,006</td></tr></tbody></table></div>
+<p>深度与用时逐位一致。调用数的差异来自本次「每项单独进程」与昨晚「连跑」的进程隔离方式不同（独立进程每局都要重建九格表、走完整的初始化路径），不影响选点与深度结论。QS 调用数约为主搜索 gen_moves 的 2.9 倍——当前时间预算里大头已转到 QS。</p>
+<h3 id="d17-2-2-定深对照-前-6-个局面合计">2.2 定深对照（前 6 个局面合计）</h3>
+<p>QS 开 / 关只差一处：negamax 的 depth == 1 是进窄 QS 还是直接静态估值，其余逐字相同。</p>
+<div class="tbl"><table><thead><tr><th>深度</th><th>版本</th><th>耗时</th><th>gen_moves</th><th>qs_score</th><th>over_time</th></tr></thead><tbody><tr><td>12</td><td>QS 开</td><td>911 ms</td><td>343,831</td><td>814,477</td><td>1,043,149</td></tr><tr><td>12</td><td>QS 关</td><td>480 ms</td><td>322,805</td><td>0</td><td>322,799</td></tr><tr><td>14</td><td>QS 开</td><td>5,087 ms</td><td>1,938,196</td><td>4,335,633</td><td>5,639,906</td></tr><tr><td>14</td><td>QS 关</td><td>2,310 ms</td><td>1,472,110</td><td>0</td><td>1,472,104</td></tr></tbody></table></div>
+<p>节点数与昨晚逐位相同（343,831 / 814,477 / 1,938,196 / 4,335,633 等全部对上），耗时因独立进程略高。</p>
+<div class="tbl"><table><thead><tr><th>指标</th><th>深度 12</th><th>深度 14</th></tr></thead><tbody><tr><td>QS 时间税</td><td>1.9×</td><td>2.2×</td></tr><tr><td>主搜索节点增幅</td><td>+6.5%</td><td>+31.7%</td></tr></tbody></table></div>
+<p>QS 节点数远大于进入 QS 前的主节点数，但每个 QS 节点只做邻域扫描和静态差值，不能和 gen_moves 节点等价比较。</p>
+<h3 id="d17-2-3-热点变化">2.3 热点变化</h3>
+<p>早期（2026-12-08）插桩显示 update_point 占每节点 57%（4,169 / 7,356 tick），是唯一真实瓶颈。</p>
+<p>九格窗口表 + 行掩码（2026-12-15）之后，热点摊平：</p>
+<div class="tbl"><table><thead><tr><th>指标</th><th>clean</th><th>九格表后</th></tr></thead><tbody><tr><td>update_line 占 AI 周期</td><td>52.7%</td><td>30.7%</td></tr><tr><td>单次 update_line</td><td>552.6 cyc</td><td>212.9 cyc（2.6×）</td></tr><tr><td>update_point 微基准</td><td>691 ns</td><td>193 ns（3.6×）</td></tr><tr><td>gen_moves 占 AI 周期</td><td>29.7%</td><td>约 28%</td></tr></tbody></table></div>
+<p>当前 update_line（30.7%）与 gen_moves（约 28%）是两个大头，剩下约 40% 分散在快照压栈 / undo_move / negamax 自身 / 置换表 / 着法判断里，<strong>没有新的单点瓶颈</strong>。窄 QS 合入后时间大头转到 QS（见 §2.1）。2026-12-26 剖面显示 do/undo 占约 70%（1288 cyc）、gen_moves 183 cyc（4 次 tbmp 查询约 98 cyc），条件压栈与 <code>g_tcnt</code> 计数把这两块分别降到 785 cyc 与 85 cyc（见 §3「纯提速」）；12-27 线窗整条存后进一步降到约 598 cyc 与 55 cyc（见 §4.1「性能画像更新」）。</p>
+<h3 id="d17-2-4-每步固定开销在计时之外-已作废">2.4 每步固定开销在计时之外（已作废）</h3>
+<blockquote><p>更正：该结论与现行代码不符。<code>ai_init()</code> 的第一行就是 <code>timer_start(g_think_ms)</code>，随后才执行置换表清理、局面评估、哈希、威胁位图重建，根节点候选生成也在 <code>root()</code> 的 <code>ai_init()</code> 之后；这些每步固定开销均计入搜索预算。表中数值保留为当时的测量记录，现行口径见 <a href="#d03">../03-performance.md</a> §8。</p></blockquote>
+<p>root() 里 timer_start 排在置换表清理、局面评估、哈希、根节点候选生成之后，这几项不计入 700 ms 搜索预算：</p>
+<div class="tbl"><table><thead><tr><th>项</th><th>耗时</th><th>计入预算</th></tr></thead><tbody><tr><td>置换表清理</td><td>0.16 ms</td><td>否</td></tr><tr><td>局面评估 + 哈希</td><td>27 µs</td><td>否</td></tr><tr><td>根节点候选生成（17 手）</td><td>1.9 µs</td><td>否</td></tr><tr><td>九格表运行期初始化</td><td>0.20 ms</td><td>否（只做一次）</td></tr></tbody></table></div>
+<h2 id="d17-3-12-26-纯提速-variants-speed-已合入主线">3. 12-26 纯提速（variants_speed/，已合入主线）</h2>
+<div class="tbl"><table><thead><tr><th>变体</th><th>改动</th><th>结果</th></tr></thead><tbody><tr><td>sp1</td><td>insert_move 打分整数化</td><td>NPS 1.40→1.40 M</td></tr><tr><td>sp2</td><td><code>g_tcnt[2][4]</code> 计数，tbmp_any/count O(1)</td><td>gen_moves 183→85 cyc、NPS 1.46 M</td></tr><tr><td>sp3</td><td>combo_score 直算</td><td>1827 cyc，弃</td></tr><tr><td>sp4</td><td>sp2 + 条件压栈</td><td>do+undo 1288→785 cyc、NPS 1.41→2.01 M(+42%)、30 局均深 11.67→12.33</td></tr></tbody></table></div>
+<p><code>check_state</code> 随机 400 步全量重建逐项一致、undo_top=0；<code>check_tbmp</code> 60 步 <code>OK</code>。12-26 晚落盘条件压栈 + <code>g_tcnt</code> 与文件分层，详见 ../02-optimizations.md；对外对局结果见 <a href="#d15">03-match-data.md</a> §10.10。</p>
+<h2 id="d17-4-12-27-12-28-性能画像与判型审计">4. 12-27～12-28 性能画像与判型审计</h2>
+<h3 id="d17-4-1-性能画像更新">4.1 性能画像更新</h3>
+<p>见 ../03-performance.md §2、§4、§5。要点：do+undo 807→597.9 cyc、gen_moves 85→55 cyc、NPS 2.82→3.299 M、100 ms 均深 15.775、QS/主 1.610；2000 ms 下 <code>T(d+2)≈5.32×T(d)</code>（R²≈0.996），上轮耗时外推 79% 落在 0.5～2 倍。</p>
+<h3 id="d17-4-2-判型审计与线窗整条存">4.2 判型审计与线窗整条存</h3>
+<div class="tbl"><table><thead><tr><th>项</th><th>结果</th></tr></thead><tbody><tr><td>判型表 3^8 穷举审计</td><td>旧 4 个 6 格窗口 max 在五连/冲四+/眠三+ 上 0 差异，活四漏 34 码、活三漏 27 码（根因是看不到跨中心两侧相距 4 的成五点）；递归按成五点分类已补齐</td></tr><tr><td>线窗整条存（落盘）</td><td>1bit 位棋盘保留，<code>g_line[2][88]</code> 存 2bit 线窗；do+undo 800→624 cyc，30 局 100 ms NPS 2.638→3.150 M(+19.4%)</td></tr><tr><td>统一 2bit 棋盘 / ui8 线存储</td><td>前者 NPS 无收益；后者 do+undo +34%、NPS −4.6%，均不采用</td></tr><tr><td>判输分支插桩</td><td>100 ms 12 局 368 手：lose_gen 249,823、lose_nm 249,799、lose_qs 4,043,762、lose_root 24；win_gen 12、win_qs 0 → 判输分支非死代码</td></tr></tbody></table></div>
+<h2 id="d17-5-ui-绘制降耗实测-2026-12-28">5. UI 绘制降耗实测（2026-12-28）</h2>
+<p>MSVC + 静态 SFML，窗口 1163×798，DPI 1.25：整屏 22.3 ms → 常驻 <code>sf::Text</code> 池后 0.6 ms（根因是 SFML 3 字形缓存随 <code>Text</code> 析构回收）。关闭 vsync 时 120 帧分段平均：整帧 1.60～1.81 ms，CPU 提交 0.394～0.528 ms、GPU 完成约 1.0 ms；20 子时 <code>draw_buttons</code> 0.077 ms、<code>stones</code> 0.067 ms、<code>board_bg</code> 0.061 ms、滑条 0.040 ms、统计 0.035 ms，60 子时 <code>stones</code> 0.188 ms。空闲 3 秒 CPU 时间：8 ms sleep 空转 78 ms（单核 2.6%）→ <code>waitEvent(12ms)</code> 加补足下限 47 ms（单核 1.6%）。</p>
 </section>
 <section id="d18" class="doc">
-<h1 id="d18-界面演进记录" class="fullh2">界面演进记录</h1>
+<h1 id="d18-history-ui-历史-ui-记录" class="fullh2">history/UI · 历史 UI 记录</h1>
+<p>界面的历史演进过程。当前界面状态见 ../../UI/README.md，本目录只记「怎么变成现在这样」。由 AI 辅助整理。</p>
+<h2 id="d18-文件">文件</h2>
+<div class="tbl"><table><thead><tr><th>文件</th><th>讲什么</th></tr></thead><tbody><tr><td><a href="#d19">01-ui-evolution.md</a></td><td>界面演进：三端交互统一、单文件 exe、配色、字体、图标、缩放口径的历次变化</td></tr></tbody></table></div>
+</section>
+<section id="d19" class="doc">
+<h1 id="d19-界面演进记录" class="fullh2">界面演进记录</h1>
 <p>历史过程，当前界面状态见 ../../UI/README.md。由 AI 辅助整理。</p>
-<h2 id="d18-11-05-纯界面起点">11-05 纯界面起点</h2>
+<h2 id="d19-11-05-纯界面起点">11-05 纯界面起点</h2>
 <p>最早只有 GUI.hpp / TEXT.hpp / main_game.cpp，没有 AI。</p>
-<h2 id="d18-12-07-三端交互统一与图标">12-07 三端交互统一与图标</h2>
+<h2 id="d19-12-07-三端交互统一与图标">12-07 三端交互统一与图标</h2>
 <ul><li>网页 / APK 去掉落子后和重开/换边后的自动应手，三端统一为「点棋盘落子 → 点让 AI 走触发引擎」，滑条保留。</li><li>图标从单张 xxxhdpi 改成脚本生成 mdpi～xxxhdpi 五档，造型取程序内真实棋盘，APK 从 37 KB 增到 70 KB。</li></ul>
-<h2 id="d18-12-07-下午-单文件-exe-与界面统一">12-07 下午 单文件 exe 与界面统一</h2>
+<h2 id="d19-12-07-下午-单文件-exe-与界面统一">12-07 下午 单文件 exe 与界面统一</h2>
 <ul><li>静态链接 SFML + 字体 RCDATA 进 exe，x64/x86 双击即玩，约 16 MB（字体占大头）。</li><li>桌面配色改成网页深绿 #1e3d2a / 格线 #55946b / 侧栏 #101d16 / 强调 #4fd08a。</li><li>底部滑条 100～7000 ms（默认 700），12-10 上限改到 77000。</li><li>三端状态卡统一显示深度 / 局面分 / 用时 / 手数；网页新增把 i64 分值拆两个 32 位传 JS。</li><li>字体从楷体换黑体；中文统一走 U8() 包装（SFML 3 的 sf::String(const char*) 按 ANSI 解释）。</li><li>终局提示改成棋盘中央卡片，网页交互与桌面对齐。</li></ul>
-<h2 id="d18-12-10-ui-与缓存解耦">12-10 UI 与缓存解耦</h2>
+<h2 id="d19-12-10-ui-与缓存解耦">12-10 UI 与缓存解耦</h2>
 <p>人类落子原走 do_move，会在 AI 缓存上做差量更新；撤销只删子不回滚缓存，导致分数漂移。改成位操作后界面层完全独立，缓存只在 root() 入口同步一次（bug 细节见 ../02-fixes.md）。</p>
-<h2 id="d18-12-11-dpi-取整修正">12-11 DPI 取整修正</h2>
+<h2 id="d19-12-11-dpi-取整修正">12-11 DPI 取整修正</h2>
 <p>g_dpi 乘法从截断改成 lround：930×1.25 = 1162.5 → 1163，638×1.25 = 797.5 → 798。旧实现逻辑高回落到 637.6、面板高出现 601.6；改后启动路径与 DPI 变更路径给出同一客户区尺寸。</p>
-<h2 id="d18-12-12-缩放口径重写-横版纯线性-矢量棋盘">12-12 缩放口径重写（横版纯线性 + 矢量棋盘）</h2>
+<h2 id="d19-12-12-缩放口径重写-横版纯线性-矢量棋盘">12-12 缩放口径重写（横版纯线性 + 矢量棋盘）</h2>
 <p>这轮改的是缩放口径而非某个数值：横版统一为 k = h / 638，全线性、无上下限，930×638 档与 html 最大化窗口逐字段差为 0。废弃的旧口径：panel_k = avail_h / 427.5、PANEL_H_H = 427.5、PANEL_K_MIN = 0.1、FS_SCORE_MIN_ABS = 5、SCORE_W_EM20 = 13.2、BOARD_TEX_N = 602。</p>
 <p>棋盘从 602² 纹理改成矢量绘制，大窗不糊；棋子纹理保留（始终缩小采样）。修完后 1920×1080 棋盘从旧口径的 1044 变成 1019.06。</p>
-<h2 id="d18-12-12-网格线与星位对齐-bugfix">12-12 网格线与星位对齐（BugFix）</h2>
+<h2 id="d19-12-12-网格线与星位对齐-bugfix">12-12 网格线与星位对齐（BugFix）</h2>
 <p>缩小时网格线消失、粗细不均、星位异常。修法与验证见 ../../UI/03-grid-star.md。这轮把 exe 与 zip 字节数更新到 win64 8,090,624 / win32 7,204,352；网页与 APK 逐字节未变（api.cpp 只依赖 core + engine）。</p>
-<h2 id="d18-12-17-无-ui-改动">12-17 无 UI 改动</h2>
+<h2 id="d19-12-17-无-ui-改动">12-17 无 UI 改动</h2>
 <p>窄 QS 合入只动 src/engine/ 与 platform/web/api.cpp，未改 UI 版面代码，release 重建后未重跑版面与 DPI 回归。当前 UI 状态即 12-12 之后的状态。</p>
-<h2 id="d18-验证过程补充">验证过程补充</h2>
+<h2 id="d19-验证过程补充">验证过程补充</h2>
 <ul><li>DPI harness（dpi_probe.cpp 复用 UI_OPEN.hpp，给自己发带合法 RECT 的 WM_DPICHANGED）：启动 120 dpi 得 g_dpi 1.25、1163×798；120 dpi 1163×798、面板高 602.4；192 dpi 1860×1276；建议 rect 为 0 时不挪窗、逻辑宽 = 物理宽 / 1.5；回到 96 dpi 930×638；fails = 0、window_alive = true。</li><li>纯计算断言（dpi_layout.cpp）：当时 Layout 68 个 f32 + 8 个字号共 76 字段，5 组用例全过，最大差 0.40002 px（物理尺寸取整残差，不是版面算错）。当前 Layout 为 84 个 f32 字段。</li></ul>
 <ul><li>矢量棋盘底色改动实测最多 +0.051 ms（≤ 1 ms 要求）。</li><li>实机截屏口径：早期 CopyFromScreen 因会话锁屏抓到全白；锁屏前在同一台机、同一驱动、同一 125% 屏抓的四档与「同参数同进程 GPU 回读」逐项一致，所以 GPU 回读等价于实机像素。后续文档重测时会话未锁屏，exe 实机截图已成功（见 ../../UI/04-screenshots.md）。</li></ul>
 </section></div></div>

@@ -18,11 +18,11 @@
 
 ### 1.2 窄 QS：收益未证
 
-当前主线是 `engine/qs.hpp` 的窄 QS：`depth == 1` 进 QS，只沿威胁位图延伸，候选只搜己方 `TK_4`，带 stand-pat，`qs_score` 按剩余深度 `d` 递归、`d == 0` 返回加权静态分差（对方 9/8 + 空点潜力 1/4）。QS 节点约为主搜索的 1.61 倍，时间税明显；收益仍未证实，首要动作是继续收缩 QS 而不是扩展。历史复测见 [history/03-match-data.md](history/03-match-data.md) §9.6、§13.4。
+当前主线是 `engine/qs.hpp` 的窄 QS：`depth == 1` 进 QS，只沿威胁位图延伸，候选只搜己方 `TK_4`，带 stand-pat，`qs_score` 按剩余深度 `d` 递归、`d == 0` 返回加权静态分差（对方 9/8 + 空点潜力 1/4）。QS 节点约为主搜索的 1.61 倍，时间税明显；收益仍未证实，首要动作是继续收缩 QS 而不是扩展。历史复测见 [history/03-match-data.md](history/03-match-data.md) §9.6、§12.3。
 
 ### 1.3 执白偏弱
 
-评估对称，候选排序固定我方 1.0 / 对方 7/8，QS 叶值固定对方 9/8 加空点潜力 1/4，都不考虑「现在轮到谁走」；先手方的同型威胁实际更值钱。当前对局基线本身强烈黑优，A/B 需换平衡开局或看相对开局的增益，详见 [history/03-match-data.md](history/03-match-data.md) §10.10。
+评估对称，候选排序固定我方 1.0 / 对方 7/8，QS 叶值固定对方 9/8 加空点潜力 1/4，都不考虑「现在轮到谁走」；先手方的同型威胁实际更值钱。当前对局基线本身强烈黑优，A/B 需换平衡开局或看相对开局的增益，详见 [history/03-match-data.md](history/03-match-data.md) §10.9。
 
 ### 1.4 组合分表：结构正确
 
@@ -32,7 +32,7 @@
 
 当前 `do_move + undo_move` 597.9 cyc/对、`gen_moves` 约 55 cyc/次（NPS 3.299 M），单节点层面已难再有大收益；时间大头在 QS（QS/主搜索节点比 1.610）。重点是**收缩 QS、降节点数**，而不是继续抠单节点或叠加 VCF / LMR。详见 [03-performance.md](03-performance.md)。
 
-搜索启发式的历次对外 A/B（期望窗口、QS 时机与 TT、候选宽度、评估表、威胁扩展、killer/history、迭代步长与统计预测等）均未稳定转化胜率，数据集中在 [history/03-match-data.md](history/03-match-data.md) §9、§10、§13。
+搜索启发式的历次对外 A/B（期望窗口、QS 时机与 TT、候选宽度、评估表、威胁扩展、killer/history、迭代步长与统计预测等）均未稳定转化胜率，数据集中在 [history/03-match-data.md](history/03-match-data.md) §9、§10、§12。
 
 ## 3. 工程遗留
 

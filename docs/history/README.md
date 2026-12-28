@@ -1,6 +1,6 @@
 # history · 历史数据与修复记录
 
-这里放历史数据：开发时间线、更新修复记录、对局数据、历史 UI。当前程序状态见 [../README.md](../README.md)，界面现状见 [../UI/](../UI/README.md)。
+这里放历史数据：开发时间线、更新修复记录、对局数据、性能实测、构建记录、历史 UI。当前程序状态见 [../README.md](../README.md)，界面现状见 [../UI/](../UI/README.md)。
 
 ## 文件
 
@@ -9,6 +9,7 @@
 | [01-timeline.md](01-timeline.md) | 开发时间线、评估体系三阶段、QS/VCF 历史实验、各阶段改动 |
 | [02-fixes.md](02-fixes.md) | 更新与修复记录（按 bug / 问题逐条） |
 | [03-match-data.md](03-match-data.md) | 对局数据（战绩、A/B、各档预算对局） |
+| [05-perf-data.md](05-perf-data.md) | 历史性能与校验数据（微基准、热点诊断、纯提速、UI 绘制实测） |
 | [04-build-release.md](04-build-release.md) | 各轮 release 重建记录（产物、SHA-256、复验） |
 | [UI/](UI/README.md) | 历史 UI 记录（界面演进过程） |
 

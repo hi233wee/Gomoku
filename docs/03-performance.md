@@ -1,6 +1,6 @@
 # 当前性能画像
 
-只描述当前状态。历史对照与早期诊断见 [history/03-match-data.md](history/03-match-data.md) §11～§13。
+只描述当前状态。历史对局见 [history/03-match-data.md](history/03-match-data.md)，历史性能与早期诊断见 [history/05-perf-data.md](history/05-perf-data.md)。
 
 ## 1. 测试口径
 
@@ -58,7 +58,7 @@
 - `T(d+2) ≈ 5.32 × T(d)`（每加 2 层约 ×5.3，单层等效 ×2.31；对数拟合 R²≈0.996），`d−2 → d` 倍率在 3.6～7.7。
 - 用上轮实测耗时外推下一轮，预测误差中位 1.03、p10～p90 为 0.62～2.22，79% 落在 0.5～2 倍；用单倍率表外推更差（67% 在 0.5～2 倍内）。
 
-据此做的迭代步长与统计预测版均未转化胜率，见 [history/03-match-data.md](history/03-match-data.md) §13.4。
+据此做的迭代步长与统计预测版均未转化胜率，见 [history/03-match-data.md](history/03-match-data.md) §12.3。
 
 ## 6. 对外成绩
 

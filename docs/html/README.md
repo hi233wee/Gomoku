@@ -40,6 +40,7 @@ pages/
 │   ├── 02-fixes.html
 │   ├── 03-match-data.html
 │   ├── 04-build-release.html
+│   ├── 05-perf-data.html
 │   └── UI/
 │       ├── README.html
 │       └── 01-ui-evolution.html

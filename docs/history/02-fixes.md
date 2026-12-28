@@ -54,6 +54,4 @@
 | 修法 | 搜索移入 `ai_thread`，撤销/重开置 `g_abort` 并 `join()`；`draw_screen()` 帧首在 `ui_copy_begin/end` 握手保护下抄 `g_snap_board` 与统计快照，真子画实子、搜索临时子画虚影；起线程前先置 `g_search_active` 封住启动窗口 |
 | 验证 | 高频握手探针（`UI_CHECK = 4095`，平均等 ack 约 1.8 ms，拉长抄盘窗口至 200 µs）347 次撕裂为 0；命中取消后 `join()` 约 0.3 ms、棋盘复原；`g++ -Wall -Wextra` 与 MSVC `/W3` 0 警告。详见 [../UI/05-async-render.md](../UI/05-async-render.md) |
 
-## UI 绘制降耗实测（2026-12-28）
-
-MSVC + 静态 SFML，窗口 1163×798，DPI 1.25：整屏 22.3 ms → 常驻 `sf::Text` 池后 0.6 ms（根因是 SFML 3 字形缓存随 `Text` 析构回收）。关闭 vsync 时 120 帧分段平均：整帧 1.60～1.81 ms，CPU 提交 0.394～0.528 ms、GPU 完成约 1.0 ms；20 子时 `draw_buttons` 0.077 ms、`stones` 0.067 ms、`board_bg` 0.061 ms、滑条 0.040 ms、统计 0.035 ms，60 子时 `stones` 0.188 ms。空闲 3 秒 CPU 时间：8 ms sleep 空转 78 ms（单核 2.6%）→ `waitEvent(12ms)` 加补足下限 47 ms（单核 1.6%）。
+UI 绘制降耗的分段实测见 [05-perf-data.md](05-perf-data.md) §5。

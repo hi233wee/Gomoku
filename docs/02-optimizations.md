@@ -1,6 +1,6 @@
 # 当前优化实现
 
-只描述现行方案。历次实验、负收益记录与实测数据见 [history/03-match-data.md](history/03-match-data.md)，修复记录见 [history/02-fixes.md](history/02-fixes.md)。
+只描述现行方案。历次对局与实验结论见 [history/03-match-data.md](history/03-match-data.md)，历史性能实测见 [history/05-perf-data.md](history/05-perf-data.md)，修复记录见 [history/02-fixes.md](history/02-fixes.md)。
 
 ## 1. 候选生成与排序
 
