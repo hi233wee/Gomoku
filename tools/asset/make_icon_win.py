@@ -73,13 +73,13 @@ def main():
              '// 窗口图标：64x64 PNG（由 tools/make_icon_win.py 生成，别手改）',
              'namespace ui',
              '{',
-             '\tinline constexpr unsigned char ICON_PNG[] = {']
+             '    inline constexpr unsigned char ICON_PNG[] = {']
     for i in range(0, len(png), 16):
         chunk = ','.join('0x%02x' % c for c in png[i:i + 16])
-        lines.append('\t\t' + chunk + ',')
-    lines += ['\t};',
+        lines.append('        ' + chunk + ',')
+    lines += ['    };',
               '',
-              '\tinline constexpr std::size_t ICON_PNG_SIZE = sizeof(ICON_PNG);',
+              '    inline constexpr std::size_t ICON_PNG_SIZE = sizeof(ICON_PNG);',
               '}', '']
 
     hpp = os.path.join(ROOT, 'src', 'ui', 'icon_data.hpp')

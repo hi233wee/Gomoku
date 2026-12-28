@@ -12,7 +12,7 @@
 |---|---|
 | [docs/01-architecture.md](docs/01-architecture.md) | 结构：位棋盘、五组缓存、评估、搜索、分层 |
 | [docs/02-optimizations.md](docs/02-optimizations.md) | 表现：优化实验与负收益清单 |
-| [docs/03-performance.md](docs/03-performance.md) | 表现：性能实测（2026-12-18 重测） |
+| [docs/03-performance.md](docs/03-performance.md) | 表现：性能实测 |
 | [docs/04-open-issues.md](docs/04-open-issues.md) | 表现：已知问题与后续方向 |
 | [docs/05-build-release.md](docs/05-build-release.md) | 构建：四平台构建、发布、环境坑 |
 | [docs/UI/](docs/UI/README.md) | **界面全部内容**：版面缩放、DPI、网格线星位、字体、截图 |

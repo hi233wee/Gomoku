@@ -11,12 +11,12 @@
 // 窗口图标
 namespace _ui_
 {
-	// 内嵌 PNG , 失败就不设图标
-	inline void apply_icon()
-	{
-		static Image img;
-		static bool ok = img.loadFromMemory(ICON_PNG, ICON_PNG_SIZE);
+    // 内嵌 PNG , 失败就不设图标
+    inline void apply_icon()
+    {
+        static Image img;
+        static bool ok = img.loadFromMemory(ICON_PNG, ICON_PNG_SIZE);
 
-		if (ok) { g_window.setIcon(img); }
-	}
+        if (ok) { g_window.setIcon(img); }
+    }
 }

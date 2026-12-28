@@ -84,8 +84,14 @@ platform/android/       安卓套壳工程
 platform/build/         构建中间目录（忽略）
 release/                发布成品（本地生成，不进版本库）
 docs/                   本套文档</code></pre>
-<p>release/ 成品不进版本库（2026-12-13 起），二进制只走 GitHub Release。全局忽略 exe/dll/obj/tlog/pdb 等，整目录忽略 platform/build/、platform/web/dist、platform/web/*.html、platform/android/build、platform/android/assets/index.html。</p>
-<p>字体与脚本口径：tools/asset/msyh.ttf（2.96 MB）是构建依赖必须入库；根 .gitignore 无 ttf/ttc/otf 规则；tools/asset/make_font_subset.py 非构建必需已单独忽略；src/ui/font_data.hpp（单文件版字体数组）构建时现生成、已忽略。</p>
+<p>release/ 成品不进版本库，二进制只走 GitHub Release。
+全局忽略 exe/dll/obj/tlog/pdb 等。
+整目录忽略 platform/build/、platform/web/dist、platform/web/*.html、platform/android/build、platform/android/assets/index.html。</p>
+<p>字体与脚本口径：
+tools/asset/msyh.ttf（2.96 MB）是构建依赖必须入库。
+根 .gitignore 无 ttf/ttc/otf 规则。
+tools/asset/make_font_subset.py 非构建必需已单独忽略。
+src/ui/font_data.hpp（单文件版字体数组）构建时现生成、已忽略。</p>
 <h2 id="2-桌面版">2. 桌面版</h2>
 <div class="tbl"><table><thead><tr><th>方式</th><th>命令 / 操作</th><th>产物</th></tr></thead><tbody><tr><td>Visual Studio</td><td>打开 Gomoku.slnx，Release x64（或 Win32），Ctrl+Shift+B</td><td>按配置输出到 platform/build/vs/</td></tr><tr><td>CMake</td><td>cmake -S . -B build -G "Visual Studio 18 2026" -A x64，再 cmake --build build --config Release</td><td>自动拷 SFML DLL 与 msyh.ttf 到输出目录</td></tr><tr><td>cl.exe</td><td>设 INCLUDE/LIB 后直编 src/main_game.cpp，链 sfml-graphics/window/system.lib</td><td>无 CMake 时用</td></tr></tbody></table></div>
 <p>CMake 按指针宽度自动选 SFML：64 位用 D:/Program Files/SFML-3.1.0，32 位用 .workbuddy/tools/sfml-3.1.0-x86。</p>

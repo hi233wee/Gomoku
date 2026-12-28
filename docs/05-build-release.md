@@ -15,9 +15,15 @@ release/                发布成品（本地生成，不进版本库）
 docs/                   本套文档
 ```
 
-release/ 成品不进版本库（2026-12-13 起），二进制只走 GitHub Release。全局忽略 exe/dll/obj/tlog/pdb 等，整目录忽略 platform/build/、platform/web/dist、platform/web/*.html、platform/android/build、platform/android/assets/index.html。
+release/ 成品不进版本库，二进制只走 GitHub Release。
+全局忽略 exe/dll/obj/tlog/pdb 等。
+整目录忽略 platform/build/、platform/web/dist、platform/web/*.html、platform/android/build、platform/android/assets/index.html。
 
-字体与脚本口径：tools/asset/msyh.ttf（2.96 MB）是构建依赖必须入库；根 .gitignore 无 ttf/ttc/otf 规则；tools/asset/make_font_subset.py 非构建必需已单独忽略；src/ui/font_data.hpp（单文件版字体数组）构建时现生成、已忽略。
+字体与脚本口径：
+tools/asset/msyh.ttf（2.96 MB）是构建依赖必须入库。
+根 .gitignore 无 ttf/ttc/otf 规则。
+tools/asset/make_font_subset.py 非构建必需已单独忽略。
+src/ui/font_data.hpp（单文件版字体数组）构建时现生成、已忽略。
 
 ## 2. 桌面版
 

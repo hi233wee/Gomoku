@@ -26,17 +26,4 @@ namespace _ai_
     };
     inline const Zobrist g_z;   // 哈希表
     inline ui64 g_key = 0;      // 局面哈希值
-
-
-    // 局面哈希 (初始化用)
-    inline void hash_board()
-    {
-        g_key = 0;
-        for (i16 y = 0; y < SIZE; ++y)
-            for (i16 x = 0; x < SIZE; ++x)
-            {
-                ui8 c = bit_at(x, y);
-                if (c != 2) { g_key ^= g_z.v[c][y * SIZE + x]; }
-            }
-    }
 }

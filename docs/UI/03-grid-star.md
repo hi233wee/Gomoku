@@ -62,7 +62,7 @@ stroke_w(logical_w) = max(1, round(logical_w × d)) / d    // d = pixel_ratio()
 | 640×360 | 12+12（各缺 3 条） | 15+15 / {1} | 三种形状 | 9×5 |
 | 400×300 | 9+9（各缺 6 条） | 15+15 / {1} | 两种形状 | 9×5 |
 
-模拟与实测逐像素一致（r_phys = 4 → 45、3 → 25、2 → 9）。2026-12-18 复跑 s4_star 扫描：228 组，bad_before = 215，after_mixed = 0，after_zero = 0。
+模拟与实测逐像素一致（r_phys = 4 → 45、3 → 25、2 → 9）。s4_star 扫描：228 组，bad_before = 215，after_mixed = 0，after_zero = 0。
 
 **关于实机截屏**：早期 CopyFromScreen 抓不到有效像素（会话锁屏导致整张全白）。锁屏前在同一台机、同一驱动、同一 125% 屏抓的四档与「同参数同进程 GPU 回读」逐项一致，所以 GPU 回读等价于实机像素。本轮文档重测时会话未锁屏，exe 实机截图已成功（见 [04-screenshots.md](04-screenshots.md)）。
 

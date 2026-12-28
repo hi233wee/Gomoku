@@ -20,6 +20,7 @@ struct TTEntry                                  // 置换表点
     i64 score = 0;
     i16 mx    = 0;
     i16 my    = 0;
+    ui16 gen  = 0;
     ui8 depth = 0;
     ui8 flag  = TT_NONE;
 };
@@ -28,29 +29,29 @@ struct TTBucket { TTEntry e[TTB_WAYS]; };       // bucket
 
 inline TTBucket g_tt[TTB_SIZE];                 // 置换表 bucket
 
-inline void tt_clear() { std::memset(g_tt, 0, sizeof(g_tt)); }
+inline void tt_clear() { std::memset(static_cast<void*>(g_tt), 0, sizeof(g_tt)); }
 
 inline TTBucket* tt_bucket(ui64 key) { return &g_tt[(key >> 1) & (TTB_SIZE - 1)]; }
 
 inline TTEntry* tt_probe(ui64 key)
 {
-    TTBucket* b = tt_bucket(key);
+    TTBucket *b = tt_bucket(key);
     for (i16 i = 0; i < TTB_WAYS; ++i)
     {
-        TTEntry* e = &b->e[i];
+        TTEntry *e = &b->e[i];
         if (e->flag && e->key == key) { return e; }
     }
     return nullptr;
 }
 
-inline void tt_store(const TTEntry& in)
+inline void tt_store(const TTEntry &in)
 {
-    TTBucket* b = tt_bucket(in.key);
-    TTEntry* m = b->e;
+    TTBucket *b = tt_bucket(in.key);
+    TTEntry *m = b->e;
 
     for (i16 i = 0; i < TTB_WAYS; ++i)
     {
-        TTEntry* e = b->e + i;
+        TTEntry *e = b->e + i;
         if (!e->flag) { *e = in; return; }          // 空
         if (e->key == in.key)
         {
@@ -59,7 +60,9 @@ inline void tt_store(const TTEntry& in)
             return;
         }
 
-        if (m->depth > e->depth) { m = e; }         // 如果都占用, 替换最浅的那个
+        if (m->gen > e->gen) { m = e; }             // 最旧的
+        else if (e->gen == m->gen &&
+            m->depth > e->depth) { m = e; }         // 最浅的
     }
     *m = in;
 }

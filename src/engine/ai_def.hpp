@@ -1,5 +1,6 @@
 #pragma once
 
+#include "core/DEF.hpp"
 #include "core/TYPE.hpp"
 
 #include <climits>
@@ -9,61 +10,63 @@
 
 namespace _ai_
 {
-	inline constexpr ui8  MAX_DEPTH   = 77;		// 迭代加深上限
-	inline constexpr ui16 TIME_CHECK  = 1023;	// 每 1024 个节点查一次时钟
-	
-	inline constexpr bool g_clear_tt_each_move = false;	// 每步是否清置换表
-
-	// ui8log2 表
-	inline constexpr std::array<ui8, MAX_DEPTH + 7> LOG2_TAB = []
-	{
-		std::array<ui8, MAX_DEPTH + 7> t{};
-		for (ui8 i = 2; i <= MAX_DEPTH; ++i)
-		{
-			t[i] = t[i >> 1] + 1;
-		}
-		return t;
-	}();
-	inline constexpr ui8 ui8log2(ui8 n)
-	{
-		return n <= MAX_DEPTH ? LOG2_TAB[n] : 0;
-	}
-
-	inline constexpr f64 MINE_W = 1.0;			// 候选打分权重
-	inline constexpr f64 OPP_W  = 0.9;			// 暂时先这样
+    inline constexpr ui8  MAX_DEPTH   = 77;     // 迭代加深上限
+    inline constexpr ui16 TIME_CHECK  = 1023;   // 每 1024 个节点查一次时钟
+    inline constexpr ui32 UI_CHECK    = 4095;   // 每 4096 个节点给 UI 让一次路
+    
+    inline constexpr bool g_clear_tt_each_move = false; // 每步是否清置换表
 
 
-	constexpr i64 INF = LLONG_MAX >> 2;
+    inline constexpr ui64 LOW = (1ull << (SIZE << 1)) - 1;  // 棋盘位宽掩码
 
-	enum Level : ui8  // 棋型等级
-	{
-		LV_NONE = 0,
-		LV_JJO2, LV_JO2, LV_CO2,		// 跳两格 / 跳一格 / 连
-		LV_S3,							// 眠三 (不分跳连)
-		LV_JO3, LV_CO3,					// 跳活三 / 连活三
-		LV_S4,  LV_O4,  LV_5
-	};
+    // ui8log2 表
+    inline constexpr std::array<ui8, MAX_DEPTH + 7> LOG2_TAB = []
+    {
+        std::array<ui8, MAX_DEPTH + 7> t{};
+        for (ui8 i = 2; i <= MAX_DEPTH; ++i)
+        {
+            t[i] = t[i >> 1] + 1;
+        }
+        return t;
+    }();
+    inline constexpr ui8 ui8log2(ui8 n)
+    {
+        return n <= MAX_DEPTH ? LOG2_TAB[n] : 0;
+    }
 
-	// 组合分
-	constexpr i64 S_5    = 77'777'777'777;   // 五连
-	constexpr i64 S_O4   =  7'777'777'777;   // 活四
-	constexpr i64 S_S4S4 =  7'777'777'777;   // 双眠四
-	constexpr i64 S_S4O3 =     77'777'777;   // 眠四活三
-	constexpr i64 S_O3O3 =      7'777'777;   // 双活三
-	constexpr i64 S_S4S3 =      1'777'777;   // 眠四眠三
-	constexpr i64 S_S4O2 =        777'777;   // 眠四活二
-	constexpr i64 S_S4   =        177'777;   // 冲 (眠)四
-	constexpr i64 S_O3S3 =         37'777;   // 活三眠三
-	constexpr i64 S_O3O2 =         17'777;   // 活三活二
-	constexpr i64 S_CO3  =         17'777;   // 连活三
-	constexpr i64 S_JO3  =         12'777;   // 跳活三
-	constexpr i64 S_S3S3 =          1'777;   // 双眠三
-	constexpr i64 S_S3O2 =          1'277;   // 眠三活二
-	constexpr i64 S_S3   =            777;   // 眠三
-	constexpr i64 S_O2O2 =            177;   // 双活二
-	constexpr i64 S_CO2  =             37;   // 连活二
-	constexpr i64 S_JO2  =             17;   // 跳一格的活二
-	constexpr i64 S_JJO2 =              7;   // 跳两格的活二
-	// 强不可打断, 先中可被 中+堵 打断, 弱可被中打断
-	// 我在想: 有些组合好像没什么用, 还不如直接加
+    constexpr i64 INF = LLONG_MAX >> 2;
+
+    enum Level : ui8  // 棋型等级
+    {
+        LV_NONE = 0,
+        LV_JJO2, LV_JO2, LV_CO2,        // 跳两格 / 跳一格 / 连
+        LV_S3,                          // 眠三 (不分跳连)
+        LV_JO3, LV_CO3,                 // 跳活三 / 连活三
+        LV_S4,  LV_O4,  LV_5
+    };
+
+    // 组合分
+    constexpr i64 S_5    = 77'777'777'777;   // 五连
+    constexpr i64 S_O4   =  7'777'777'777;   // 活四
+    constexpr i64 S_S4S4 =  7'777'777'777;   // 双眠四
+    constexpr i64 S_S4O3 =     77'777'777;   // 眠四活三
+    constexpr i64 S_O3O3 =      7'777'777;   // 双活三
+    constexpr i64 S_S4S3 =      1'777'777;   // 眠四眠三
+    constexpr i64 S_S4O2 =        777'777;   // 眠四活二
+    constexpr i64 S_S4   =        177'777;   // 冲 (眠)四
+    constexpr i64 S_O3S3 =         37'777;   // 活三眠三
+    constexpr i64 S_O3O2 =         17'777;   // 活三活二
+    constexpr i64 S_CO3  =         17'777;   // 连活三
+    constexpr i64 S_JO3  =         12'777;   // 跳活三
+    constexpr i64 S_S3S3 =          1'777;   // 双眠三
+    constexpr i64 S_S3O2 =          1'277;   // 眠三活二
+    constexpr i64 S_S3   =            777;   // 眠三
+    constexpr i64 S_O2O2 =            177;   // 双活二
+    constexpr i64 S_CO2  =             37;   // 连活二
+    constexpr i64 S_JO2  =             17;   // 跳1活二
+    constexpr i64 S_JJO2 =              7;   // 跳2活二
+    // 强不可打断, 先中可被 中+堵 打断, 弱可被中打断
+    // 具体跳的定义见 eval.hpp: EnlevelSolver
+    // 
+    // 我在想: 有些组合好像没什么用, 还不如直接加
 }

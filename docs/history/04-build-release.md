@@ -4,7 +4,7 @@
 
 ## 2026-12-17 窄 QS 合入后的 release 重建
 
-本轮 src/engine/ 与 platform/web/api.cpp 都变了，按当前文档 §6 的完整顺序重跑（不上传）：x64/x86 单文件 exe → WASM 单文件 HTML → 同步 APK assets 重建 → 重打五个 zip。构建成功。
+本轮 src/engine/ 与 platform/web/api.cpp 都变了，按 ../05-build-release.md §6 的完整顺序重跑（不上传）：x64/x86 单文件 exe → WASM 单文件 HTML → 同步 APK assets 重建 → 重打五个 zip。构建成功。
 
 | 产物 | 字节 | SHA-256 |
 |---|---:|---|
@@ -18,7 +18,7 @@
 
 ## 2026-12-18 源码更新后的 release 重建
 
-src/engine/qs.hpp 与 src/engine/root.hpp 有更新，VS 工程路径和 ps1 编码也一并修好。按当前文档 §6 的完整顺序重跑（不上传），构建成功；em++ 的 binaryen 版本提示（134/133）与 javac 的 -source 11 模块路径警告未影响产物。
+src/engine/qs.hpp 与 src/engine/root.hpp 有更新，VS 工程路径和 ps1 编码也一并修好。按 ../05-build-release.md §6 的完整顺序重跑（不上传），构建成功；em++ 的 binaryen 版本提示（134/133）与 javac 的 -source 11 模块路径警告未影响产物。
 
 | 产物 | 字节 | SHA-256 |
 |---|---:|---|

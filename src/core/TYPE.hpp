@@ -26,13 +26,13 @@ using cui32 = const unsigned int;
 using cui64 = const unsigned long long;
 
 template <class T, class A>
-inline constexpr T cast_(A& v)
+inline constexpr T cast_(A &v)
 {
-	return static_cast<T>(v);
+    return static_cast<T>(v);
 }
 
 template <class T, class A>
-inline constexpr T cast_(A&& v)
+inline constexpr T cast_(A &&v)
 {
-	return static_cast<T>(v);
+    return static_cast<T>(v);
 }

@@ -1,6 +1,6 @@
 # UI 截图集
 
-截图于 2026-12-18 由 AI 辅助采集：exe 实机来自 release/Gomoku.win64.exe（125% 缩放屏），web 版来自 release/Gomoku.web.html（Edge headless）。原始图在 images/ 文件夹。
+exe 实机截图来自 release/Gomoku.win64.exe（125% 缩放屏），web 版来自 release/Gomoku.web.html（Edge headless）。原始图在 images/ 文件夹。
 
 ## 1. exe 实机（桌面版）
 

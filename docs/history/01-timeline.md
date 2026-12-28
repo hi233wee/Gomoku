@@ -14,13 +14,18 @@
 | 12-04 | QS / VCF 实验 | 独立目录，未并入主程序 |
 | 12-04 | 撤销快照 | UndoRec 引入，撤销从重算改弹栈 |
 | 12-06 | gen_moves 全套 | 12 组候选/排序变体 |
-| 12-06 | 工程化 | 目录分组、警告清零、多平台发布 |
+| 12-06 | 工程化 | 目录分组、多平台发布 |
 | 12-07 | 三端统一 | 交互对齐、图标重做、单文件 exe、状态卡 |
 | 12-10 | 撤销缓存 bug | 分数漂移查出并修复；QS 重做；对局数据重测 |
 | 12-15 | 底层重构 | 九格窗口表、行掩码、2 路 TT；700 ms 均深 +0.53 层 |
 | 12-15 晚 | 结构整理 | ai.hpp → root.hpp，搜索单手法拆出 |
 | 12-17 | 窄 QS 合入 | QS_Node，depth==1 进 QS；不清置换表 |
-| 12-17 晚 | 六档对局 | 新旧 QS 对照、对某网上算法六档 |
+| 12-17 晚 | 六档对局 | 新旧 QS 对照、对外部基准六档 |
+| 12-24 | 威胁位图 + 绝对手数 + QS 复用位图 | 增量位图、TT 代际老化；QS 加宽实测负收益（两段分支 −1.26 层 / 6:18，三段分支+参数传递 −0.63 层 / 8:16），待继续收缩 |
+| 12-25 | lmrG / qs_depth 下限 / tbmp_mask 落盘 | 采纳 lmrG（去对手 TK_4 守卫，自对弈 30-6）与 `qs_depth=max(7,d>>1)`；`tbmp_kind`→`tbmp_mask` + 双掩码 fix 落盘（定深 12 −6～7%）；增量候选 `move_cand` 净负（+23.8%）后弃；七项优化组合全无稳定正收益，`openings6` 新开局证实旧打平是定局噪声 |
+| 12-26 | 条件压栈 / 威胁计数 / 分层与 depth 下标重构 | 全天十余方向均无对外胜率收益；仅纯提速落盘：do/undo 1288→785 cyc、gen_moves 183→85 cyc、NPS 1.41→2.01 M、均深 11.67→12.33；`point_score`→`eval`、`board_score`→`incr`、新建 `ai_init`、`try_move` 删除；qs/negamax 改 depth 下标 |
+| 12-27 | 线窗整条存 / 递归判型表 | 保留 1bit 位棋盘，`g_line[2][88]` 按线整条存 2bit 线窗；`g_enlevel` 改递归按成五点分类，补齐旧 6 格窗口 max 漏判的活四 34 码、活三 27 码；统一 2bit 棋盘与 ui8 线存储均负收益，半径 3 候选 6-18 更差 |
+| 12-28 | 空点分 / 全员循环赛 / 校验 | `sum_empty[2]` 增量维护并计入 QS 叶值 1/4；候选排序改 7/8 整数权重；全员 700 ms 12 局、100 ms 24 局循环赛；全量重建独立校验与查表对照全过；迭代步长、统计预测、候选宽度与预算系数等实验均无稳定收益，未落盘 |
 
 ## 2. 评估体系三阶段
 
@@ -36,7 +41,9 @@
 
 12-15 在新引擎上复测：QS 节点占 81.6%、总节点 ×1.55、700 ms 均深 −1.37、24 局 29.2%；3000 ms 16 局 37.5%。深度税更重，仍不合入。QS 加速尝试（QS 专用 TT 快 48%、空点强制手位图快 42% 但主搜索慢 14%）改不了棋力结论。
 
-12-17 换窄实现路线并合入主线，当前收益未证（见 ../04-open-issues.md 1.2）。VCF 始终未合并。
+12-17 换窄实现路线并合入主线，当前收益未证（见 ../04-open-issues.md 1.2）。12-24 在工作区把 QS 改为复用威胁位图、上限 37→64 并纳入对手威胁点：首轮两段分支 700 ms 均深 −1.26 层、24 局 6:18；拆成三段分支并将 `Node`/`QS_Node` 字段改参数传递后复测为 −0.63 层、24 局 8:16，仍是负收益；QS 关时主搜索中性，故应继续收缩 QS、保留位图与全局手数改造。VCF 始终未合并。
+
+12-24 深夜～12-25 逐组件定位（见 03-match-data.md §9）：QS 改回旧单边分支即追平 HEAD（均深 13.79、24 局 15:8）；关 QS + 清 TT 时 OLD 20:4 NEW，NEW 换回 HEAD 的 `gen_moves.hpp` 即 12:12 → 差异全在候选生成。曾提「对手 O4 提前判负」，`check_o4.cpp` 反例证明无保证；用户 23:03 改「只搜自己冲四」后追平。`check_sp.cpp` 证明 stand-pat 非严格下界。25 个 QS 变体与 QS 独立 TT（节点 −21%、棋力持平）均无收益；用户 22:00 落超深 `me - (opp>>2)`。
 
 ## 4. 置换表清 / 不清
 
@@ -49,12 +56,19 @@
 | 时间型搜索让对局不可比 | 同一局面两次落子可能不同，优化前后必须同一预算 |
 | 微基准会骗人 | 单局面重复 5 万次测出「快 10%」，放进真实搜索慢 45%/节点 |
 | 总手数溢出 | THINK_MAX = 77000 塞进 ui16 溢出成 11464，相关变量一起改 ui32 |
-| 命名空间写法 | 一度把 using namespace ai; 误写成 using namespace ai + {，正确是 namespace ai { |
 | 代理环境变量 | http_proxy/https_proxy 大小写并存让 MSBuild 报 MSB6001 |
 | 置换表手硬插 | 过期表手可能在候选掩码外，破坏排序假设；现 put_first 只在表手仍为空点时才插 |
+| 并行抢资源 | 12-25 首轮 14/12 workers 结果作废，统一 4～6 workers 并看 CPU 占用 |
+| 100 ms 时 sweep 休眠 | sweep 有 `g_think_ms >= 250` 门槛，100 ms 下与 BASE 同路径；单轮 12 局噪声 ±1～3 局 |
+| 确定性重复盘 | 12-24 空开局 12 局 6:6 实为 2 盘棋各重复 6 次，需多样化开局 |
+| depth 下标与搜索内扩展冲突 | `node` / `qs_node` 按剩余深度下标，搜索内 `depth += 1` 扩展会与父节点同槽覆盖 `nd.list`/`alpha`；只能做叶子层 `qs_depth + 2` 加深 |
 
 ## 6. 结构与目录改动
 
 - 12-15：ai.hpp → root.hpp、AI() → root()、search_move() 从 negamax 主循环拆出、put_first() 独立、over_time() 挪到 negamax 入口。整理后 3 个固定局面输出与整理前逐项一致。
 - 12-15：15 个头文件从平铺改 core/engine/ui 三组，后整体挪进 src/，构建工具挪进 tools/。
 - 12-10：事件轮询、坐标换算、按钮判定搬进 ui/event.hpp；人类落子与 AI 落子合并成 play()。
+- 12-25：`tbmp_kind` → `tbmp_mask`、双掩码 `tbmp_fix` 落盘（定深 12 −6～7%，40000 步不变量与 20/20 一致）；`move_cand` 增量候选位图曾加入后弃（gen_moves 省 22 ns，do/undo 多 171 ns，定深 12 +23.8%）。
+- 12-26：`point_score.hpp` → `eval.hpp`（判型/组合分/线型），`board_score.hpp` → `incr.hpp`（增量维护、撤销栈、`do_move`/`undo_move`），`try_move.hpp` 删除；新建 `ai_init.hpp` 收拢 `eval_point`/`eval_empty`/`eval_board`/`tbmp_rebuild`/`hash_board`；`threat_bmp.hpp` 去 `tbmp_rebuild`、`hash.hpp` 去 `hash_board`；`Gomoku.vcxproj`/`.filters` 同步。
+- 12-27：`eval.hpp` 增 `g_line[2][SIZE*6-2]` 与 `g_line_pos[4][SIZE*SIZE]`（线窗整条存），`g_enlevel` 改 `EnlevelSolver` 递归分类；`ai_def.hpp` 增 `LOW`；`ai_init.hpp`/`incr.hpp`/`threat_bmp.hpp`/`gen_moves.hpp` 同步线窗增量与空点值维护。
+- 12-28：`ai_global.hpp` 增 `sum_empty[2]`，`ai_init.hpp`/`incr.hpp` 增量维护，`qs.hpp` 叶值加 `(sum_empty[me]-sum_empty[me^1])>>2` 与对方 9/8 权重；`gen_moves.hpp` 排序改整数 7/8；`root.hpp` 的 `init_ai` 清 `g_last_depth/score/ms`。

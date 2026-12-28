@@ -11,24 +11,7 @@
 | 修法 | eval_board() 同时清 point_val[p] = 0。只清 point_levels 实测数字完全不变 |
 | 验证 | 42 局面 × 最多 450 组合四项检查全 0 差异；修复后全盘 69 个 (点, 色) 组合增量 = 全量 |
 
-## 九格窗口表构造手误（2026-12-15）
-
-| 手误 | 修法 |
-|---|---|
-| 右半格取位写成 idx >> (i<<1) | 改 (i-1)<<1，w[5..8] 在 bit8..15 |
-| 4 窗口循环用 enlevel_calc(w) 少加 +i，v[idx] 没用 best | 补上 |
-| 循环上限 <= UI16_MAX 且变量是 ui16 → 永远成立死循环 | 改边界 |
-| tt_store 里 e->depth 写成 e[i].depth（指针越界） | 改槽指针；mi 初值取 MAX_DEPTH+1 保证 victim 被赋值 |
-
-修完后 chk 表 0/65536 错，静态估值与 clean 300/300 逐位一致。
-
-## 窄 QS 合入时修的三处错误（2026-12-17）
-
-| 错误 | 修法 |
-|---|---|
-| qs_score 里把全局 me 当 nd.me | 改用 nd.me |
-| 从 negamax 进 QS 时窗口取负且误传 me^1 | 修正窗口与色 |
-| 相对 ply 丢了主搜索基准，QS 胜局分与主线 INF-ply 不同尺度 | 补基准 |
+## 窄 QS 合入（2026-12-17）
 
 头文件全部改显式 include，29 个头逐个自包含编译通过，enlevel / qs_depth 补 inline。
 
@@ -43,4 +26,21 @@
 | 12-11 | DPI 取整从 cast_<ui32>（截断）改成 lround，启动路径与 DPI 变更路径不再差 1px |
 | 12-12 | 矢量棋盘取代 602² 纹理，大窗不糊；网格线与星位像素吸附（见 UI/03-grid-star.md） |
 | 12-15 | THINK_MAX / g_think_ms / timer_start / 滑条 / 网页端 cast 统一改 ui32 |
-| 12-15 | 编译警告清零：/W4 挖出 8 条（C4244/C4245/C4100/C4530）全修 |
+| 12-24 | 工具/适配层同步 `g_step_count`：`perf_cli.cpp` 去掉已迁走的 step_x/step_y/step_count/winner，`api.cpp` 同步 |
+
+## 必败条件误判与非法手（2026-12-26）
+
+临时副本反例验证，未动用户源文件。
+
+| 项 | 内容 |
+|---|---|
+| 误判 1 | `tbmp_count(me^1,TK_O4)>=2 && !tbmp_any(me,TK_4) -> -INF`：单个活三两端即 2 个 O4 点；反例 A 黑跳活三 (5..7,7)、黑 (3,3)(4,3) 轮黑，count=2、TK_4=0、基线 qs=-53257，堵 (4,7) 后白 O4=0、qs=+2257，改后 -INF+5 错。TK_O4 还含 S4S4 |
+| 误判 2 | `tbmp_any(me^1,TK_5) && tbmp_any(me^1,TK_O4) [&& !TK_4] -> -INF`：加 `!TK_4` 修反例 C，但反例 D 仍错——白 (5,6,7)+(9..12,7)、黑 (13,7)，白 TK_5=(8,7)、TK_O4=(4,7)、黑 TK_4=0 触发 -INF；黑堵 (8,7) 同时降级白 (4,7) 活四，不死。正确版须「堵五点后再看对方是否仍有 O4 点」 |
+| 非法手 bug | `gen_moves` 与 `find_move` 阈值不一致（≥2 vs ≥3）→ root 返回残留候选走在已有子上；96 局中 52 局 invalid，相关实验作废。修法：阈值统一或由 `find_move` 写合法堵点 |
+
+## 全量重建独立校验（2026-12-27～12-28）
+
+- `check_state` 在 SIZE=13/15/17/27 下随机 do/undo 与全量重建逐项一致；`line_level` 与棋盘逐格直算表下标一致；`gen_cand` 邻域与 `gen_moves` 坐标合法无重复；`tbmp_del` 计数与重建一致。
+- `full_check`：600 步随机 do/undo 每步与 `eval_board` + `hash_board` + `tbmp_rebuild` 逐项一致（含 `sum_empty`），162 次 `gen_moves` 只读与候选合法，`ai_think` 2 局无崩溃，全 undo 回初态且 `undo_top=0`。
+- `rebuild_check`：不依赖增量路径，独立按 9 格窗口与线几何重算全部评估数组，先灌随机垃圾再重建；10 个种子各 413 盘 + 300 增量步全部一致。
+- `verify_tables.py`：独立实现对照 `g_enlevel` 65536 项、`g_combo` 10000 项，0 不一致。

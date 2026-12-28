@@ -61,7 +61,7 @@
     <ClInclude Include="src/engine/ai_global.hpp">
       <Filter>engine</Filter>
     </ClInclude>
-    <ClInclude Include="src/engine/board_score.hpp">
+    <ClInclude Include="src/engine/incr.hpp">
       <Filter>engine</Filter>
     </ClInclude>
     <ClInclude Include="src/engine/gen_moves.hpp">
@@ -70,19 +70,19 @@
     <ClInclude Include="src/engine/hash.hpp">
       <Filter>engine</Filter>
     </ClInclude>
-    <ClInclude Include="src/engine/point_score.hpp">
+    <ClInclude Include="src/engine/eval.hpp">
       <Filter>engine</Filter>
     </ClInclude>
     <ClInclude Include="src/engine/search.hpp">
       <Filter>engine</Filter>
     </ClInclude>
-    <ClInclude Include="src/engine/time.hpp">
+    <ClInclude Include="src/engine/tick.hpp">
       <Filter>engine</Filter>
     </ClInclude>
     <ClInclude Include="src/engine/tt.hpp">
       <Filter>engine</Filter>
     </ClInclude>
-    <ClInclude Include="src/engine/try_move.hpp">
+    <ClInclude Include="src/engine/ai_init.hpp">
       <Filter>engine</Filter>
     </ClInclude>
     <ClInclude Include="src/ui/UI_OPEN.hpp">

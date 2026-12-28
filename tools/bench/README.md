@@ -17,7 +17,7 @@
 | engine/ai_def.hpp | 加 g_perf_max_depth（定深上限开关，默认 MAX_DEPTH） |
 | engine/gen_moves.hpp | 加 dbg_gen_nodes，gen_moves 入口自增 |
 | engine/qs.hpp | 加 dbg_qs_nodes，qs_score 入口自增 |
-| engine/time.hpp | 加 dbg_nodes，over_time 入口自增 |
+| engine/tick.hpp | 加 dbg_nodes，tick 入口自增 |
 | engine/root.hpp | 迭代加深上限 MAX_DEPTH → g_perf_max_depth |
 | engine/search.hpp（仅 QS 关版） | depth==1 叶节点从 qs_score 改为静态评估 |
 

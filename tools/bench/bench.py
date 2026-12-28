@@ -34,24 +34,24 @@ PERF_CLI = os.path.join(PERF_DIR, 'perf_cli.cpp')
 PROBES = [
     # 定深上限开关
     ('engine/ai_def.hpp',
-     '\tinline constexpr ui8  MAX_DEPTH   = 77;\t\t// 迭代加深上限',
-     '\tinline constexpr ui8  MAX_DEPTH   = 77;\t\t// 迭代加深上限\n'
-     '\tinline ui8 g_perf_max_depth = MAX_DEPTH;\t// perf: 定深上限'),
+     '    inline constexpr ui8  MAX_DEPTH   = 77;     // 迭代加深上限',
+     '    inline constexpr ui8  MAX_DEPTH   = 77;     // 迭代加深上限\n'
+     '    inline ui8 g_perf_max_depth = MAX_DEPTH;    // perf: 定深上限'),
     # gen_moves 调用计数：声明 + 函数体内自增
     ('engine/gen_moves.hpp',
      'inline MoveMsg gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])',
-     'inline unsigned long long dbg_gen_nodes = 0;\t// perf: gen_moves 调用次数\n\n'
+     'inline ui64 dbg_gen_nodes = 0;  // perf: gen_moves 调用次数\n\n'
      'inline MoveMsg gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])'),
-    # over_time 调用计数（dbg_nodes 在 time.hpp）
-    ('engine/time.hpp',
-     '\tinline bool over_time()',
-     '\tinline unsigned long long dbg_nodes = 0;\t// perf: over_time 调用次数\n\n'
-     '\tinline bool over_time()'),
+    # tick 调用计数（dbg_nodes 在 tick.hpp）
+    ('engine/tick.hpp',
+     'inline bool tick()',
+     'inline ui64 dbg_nodes = 0;  // perf: tick 调用次数\n\n'
+     'inline bool tick()'),
     # qs 调用计数
     ('engine/qs.hpp',
-     'inline i64 qs_score(QS_Node& nd)',
-     'inline unsigned long long dbg_qs_nodes = 0;\t// perf: QS 调用次数\n\n'
-     'inline i64 qs_score(QS_Node& nd)'),
+     'inline i64 qs_score(QS_Node &nd, ui8 me, ui8 d)',
+     'inline ui64 dbg_qs_nodes = 0;  // perf: QS 调用次数\n\n'
+     'inline i64 qs_score(QS_Node &nd, ui8 me, ui8 d)'),
     # 迭代加深用可控上限
     ('engine/root.hpp',
      'for (ui8 d = 2; d <= MAX_DEPTH; d += 2)',
@@ -59,14 +59,14 @@ PROBES = [
 ]
 # 计数自增：在指定函数调用体的第一个 { 后插入（精确锚点）
 INCREMENTS = [
-    ('engine/gen_moves.hpp', 'inline MoveMsg gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])', '\t++dbg_gen_nodes;'),
-    ('engine/qs.hpp', 'inline i64 qs_score(QS_Node& nd)', '\t++dbg_qs_nodes;'),
-    ('engine/time.hpp', '\tinline bool over_time()', '\t\t++dbg_nodes;'),
+    ('engine/gen_moves.hpp', 'inline MoveMsg gen_moves(ui8 me, cui16 limit, Move (&out)[SIZE * SIZE])', '    ++dbg_gen_nodes;'),
+    ('engine/qs.hpp', 'inline i64 qs_score(QS_Node &nd, ui8 me, ui8 d)', '    ++dbg_qs_nodes;'),
+    ('engine/tick.hpp', 'inline bool tick()', '    ++dbg_nodes;'),
 ]
 # QS 关：把 depth==1 分支换成静态评估
 QS_OFF = (
-    'if (nd.depth == 1)',
-    'if (nd.depth == 1) { return board_val[nd.me] - board_val[nd.me ^ 1]; }',
+    'if (depth == 1)',
+    'if (depth == 1) { return board_val[me] - board_val[me ^ 1]; }',
 )
 
 
@@ -107,7 +107,7 @@ def make_variant(dst, qs_on):
         p = os.path.join(dst, 'engine/search.hpp')
         t = open(p, encoding='utf-8').read()
         # depth==1 分支是多行块，替换为单行静态评估
-        start = t.find('if (nd.depth == 1)')
+        start = t.find(QS_OFF[0])
         if start < 0:
             raise RuntimeError('search.hpp: 找不到 depth==1 分支')
         brace = t.find('{', start)
