@@ -89,7 +89,7 @@ p,li{font-size:14.5px}
 <p>这轮改的是缩放口径而非某个数值：横版统一为 k = h / 638，全线性、无上下限，930×638 档与 html 最大化窗口逐字段差为 0。废弃的旧口径：panel_k = avail_h / 427.5、PANEL_H_H = 427.5、PANEL_K_MIN = 0.1、FS_SCORE_MIN_ABS = 5、SCORE_W_EM20 = 13.2、BOARD_TEX_N = 602。</p>
 <p>棋盘从 602² 纹理改成矢量绘制，大窗不糊；棋子纹理保留（始终缩小采样）。修完后 1920×1080 棋盘从旧口径的 1044 变成 1019.06。</p>
 <h2 id="12-12-网格线与星位对齐-bugfix">12-12 网格线与星位对齐（BugFix）</h2>
-<p>用户报障缩小时网格线消失、粗细不均、星位异常。修法与验证见 ../../UI/03-grid-star.md。这轮把 exe 与 zip 字节数更新到 win64 8,090,624 / win32 7,204,352；网页与 APK 逐字节未变（api.cpp 只依赖 core + engine）。</p>
+<p>缩小时网格线消失、粗细不均、星位异常。修法与验证见 ../../UI/03-grid-star.md。这轮把 exe 与 zip 字节数更新到 win64 8,090,624 / win32 7,204,352；网页与 APK 逐字节未变（api.cpp 只依赖 core + engine）。</p>
 <h2 id="12-17-无-ui-改动">12-17 无 UI 改动</h2>
 <p>窄 QS 合入只动 src/engine/ 与 platform/web/api.cpp，未改 UI 版面代码，release 重建后未重跑版面与 DPI 回归。当前 UI 状态即 12-12 之后的状态。</p>
 <h2 id="验证过程补充">验证过程补充</h2>
