@@ -1,17 +1,70 @@
+# ---- 项目内生成物 ----
 # 单文件版构建时由 tools/make_font_header.cpp 生成
 src/ui/font_data.hpp
+# 打包产物
+/release/
+/dist/
+*.zip
 
-# 构建中间目录
-platform/build/
+# ---- 构建目录（/build/ 只匹配仓库根目录，不影响 tools/build/） ----
+/build/
+/platform/build/
+cmake-build-*/
+/out/
+/x64/
+/x86/
+/Debug/
+/Release/
+/CMakeFiles/
+/CMakeCache.txt
+/cmake_install.cmake
+/compile_commands.json
+/CTestTestfile.cmake
+/Testing/
 
-# IDE
-.idea/
+# ---- IDE / 编辑器 ----
 .vs/
+.idea/
+.vscode/
+.cache/
+.clangd/
 *.user
+*.suo
+*.sdf
+*.VC.db
+*.VC.opendb
+*.code-workspace
+*.swp
+*~
 
-# 编译产物
+# ---- 编译产物 / 中间文件 ----
 *.exe
-*.o
+*.dll
+*.so
+*.dylib
+*.a
+*.lib
 *.obj
+*.o
+*.lo
+*.exp
 *.pdb
 *.ilk
+*.idb
+*.ipdb
+*.iobj
+*.tlog
+*.log
+*.d
+*.gch
+*.pch
+*.out
+*.dSYM/
+*.stackdump
+
+# ---- 运行时 / 系统临时文件 ----
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+desktop.ini
