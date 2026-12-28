@@ -111,4 +111,4 @@ release/
 
 ## 7. 历史 release 记录
 
-各轮 dated 的重建产物、SHA-256 与复验结论放在 [history/04-build-release.md](history/04-build-release.md)，本节不再堆历史数据。
+各轮 dated 的重建产物、SHA-256 与复验结论放在 [history/05-build-release.md](history/05-build-release.md)，本节不再堆历史数据。
