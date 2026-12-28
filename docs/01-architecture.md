@@ -47,7 +47,7 @@ UndoRec 与栈定义都放在 engine/incr.hpp；undo_base[undo_depth] 记录每�
 
 每个点的方向等级 = 以该点为中心的 9 格线窗查表结果，中心格恒按己方算，其余 8 格各 2 位（0 空 / 1 己 / 2 敌或界外），跳过去中心后拼成 16 位下标（`line_idx`）。
 
-`g_enlevel` 是 65536 项（64 KB）的运行期表，表值由 `EnlevelSolver` 递归按窗口内「成五点个数」分类得到并 memo 缓存：≥2 个成五点判活四，1 个判冲四，其余按活四/冲四/活三/眠三/活二逐层降级。旧版「4 个 6 格窗口 max」会漏掉跨中心两侧相距 4 的成五点（如 `X.XXX.X`），穷举 3^8=59049 合法码查出活四漏 34 码、活三漏 27 码，递归版已补齐。
+`g_enlevel` 是 65536 项（64 KB）的运行期表，表值由 `EnlevelSolver` 递归按窗口内「成五点个数」分类得到并 memo 缓存：≥2 个成五点判活四，1 个判冲四，其余按活四/冲四/活三/眠三/活二逐层降级。
 
 运行期建表只做一次，不是 constexpr（会超编译器 constexpr 步数上限），对搜索零开销。判型表与组合分表在 `engine/eval.hpp`；初始化函数 `eval_board` / `tbmp_rebuild` / `hash_board` 集中在 `engine/ai_init.hpp`。
 

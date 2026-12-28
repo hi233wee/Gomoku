@@ -24,13 +24,13 @@
 - `tick()` 每 `TIME_CHECK + 1` 次访问查时钟与 `g_abort`，每 `UI_CHECK + 1` 次访问响应 `g_ui_req`（阻塞让路，让 UI 完成快照）。常量 `TIME_CHECK = 1023`、`UI_CHECK = 1048575` 定义在 `engine/ai_def.hpp`。
 - 绘制棋子时：真实盘有子画实子，快照有而真实盘无（搜索临时子）画 `draw_hover_stone()` 虚影。
 
-探针在高频握手（UI_CHECK = 4095）下测得平均等 ack 约 1.8 ms、抄盘窗口约 200 µs，3 次各约 320 次拷贝撕裂为 0；当前主线取 UI_CHECK = 1048575 降低握手频率，搜索期间真实盘变化为 0。
+握手保证抄盘期间搜索停在检查点；实测画面撕裂为 0，搜索期间真实盘变化为 0。
 
 ## 3. 绘制降耗
 
 | 措施 | 位置 | 效果 |
 |---|---|---|
-| `sf::Text` 常驻池 | `ui/gui.hpp` `text_obj()` | SFML 3 按字号缓存字形页，最后一个 `Text` 析构即回收；池化后整屏 22.3 ms → 0.6 ms，`text_size()` / `text_center()` / `text()` 共用 |
+| `sf::Text` 常驻池 | `ui/gui.hpp` `text_obj()` | SFML 3 按字号缓存字形页，最后一个 `Text` 析构即回收；常驻池下整屏约 0.6 ms，`text_size()` / `text_center()` / `text()` 共用 |
 | 垂直同步 | `ui/ui.hpp` `get_window()` | 建窗后 `setVerticalSyncEnabled(true)`，避免无上限刷新拉满 GPU |
 | 脏标记重绘 | `ui_global.hpp` `g_dirty`、`event.hpp` `poll_ui()`、`UI_OPEN.hpp` `need_draw()` | 无事件/落子/缩放时不重绘；`g_ai_busy` 时仍逐帧画搜索虚影与统计 |
 | 可操作区判断 | `ui_global.hpp` `cursor_over_ui()` | 鼠标不在棋盘/面板内，或最上层窗口不是本窗口（`GetCursorPos` + `WindowFromPoint` + `GetAncestor(GA_ROOT)`）时不触发重绘；离开时补一帧清掉旧悬停 |
@@ -38,6 +38,6 @@
 
 ## 4. 实测
 
-MSVC + 静态 SFML，窗口 1163×798，DPI 1.25，关闭 vsync 时 120 帧平均：整帧约 1.60～1.81 ms，其中 CPU 提交 0.394～0.528 ms、GPU 完成约 1.0 ms；20 子时最大 CPU 项为 `draw_buttons` 0.077 ms，60 子时 `stones` 0.188 ms 成为最大项。文字池化后不再是瓶颈。
+MSVC + 静态 SFML，窗口 1163×798，DPI 1.25，关闭 vsync 时 120 帧平均：整帧约 1.60～1.81 ms，其中 CPU 提交 0.394～0.528 ms、GPU 完成约 1.0 ms；20 子时最大 CPU 项为 `draw_buttons` 0.077 ms，60 子时 `stones` 0.188 ms 为最大项；文字不是瓶颈。
 
-空闲 3 秒 CPU 时间：8 ms sleep 空转约 78 ms（单核 2.6%），改为 `waitEvent(12ms)` + 补足下限后约 47 ms（单核 1.6%）。`g++ -Wall -Wextra` 与 MSVC `/W3 /utf-8` 均为 0 警告。
+空闲 3 秒 CPU 时间约 47 ms（单核 1.6%）。`g++ -Wall -Wextra` 与 MSVC `/W3 /utf-8` 均为 0 警告。

@@ -93,7 +93,7 @@ UNDO_MAX   = 161 × 64 = 10304 条</code></pre>
 <h2 id="4-局面评估">4. 局面评估</h2>
 <h3 id="4-1-9-格线窗判型表">4.1 9 格线窗判型表</h3>
 <p>每个点的方向等级 = 以该点为中心的 9 格线窗查表结果，中心格恒按己方算，其余 8 格各 2 位（0 空 / 1 己 / 2 敌或界外），跳过去中心后拼成 16 位下标（<code>line_idx</code>）。</p>
-<p><code>g_enlevel</code> 是 65536 项（64 KB）的运行期表，表值由 <code>EnlevelSolver</code> 递归按窗口内「成五点个数」分类得到并 memo 缓存：≥2 个成五点判活四，1 个判冲四，其余按活四/冲四/活三/眠三/活二逐层降级。旧版「4 个 6 格窗口 max」会漏掉跨中心两侧相距 4 的成五点（如 <code>X.XXX.X</code>），穷举 3^8=59049 合法码查出活四漏 34 码、活三漏 27 码，递归版已补齐。</p>
+<p><code>g_enlevel</code> 是 65536 项（64 KB）的运行期表，表值由 <code>EnlevelSolver</code> 递归按窗口内「成五点个数」分类得到并 memo 缓存：≥2 个成五点判活四，1 个判冲四，其余按活四/冲四/活三/眠三/活二逐层降级。</p>
 <p>运行期建表只做一次，不是 constexpr（会超编译器 constexpr 步数上限），对搜索零开销。判型表与组合分表在 <code>engine/eval.hpp</code>；初始化函数 <code>eval_board</code> / <code>tbmp_rebuild</code> / <code>hash_board</code> 集中在 <code>engine/ai_init.hpp</code>。</p>
 <p>等级序：</p>
 <pre class="code"><code>LV_NONE → LV_JJO2 → LV_JO2 → LV_CO2 → LV_S3 → LV_JO3 → LV_CO3 → LV_S4 → LV_O4 → LV_5</code></pre>

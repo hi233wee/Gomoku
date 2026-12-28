@@ -77,11 +77,11 @@ p,li{font-size:14.5px}
 <p>只描述当前状态。历史对照与早期诊断见 <a href="history/03-match-data.html">history/03-match-data.md</a> §11～§13。</p>
 <h2 id="1-测试口径">1. 测试口径</h2>
 <div class="tbl"><table><thead><tr><th>项</th><th>说明</th></tr></thead><tbody><tr><td>局面</td><td>cand_sym30 30 局自对弈，每步独立计时；曲线统计另用 12 个固定局面</td></tr><tr><td>计数器</td><td>只在探针副本加 <code>tick</code> / <code>gen_moves</code> / <code>qs_score</code> 调用计数，不改搜索逻辑</td></tr><tr><td>编译器</td><td>g++ -O2 -std=c++20；绝对耗时随负载浮动，节点数与深度可跨次逐位比对</td></tr></tbody></table></div>
-<p><code>gen_moves</code> 调用数 = 主搜索内部节点数；<code>qs_score</code> 调用数 = QS 节点数；<code>tick</code> 包含主搜索与 QS（旧称 <code>over_time</code>）。</p>
+<p><code>gen_moves</code> 调用数 = 主搜索内部节点数；<code>qs_score</code> 调用数 = QS 节点数；<code>tick</code> 包含主搜索与 QS。</p>
 <h2 id="2-微基准与搜索指标-12-28-实测">2. 微基准与搜索指标（12-28 实测）</h2>
 <p>微基准为同机 rdtsc（固定 12 子局面，200 万次）；搜索指标为 100 ms 预算、30 局共 1895 步串行单进程统计。</p>
-<div class="tbl"><table><thead><tr><th>指标</th><th>当前值</th><th>12-26 对照</th></tr></thead><tbody><tr><td>do_move + undo_move</td><td>597.9 cyc/对</td><td>807 cyc/对</td></tr><tr><td>gen_moves(limit8 / limit12)</td><td>54.9 / 53.3 cyc/次</td><td>85.3 / 86.1 cyc/次</td></tr><tr><td>NPS</td><td>3.299 M（563,436,493 节点 / 170,785 ms）</td><td>2.82 M</td></tr><tr><td>30 局平均深度</td><td>15.775</td><td>15.82</td></tr><tr><td>QS / 主搜索节点比</td><td>1.610（347,532,673 / 215,903,820）</td><td>1.50</td></tr></tbody></table></div>
-<p>线窗整条存后单节点开销明显下降；QS 节点仍为主搜索的 1.6 倍，是时间大头。<code>g_enlevel</code> 与 <code>g_combo</code> 均为查表，单节点优化未触及搜索树结构。</p>
+<div class="tbl"><table><thead><tr><th>指标</th><th>当前值</th></tr></thead><tbody><tr><td>do_move + undo_move</td><td>597.9 cyc/对</td></tr><tr><td>gen_moves(limit8 / limit12)</td><td>54.9 / 53.3 cyc/次</td></tr><tr><td>NPS</td><td>3.299 M（563,436,493 节点 / 170,785 ms）</td></tr><tr><td>30 局平均深度</td><td>15.775</td></tr><tr><td>QS / 主搜索节点比</td><td>1.610（347,532,673 / 215,903,820）</td></tr></tbody></table></div>
+<p>QS 节点为主搜索的 1.6 倍，是时间大头。<code>g_enlevel</code> 与 <code>g_combo</code> 均为查表，单节点优化未触及搜索树结构。</p>
 <h2 id="3-深度-时间曲线-12-28-统计">3. 深度—时间曲线（12-28 统计）</h2>
 <p>口径：2000 ms 预算，12 个局面（6 个三手开局 + 6 个中盘截点），逐轮记录迭代耗时。</p>
 <ul><li><code>T(d+2) ≈ 5.32 × T(d)</code>（每加 2 层约 ×5.3，单层等效 ×2.31；对数拟合 R²≈0.996），<code>d−2 → d</code> 倍率在 3.6～7.7。</li><li>用上轮实测耗时外推下一轮，预测误差中位 1.03、p10～p90 为 0.62～2.22，79% 落在 0.5～2 倍；用单倍率表外推更差（67% 在 0.5～2 倍内）。</li></ul>

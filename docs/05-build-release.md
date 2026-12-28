@@ -89,7 +89,7 @@ tools/build/build_apk.ps1 一键完成，需要 Android SDK（.workbuddy/tools/a
 | http_proxy / https_proxy 大小写并存让 MSBuild 崩（MSB6001） | 跑 cmake / msbuild 前清代理变量 |
 | 源码 UTF-8 无 BOM，中文注释被本地代码页误读 | 编译加 /utf-8 |
 | ps1 脚本 UTF-8 无 BOM 时，Windows PowerShell 5.1 用 `-File` 会按 GB2312 误读中文并报「字符串缺少终止符」 | `tools/**/*.ps1` 统一带 UTF-8 BOM |
-| VS 工程引用了搬到 `tools/asset/` 与 `tools/build/` 之前的旧路径 | 工程与筛选器同步更新路径（`icon.rc`、`msyh.ttf`、构建脚本） |
+| VS 工程与筛选器中的路径必须与实际文件一致 | `icon.rc`、`msyh.ttf`、构建脚本都按现行目录写 |
 
 ## 6. 发布目录
 
