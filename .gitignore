@@ -3,3 +3,15 @@ src/ui/font_data.hpp
 
 # 构建中间目录
 platform/build/
+
+# IDE
+.idea/
+.vs/
+*.user
+
+# 编译产物
+*.exe
+*.o
+*.obj
+*.pdb
+*.ilk
