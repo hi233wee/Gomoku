@@ -1,6 +1,6 @@
 # 当前性能画像
 
-只描述当前状态。历史对局见 [history/03-match-data.md](history/03-match-data.md)，历史性能与早期诊断见 [history/04-perf-data.md](history/04-perf-data.md)。
+只描述当前状态。历史对局见 [history/03-match-data.md](history/03-match-data.md)，历史性能与早期诊断见 [history/05-perf-data.md](history/05-perf-data.md)。
 
 ## 1. 测试口径
 

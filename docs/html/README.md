@@ -39,8 +39,8 @@ pages/
 │   ├── 01-timeline.html
 │   ├── 02-fixes.html
 │   ├── 03-match-data.html
-│   ├── 05-build-release.html
-│   ├── 04-perf-data.html
+│   ├── 04-build-release.html
+│   ├── 05-perf-data.html
 │   └── UI/
 │       ├── README.html
 │       └── 01-ui-evolution.html
