@@ -7,7 +7,7 @@
 // Requires Node 22+ (global WebSocket + fetch). No npm dependencies.
 // Usage:
 //   node tools/capture/capture_web.mjs --html release/Gomoku.web.html --out shots --size 930,720
-//   node tools/capture/capture_web.mjs --html ... --out shots --size 1000,700 --name web_midgame --moves "6,7 6,6 5,6 5,5 7,5 7,7 5,7 7,7 7,5 7,6 6,7"
+//   node tools/capture/capture_web.mjs --html ... --out shots --size 974,720 --name web_midgame --moves "7,6 6,6 6,7 8,6 7,7 5,7 8,7 9,7 8,8 6,8 9,8 7,8 7,9 6,9 8,9"
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
