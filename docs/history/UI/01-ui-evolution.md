@@ -2,9 +2,9 @@
 
 历史过程，当前界面状态见 ../../UI/README.md。由 AI 辅助整理。
 
-## 11-05 纯界面起点
+## 10-27～11-11 界面起点
 
-最早只有 GUI.hpp / TEXT.hpp / main_game.cpp，没有 AI。
+10-27 最早只有 `main_game.cpp`：SFML 棋盘、落子与判胜，无 AI；11-11 拆出 `GUI.hpp`、`TEXT.hpp` 并加入初版 `AI.hpp`。
 
 ## 12-07 三端交互统一与图标
 

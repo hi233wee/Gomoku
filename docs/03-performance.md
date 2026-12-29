@@ -85,4 +85,4 @@
 
 ## 9. 后续方向
 
-单节点已难再有大收益；提速重点应回到**降节点数**（QS 收缩、VCF、LMR）。棋力短板与未决问题见 [04-open-issues.md](04-open-issues.md)，已排除的提速方向见 [02-optimizations.md](02-optimizations.md)，界面绘制与空闲占用见 [UI/05-async-render.md](UI/05-async-render.md)。
+单节点已难再有大收益；提速重点应回到**降节点数**（QS 收缩、LMR）。棋力短板与未决问题见 [04-open-issues.md](04-open-issues.md)，已排除的提速方向见 [02-optimizations.md](02-optimizations.md)，界面绘制与空闲占用见 [UI/05-async-render.md](UI/05-async-render.md)。
