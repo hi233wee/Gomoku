@@ -82,3 +82,17 @@ src/engine/qs.hpp 与 src/engine/root.hpp 有更新，VS 工程路径和 ps1 编
 | Gomoku.zip | 6 247 492 | b497d1b88e15f6fc089dca4f1d74baf598dcbb0f8bbd644a48ba0d51b3c4590a |
 
 复验：`aapt2 dump badging` 报 `versionCode='77' versionName='v7.7'`；两个 exe 的 PE machine 为 0x8664 / 0x014c；APK 内 assets/index.html 与单文件 HTML 逐字节一致，Gomoku.zip 内 gomoku.apk 与单独产物一致；`apksigner verify` 报 v2/v3 签名有效。本轮未改 UI 布局，未重跑版面与 DPI 回归。
+
+## 2026-12-29 修复空盘思考期撤销禁用
+
+网页 `index.template.html`：撤销按钮禁用条件由 `history.length === 0 || (fallback && busy)` 改为 `(fallback && busy) || (!busy && history.length === 0)`，撤销点击允许在 `busy` 且 0 子时只作废搜索并清零统计（与桌面版一致）。全量重跑 release.ps1（exe 源码未变，随全量流程重打）。
+
+| 产物 | 字节 | SHA-256 |
+|---|---:|---|
+| Gomoku.win64.exe | 8 095 232 | e3f40039e03b248b547009d55178ffc3dceda0ebe3f62345ebd95c9db8841ef0 |
+| Gomoku.win32.exe | 7 206 400 | c548e1fa773314fbda07b2006754808ea9319f5d328cdf1f975b83f4a1dc6447 |
+| Gomoku.web.html | 174 414 | 91343639535ee8bbb465b20fc2c70091dbc02c8a27be93e175027238182102f7 |
+| gomoku.apk | 74 600 | e97da27a2329b842f6fe09f129cf30e2ed4800b6fb1b35a748bd1f6eacfea48d |
+| Gomoku.zip | 6 247 655 | b8eedc0e2e94b7cb9f033ed6d0739798193d5a928ba1064fe63a7585178a2411 |
+
+复验：Edge headless 单文件 HTML 新增空盘场景——0 子点 AI 后撤销按钮放行，点击即取消搜索，统计回 `0 / 0 / 0 ms`、提示回 `7777777`，等待 900 ms 无过期落子，随后正常对局仍可完成；其余场景与禁用 Worker 降级路径全部通过，控制台 0 错误。`aapt2 dump badging` 仍为 `versionCode='77' versionName='v7.7'`；APK 内 assets/index.html 与单文件 HTML 逐字节一致；`apksigner verify` 通过。

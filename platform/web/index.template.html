@@ -380,8 +380,9 @@
     who.textContent = (turn === 0 ? '黑棋' : '白棋');
     elMoves.textContent = history.length;
     // 与桌面版一致: 思考期仍放行撤销/重开 (取消当前搜索), 滑条与 AI 按钮禁用
+    // 空盘但正在搜索 (AI 先行) 时撤销同样放行, 点它只取消搜索
     // 不支持多线程的回退模式下无法中途取消, 思考期禁用撤销/重开
-    document.getElementById('btnUndo').disabled = history.length === 0 || (fallback && busy);
+    document.getElementById('btnUndo').disabled = (fallback && busy) || (!busy && history.length === 0);
     document.getElementById('btnNew').disabled = fallback && busy;
     document.getElementById('btnAi').disabled = !booted || busy || over;
     elMs.disabled = busy;
@@ -541,17 +542,20 @@
   document.getElementById('btnAi').addEventListener('click', runAI);
 
   document.getElementById('btnUndo').addEventListener('click', () => {
-    if (!history.length) return;
+    if (!history.length && !busy) { return; }
 
     // 与桌面版一致: 思考期点撤销先作废当前搜索, 再只撤一手并清零统计
+    // 空盘搜索 (AI 先行) 时没有可撤的手, 只取消搜索并清零统计
     ++gen;
     busy = false;
     liveBoard = null;
 
-    const m = history.pop();
-    board[m.y * SIZE + m.x] = 2;
-    turn = m.me;
-    over = false;
+    if (history.length) {
+      const m = history.pop();
+      board[m.y * SIZE + m.x] = 2;
+      turn = m.me;
+      over = false;
+    }
     clearStats();
     draw(); syncStatus();
   });
