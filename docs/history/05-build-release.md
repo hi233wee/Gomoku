@@ -96,3 +96,17 @@ src/engine/qs.hpp 与 src/engine/root.hpp 有更新，VS 工程路径和 ps1 编
 | Gomoku.zip | 6 247 655 | b8eedc0e2e94b7cb9f033ed6d0739798193d5a928ba1064fe63a7585178a2411 |
 
 复验：Edge headless 单文件 HTML 新增空盘场景——0 子点 AI 后撤销按钮放行，点击即取消搜索，统计回 `0 / 0 / 0 ms`、提示回 `7777777`，等待 900 ms 无过期落子，随后正常对局仍可完成；其余场景与禁用 Worker 降级路径全部通过，控制台 0 错误。`aapt2 dump badging` 仍为 `versionCode='77' versionName='v7.7'`；APK 内 assets/index.html 与单文件 HTML 逐字节一致；`apksigner verify` 通过。
+
+## 2026-12-29 取消搜索改为终止并重建 worker
+
+高预算下反复 AI 与撤销/重开，思考期的实时统计与虚影会消失：撤销只是 `gen+1` 丢弃结果，worker 里同步跑的旧 WASM 搜索仍在继续，新 `search` 消息只能排在旧搜索之后，等待期间所有 `tick` 都因代次不匹配被丢弃。改为思考期撤销/重开时 `worker.terminate()` 真正中止旧搜索，再用同一 `workerUrl` 新建 worker，`ready` 后恢复按钮；`gen` 保留作兜底。全量重跑 release.ps1。
+
+| 产物 | 字节 | SHA-256 |
+|---|---:|---|
+| Gomoku.win64.exe | 8 095 232 | 7d9afc4dbf25e59f37633646e799484a9dab29787b1dc8df4c78c4a4c3d6d5ea |
+| Gomoku.win32.exe | 7 206 400 | 481e71129ea630d18be1ad452ddc71e4733a318f06cf09cbdef27de45ef5abd5 |
+| Gomoku.web.html | 175 198 | 88163ec0727f0b63a71871a91c0b896620addee9d57ad2caacb6c6460271cf09 |
+| gomoku.apk | 74 600 | 088593a01ae5ce980f65154485b2cb7352cd816bdb4422b0dec2bffada88043b |
+| Gomoku.zip | 6 248 162 | e0802d9f7057830c1c23247b19246e26eb416d830e3c68b35da7e15dd76ef95f |
+
+复验：Edge headless 单文件 HTML，预算 13 s 档反复 AI→撤销/重开（空盘与有子）、连续秒点，每次新搜索 1～85 ms 内出现实时统计与虚影，取消后统计回零、无过期落子，随后 700 ms 对局正常下完；原有空盘/取消/降级测试全部通过，控制台 0 错误。APK manifest 仍为 `versionCode='77' versionName='v7.7'`，APK 内 assets/index.html 与单文件 HTML 逐字节一致，`apksigner verify` 通过。

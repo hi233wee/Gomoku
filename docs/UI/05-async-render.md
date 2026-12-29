@@ -60,11 +60,13 @@ MSVC + 静态 SFML，窗口 1163×798，DPI 1.25，关闭 vsync 时 120 帧平�
 | `platform/web/api.cpp` | `GOMOKU_WEB_HOOK` 下导出 `gomoku_web_hook()`（经 `EM_JS` 回调 worker），另导出 `gomoku_snapshot`、`gomoku_live_*`、`gomoku_abort` |
 | `src/engine/tick.hpp` | 仅网页构建（`-DGOMOKU_WEB_HOOK`）每 65536 节点调用一次 `gomoku_web_hook()` |
 | `platform/web/worker_boot.js` | worker 侧入口：初始化 WASM，接收 `search` 命令，通过 `__gomokuTick` 回传临时盘与实时统计 |
-| `platform/web/index.template.html` | 主线程： Worker 消息处理、搜索虚影与实时统计绘制、代次作废 |
+| `platform/web/index.template.html` | 主线程： Worker 消息处理、搜索虚影与实时统计绘制、代次作废、取消时重建 worker |
 
 - 单文件 `Gomoku.web.html` 把 Emscripten glue + `worker_boot.js` 放在 `type="text/plain"` 的 `engine-js` 节点里，启动时用 `Blob` URL 建 worker，双击 `file://` 打开也能跑；外链 `index.html` 用 `dist/gomoku_worker.js`，需经 HTTP 服务打开。
-- 每次搜索带 `gen` 代次；撤销/重开立即自增 `gen` 并恢复界面、清零统计，旧搜索结果（含 `tick`）因代次不匹配被丢弃，不强制中止 worker 内正在跑的同步搜索。
+- 每次搜索带 `gen` 代次；思考期撤销/重开直接 `worker.terminate()` 掐掉 worker 里同步跑的 WASM 搜索（worker 跑搜索时收不到新 `postMessage`，只有 terminate 能真正中止），再用同一 worker 地址新建 worker、`ready` 后恢复按钮；`gen` 自增作兜底丢弃过期消息。不这样做的话旧搜索会继续占着 worker，新搜索排在消息队列后面，高预算下思考期实时统计与虚影会长时间不刷新。
+- 空盘（0 子）非思考期撤销禁用；空盘时点 AI 先行搜索，思考期撤销同样放行，点击只取消搜索并清零统计（没有可撤的手，与桌面版一致）。
 - 思考期滑条与 AI 按钮禁用、悬停预览关闭，但撤销/重开放行；统计与搜索虚影每 65536 节点更新一次。
 - 空盘（0 子）非思考期撤销禁用；空盘时点 AI 先行搜索，思考期撤销同样放行，点击只取消搜索并清零统计（没有可撤的手，与桌面版一致）。
 - 浏览器/环境不支持 Worker 时（如部分 `file://` 策略、CSP 或禁用多线程的环境），自动降级为主线程同步搜索：统计与虚影不再实时刷新，思考期禁用撤销/重开，功能仍可用。
 - 浏览器实测（Edge headless，`file://` 单文件版，700 ms）：思考期主线程可立即响应撤销/重开，实时统计随之刷新，过期结果 0 落子，控制台 0 错误；禁用 Worker 的降级路径同样跑通。
+- 高预算实测（13 s 档）：反复 AI→撤销/重开、空盘与有子两种局面、连续秒点，每次新搜索 1～85 ms 内就出现实时统计与虚影，取消后统计立即回零且无过期落子，随后低预算正常对局仍可下完，控制台 0 错误。

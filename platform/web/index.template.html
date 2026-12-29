@@ -210,7 +210,7 @@
   let over = false;
   let busy = false;
   let totalMs = 0;
-  let worker = null, booted = false, fallback = false;
+  let worker = null, workerUrl = null, booted = false, fallback = false;
   let gen = 0;                 // 搜索代次: 撤销/重开自增, 过期结果直接丢
   let liveBoard = null;        // 搜索中的实时盘 (含临时子, 画虚影)
 
@@ -546,9 +546,11 @@
 
     // 与桌面版一致: 思考期点撤销先作废当前搜索, 再只撤一手并清零统计
     // 空盘搜索 (AI 先行) 时没有可撤的手, 只取消搜索并清零统计
+    const wasBusy = busy;
     ++gen;
     busy = false;
     liveBoard = null;
+    if (wasBusy && !fallback) { cancelWorkerSearch(); }
 
     if (history.length) {
       const m = history.pop();
@@ -562,9 +564,11 @@
 
   document.getElementById('btnNew').addEventListener('click', () => {
     // 与桌面版一致: 思考期点重开立即作废当前搜索
+    const wasBusy = busy;
     ++gen;
     busy = false;
     liveBoard = null;
+    if (wasBusy && !fallback) { cancelWorkerSearch(); }
     board = new Array(SIZE * SIZE).fill(2);
     history = [];
     over = false;
@@ -628,34 +632,54 @@
     });
   }
 
+  // 新建一个 worker 并接管消息 (取消搜索后重建也走这里)
+  function spawnWorker() {
+    let w;
+    try {
+      w = new Worker(workerUrl);
+    } catch (err) {
+      worker = null;
+      startFallback(); return;
+    }
+    worker = w;
+    booted = false;
+    w.onmessage = e => { if (worker === w) { onWorker(e); } };
+    w.onerror = err => {
+      if (worker !== w) { return; }
+      console.warn('Worker 不可用，回退主线程', err);
+      worker = null;
+      w.terminate();
+      startFallback();
+    };
+  }
+
+  // 思考期撤销/重开: worker 里是同步 WASM, 跑搜索时收不到新消息,
+  // 只能 terminate 掐掉当前搜索再起一个新 worker, ready 后按钮恢复
+  function cancelWorkerSearch() {
+    if (worker) { worker.terminate(); worker = null; }
+    booted = false;
+    spawnWorker();
+  }
+
   function boot() {
     if (typeof Worker !== 'function') { startFallback(); return; }
 
     const src = window.__ENGINE_WORKER_SRC__;
-    let url = src;
-    if (!src) {
+    if (src) {
+      workerUrl = src;
+    } else {
       const el = document.getElementById('engine-js');
       if (!el || !el.textContent.trim()) {
         hint.textContent = '引擎未加载';
         return;
       }
       try {
-        url = URL.createObjectURL(new Blob([el.textContent], { type: 'text/javascript' }));
+        workerUrl = URL.createObjectURL(new Blob([el.textContent], { type: 'text/javascript' }));
       } catch (err) {
         startFallback(); return;
       }
     }
-    try {
-      worker = new Worker(url);
-    } catch (err) {
-      startFallback(); return;
-    }
-    worker.onmessage = onWorker;
-    worker.onerror = err => {
-      console.warn('Worker 不可用，回退主线程', err);
-      worker.terminate();
-      startFallback();
-    };
+    spawnWorker();
   }
 
   fitCanvas();
