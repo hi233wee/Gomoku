@@ -8,6 +8,8 @@
 //   gomoku_last_x/y()        上一手搜索结果
 //   gomoku_win(x, y, me)     落子后是否成五 (扫描版, 不依赖缓存)
 
+#include <emscripten/emscripten.h>
+
 #include "core/DEF.hpp"
 #include "core/GLOBAL.hpp"
 #include "core/TYPE.hpp"
@@ -15,6 +17,17 @@
 
 // 本文件是 AI 的另一个入口, 内部名字直接摊开
 using namespace _ai_;
+
+#ifdef GOMOKU_WEB_HOOK
+EM_JS(void, js_gomoku_tick, (), {
+    if (typeof globalThis.__gomokuTick === 'function') { globalThis.__gomokuTick(); }
+});
+
+extern "C" void gomoku_web_hook()
+{
+    js_gomoku_tick();
+}
+#endif
 
 namespace {
 
@@ -83,6 +96,7 @@ void gomoku_set_board(ci32 *cells, i32 count)
 // 搜索一手, 返回主搜索到达的深度 (0 表示无棋可下)
 i32 gomoku_ai(i32 me, i32 think_ms)
 {
+    g_abort.store(false, std::memory_order_relaxed);
     g_think_ms = think_ms < 50 ? 50 : think_ms;
 
     Move m = _ai_::root(me);
@@ -122,5 +136,20 @@ i32 gomoku_stone_count()
             if (bit_at(x, y) != 2) { ++n; }
     return n;
 }
+
+// 搜索中的实时棋盘 (含搜索临时子, 供前端画虚影)
+void gomoku_snapshot(i32 *cells, i32 count)
+{
+    i32 n = (count < SIZE * SIZE) ? count : SIZE * SIZE;
+    for (i32 i = 0; i < n; ++i)
+        cells[i] = bit_at(i % SIZE, i / SIZE);
+}
+
+i32 gomoku_live_depth()   { return g_last_depth; }
+i32 gomoku_live_ms()      { return elapsed_time(); }
+i32 gomoku_live_score_lo() { return cast_<i32>(g_last_score & 0xFFFFFFFFLL); }
+i32 gomoku_live_score_hi() { return cast_<i32>((g_last_score >> 32) & 0xFFFFFFFFLL); }
+
+void gomoku_abort() { g_abort.store(true, std::memory_order_relaxed); }
 
 }   // extern "C"

@@ -35,12 +35,15 @@ def main():
         sys.exit('[x] 找不到 %s，先跑 build.bat / build.sh' % js_path)
 
     js = read(js_path)
+    boot = read(os.path.join(WEB, 'worker_boot.js'))
     # 内联时要防止 JS 里出现 </script> 提前截断标签
     js = js.replace('</script>', r'<\/script>')
+    boot = boot.replace('</script>', r'<\/script>')
 
-    single = tpl.replace(MARK, '<script>\n' + js + '\n</script>')
+    write(os.path.join('dist', 'gomoku_worker.js'), js + '\n' + boot)
+    single = tpl.replace(MARK, '<script id="engine-js" type="text/plain">\n' + js + '\n' + boot + '\n</script>')
     write('Gomoku-Web.html', single)
-    write('index.html', tpl.replace(MARK, '<script src="dist/gomoku_single.js"></script>'))
+    write('index.html', tpl.replace(MARK, "<script>window.__ENGINE_WORKER_SRC__ = 'dist/gomoku_worker.js';</script>"))
 
     # --- PWA 版：加 manifest / 主题色 / service worker ---
     pwa_head = (

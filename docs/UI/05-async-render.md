@@ -1,6 +1,6 @@
 # 异步渲染与空闲降耗
 
-桌面版把 AI 搜索移到 worker 线程，界面线程持续刷新；搜索过程中的临时落子以虚影显示，真实棋盘只在落子/撤销/重开时变化。本文记录当前实现与实测数据，版面与缩放见 [01-layout-scaling.md](01-layout-scaling.md)。
+桌面版与网页版都把 AI 搜索移到 worker 线程，界面线程持续刷新；搜索过程中的临时落子以虚影显示，真实棋盘只在落子/撤销/重开时变化。本文记录当前实现与实测数据，版面与缩放见 [01-layout-scaling.md](01-layout-scaling.md)。
 
 ## 1. 线程模型与取消
 
@@ -50,3 +50,20 @@ MSVC + 静态 SFML，窗口 1163×798，DPI 1.25，关闭 vsync 时 120 帧平�
 20 子时 CPU 提交分项：`draw_buttons` 0.077、`stones` 0.067、`draw_board_bg` 0.061、`draw_slider` 0.040、`draw_stats` 0.035、网格 0.028、`clear` 0.025、`draw_title` 0.022 ms，其余均低于 0.015 ms；60 子时 `stones` 0.188 ms 为最大项，结果卡额外约 0.020 ms。文字不是瓶颈。
 
 空闲 3 秒 CPU 时间约 47 ms（单核 1.6%）。`g++ -Wall -Wextra` 与 MSVC `/W3 /utf-8` 均为 0 警告。
+
+## 5. 网页版对齐
+
+网页版与桌面版保持相同的搜索/交互行为，保留两处有意差异：**胜负提示用 toast 而非结果卡**、**canvas 与面板封顶 602 不随大窗线性放大**。
+
+| 位置 | 职责 |
+|---|---|
+| `platform/web/api.cpp` | `GOMOKU_WEB_HOOK` 下导出 `gomoku_web_hook()`（经 `EM_JS` 回调 worker），另导出 `gomoku_snapshot`、`gomoku_live_*`、`gomoku_abort` |
+| `src/engine/tick.hpp` | 仅网页构建（`-DGOMOKU_WEB_HOOK`）每 65536 节点调用一次 `gomoku_web_hook()` |
+| `platform/web/worker_boot.js` | worker 侧入口：初始化 WASM，接收 `search` 命令，通过 `__gomokuTick` 回传临时盘与实时统计 |
+| `platform/web/index.template.html` | 主线程： Worker 消息处理、搜索虚影与实时统计绘制、代次作废 |
+
+- 单文件 `Gomoku.web.html` 把 Emscripten glue + `worker_boot.js` 放在 `type="text/plain"` 的 `engine-js` 节点里，启动时用 `Blob` URL 建 worker，双击 `file://` 打开也能跑；外链 `index.html` 用 `dist/gomoku_worker.js`，需经 HTTP 服务打开。
+- 每次搜索带 `gen` 代次；撤销/重开立即自增 `gen` 并恢复界面、清零统计，旧搜索结果（含 `tick`）因代次不匹配被丢弃，不强制中止 worker 内正在跑的同步搜索。
+- 思考期滑条与 AI 按钮禁用、悬停预览关闭，但撤销/重开放行；统计与搜索虚影每 65536 节点更新一次。
+- 浏览器/环境不支持 Worker 时（如部分 `file://` 策略、CSP 或禁用多线程的环境），自动降级为主线程同步搜索：统计与虚影不再实时刷新，思考期禁用撤销/重开，功能仍可用。
+- 浏览器实测（Edge headless，`file://` 单文件版，700 ms）：思考期主线程可立即响应撤销/重开，实时统计随之刷新，过期结果 0 落子，控制台 0 错误；禁用 Worker 的降级路径同样跑通。

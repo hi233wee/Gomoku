@@ -15,9 +15,9 @@ export EM_CONFIG="$EMSDK/.emscripten"
 mkdir -p dist
 
 echo "[1/2] compiling api.cpp -> dist/gomoku_single.js"
-"$EMSDK/upstream/emscripten/em++.exe" api.cpp -O3 -std=c++20 -I../../src \
+"$EMSDK/upstream/emscripten/em++.exe" api.cpp -O3 -std=c++20 -I../../src -DGOMOKU_WEB_HOOK \
   -sMODULARIZE=1 -sEXPORT_NAME=createGomoku -sSINGLE_FILE=1 -sALLOW_MEMORY_GROWTH=1 \
-  -sEXPORTED_FUNCTIONS=_gomoku_set_board,_gomoku_ai,_gomoku_last_x,_gomoku_last_y,_gomoku_last_depth,_gomoku_score_lo,_gomoku_score_hi,_gomoku_win,_gomoku_stone_count,_malloc,_free \
+  -sEXPORTED_FUNCTIONS=_gomoku_set_board,_gomoku_ai,_gomoku_last_x,_gomoku_last_y,_gomoku_last_depth,_gomoku_score_lo,_gomoku_score_hi,_gomoku_win,_gomoku_stone_count,_gomoku_snapshot,_gomoku_live_depth,_gomoku_live_ms,_gomoku_live_score_lo,_gomoku_live_score_hi,_gomoku_abort,_malloc,_free \
   -sEXPORTED_RUNTIME_METHODS=ccall,cwrap,HEAP32,HEAPU8,HEAPU32 \
   -o dist/gomoku_single.js
 

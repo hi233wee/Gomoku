@@ -57,3 +57,14 @@ src/engine/qs.hpp 与 src/engine/root.hpp 有更新，VS 工程路径和 ps1 编
 | Gomoku.zip | 6 244 032 | 1ff960f683b551eadbd84ec850d380bbeba15bae4024cfc7d88f2935e43ebe9 |
 
 复验：`aapt2 dump badging` 报 `versionCode='77' versionName='v7.7'`；两个 exe 的 PE machine 为 0x8664 / 0x014c；APK 内 assets/index.html 与单文件 HTML 逐字节相同；apksigner 报 v2/v3 签名有效。
+
+## 2026-12-29 网页版行为对齐 exe
+
+仅网页前端/WASM 入口与 `tick.hpp` 的 `GOMOKU_WEB_HOOK` 变化，桌面引擎逻辑未变；两个 Windows exe 沿用上一轮产物，只重建 Web / APK / zip。
+
+| 产物 | 字节 | SHA-256 |
+|---|---:|---|
+| Gomoku.web.html | 174 178 | a1ca3ca9e9c0c4410dba9d4fda7c47c10916f40cbbc4abdc614dcd42c4d80c36 |
+| gomoku.apk | 74 600 | 1d702504bcf0fbd914d4fca1dfbd1eabd83f5519558529f1f76712dc85ec2cb2 |
+
+复验：Edge headless `file://` 打开单文件 HTML，Worker 启动、思考期实时统计/虚影、撤销/重开取消与过期结果丢弃全部通过，禁用 Worker 的降级路径同样跑通，控制台 0 错误；`apksigner verify` 通过。保留 toast 胜负提示与 canvas 602 封顶两项既有差异。

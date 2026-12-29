@@ -68,3 +68,11 @@ cmake-build-*/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# ---- 网页构建生成物 ----
+/platform/web/Gomoku-Web.html
+/platform/web/index.html
+/platform/web/dist/
+/platform/web/pwa/index.html
+/platform/android/assets/
+/platform/android/build/

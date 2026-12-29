@@ -135,9 +135,9 @@
       </div>
 
       <div class="stat">
-        <span>深度</span><b id="depth">—</b>
-        <span>局面分</span><b id="score">—</b>
-        <span>用时</span><b id="used">—</b>
+        <span>深度</span><b id="depth">0</b>
+        <span>局面分</span><b id="score">0</b>
+        <span>用时</span><b id="used">0 ms</b>
         <span>手数</span><b id="moves">0</b>
       </div>
 
@@ -210,7 +210,9 @@
   let over = false;
   let busy = false;
   let totalMs = 0;
-  let M = null, PTR = 0;
+  let worker = null, booted = false, fallback = false;
+  let gen = 0;                 // 搜索代次: 撤销/重开自增, 过期结果直接丢
+  let liveBoard = null;        // 搜索中的实时盘 (含临时子, 画虚影)
 
   /* ---------------- 画布 ---------------- */
 
@@ -317,6 +319,19 @@
       ctx.stroke();
     }
 
+    // 搜索临时子 → 虚影 (与桌面版 draw_hover_stone 同色同透明度)
+    if (busy && liveBoard) {
+      ctx.globalAlpha = 0.34;
+      for (let i = 0; i < SIZE * SIZE; ++i) {
+        if (board[i] !== 2 || liveBoard[i] === 2) { continue; }
+        ctx.beginPath();
+        ctx.arc(OFFSET + (i % SIZE) * CELL, OFFSET + Math.floor(i / SIZE) * CELL, r, 0, Math.PI * 2);
+        ctx.fillStyle = liveBoard[i] === 0 ? '#111' : '#fff';
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
     // 最后一手
     if (history.length) {
       const m = history[history.length - 1];
@@ -346,14 +361,32 @@
 
   /* ---------------- 状态 ---------------- */
 
+  function clearStats() {
+    elDepth.textContent = '0';
+    elScore.textContent = '0';
+    fitScore();
+    elUsed.textContent = '0 ms';
+  }
+
+  function showStats(depth, score, ms) {
+    elDepth.textContent = depth || '0';
+    elScore.textContent = depth > 0 ? score : '0';
+    fitScore();
+    elUsed.textContent = ms + ' ms';
+  }
+
   function syncStatus() {
     dot.className = 'dot ' + (turn === 0 ? 'black' : 'white');
     who.textContent = (turn === 0 ? '黑棋' : '白棋');
     elMoves.textContent = history.length;
-    document.getElementById('btnUndo').disabled = busy || history.length === 0;
-    document.getElementById('btnAi').disabled = busy || over;
-    document.getElementById('btnNew').disabled = busy;
-    hint.textContent = over ? '结束了……' : (busy ? 'AI 思考中…' : '7777777');
+    // 与桌面版一致: 思考期仍放行撤销/重开 (取消当前搜索), 滑条与 AI 按钮禁用
+    // 不支持多线程的回退模式下无法中途取消, 思考期禁用撤销/重开
+    document.getElementById('btnUndo').disabled = history.length === 0 || (fallback && busy);
+    document.getElementById('btnNew').disabled = fallback && busy;
+    document.getElementById('btnAi').disabled = !booted || busy || over;
+    elMs.disabled = busy;
+    hint.textContent = !booted ? '引擎加载中…'
+      : (over ? '结束了……' : (busy ? 'AI 思考中…' : '7777777'));
   }
 
   // 局面分过长时逐级缩小字号（与桌面版 FS_SCORE_MIN 一致）
@@ -414,56 +447,63 @@
     draw(); syncStatus();
   }
 
-  /* ---------------- AI ---------------- */
-
-  function pushBoardToWasm() {
-    const view = new Int32Array(M.HEAP32.buffer, PTR, SIZE * SIZE);
-    view.set(board);
-    M.ccall('gomoku_set_board', null, ['number', 'number'], [PTR, SIZE * SIZE]);
-  }
+  /* ---------------- AI (worker) ---------------- */
 
   function runAI() {
-    if (!M || over || busy) return;
+    if (!booted || over || busy || !worker) { return; }
 
     busy = true;
+    liveBoard = null;
+    ++gen;
     syncStatus();
 
-    // 先让浏览器把"思考中"画出来，再进同步搜索
-    requestAnimationFrame(() => setTimeout(() => {
-      const t0 = performance.now();
-      pushBoardToWasm();
+    worker.postMessage({
+      t: 'search',
+      gen: gen,
+      cells: board.slice(),
+      side: turn,
+      ms: tickToMs(parseInt(elMs.value, 10))
+    });
+  }
 
-      const ms = tickToMs(parseInt(elMs.value, 10));
-      const depth = M.ccall('gomoku_ai', 'number', ['number', 'number'], [turn, ms]);
+  function onWorker(e) {
+    const d = e.data;
+    if (!d) { return; }
 
-      const x = M.ccall('gomoku_last_x', 'number', [], []);
-      const y = M.ccall('gomoku_last_y', 'number', [], []);
-      const dt = Math.round(performance.now() - t0);
+    if (d.t === 'ready') {
+      booted = true;
+      fitCanvas(); syncStatus();
+      return;
+    }
+    if (d.t === 'error') {
+      hint.textContent = '引擎加载失败';
+      console.error(d.err);
+      return;
+    }
+    // 过期搜索结果 (已撤销/重开) 直接丢弃
+    if (d.gen !== gen) { return; }
 
-      // 根分值：高低 32 位拼回一个整数（|值| < 2^53，double 放得下）
-      const lo = M.ccall('gomoku_score_lo', 'number', [], []) >>> 0;
-      const hi = M.ccall('gomoku_score_hi', 'number', [], []) | 0;
-      const score = hi * 4294967296 + lo;
-
-      totalMs += dt;
-
-      elDepth.textContent = depth || '—';
-      elScore.textContent = depth > 0 ? score : '—';
-      fitScore();
-      elUsed.textContent = dt + ' ms';
-
+    if (d.t === 'tick') {
+      liveBoard = d.cells;
+      showStats(d.depth, d.score, d.ms);
+      draw();
+      return;
+    }
+    if (d.t === 'done') {
       busy = false;
+      liveBoard = null;
+      totalMs += d.ms;
+      showStats(d.depth, d.score, d.ms);
+      syncStatus();
 
-      if (depth <= 0 || x < 0 || x >= SIZE || y < 0 || y >= SIZE || board[y * SIZE + x] !== 2) {
-        // 无棋可下
+      if (d.depth <= 0 || d.x < 0 || d.x >= SIZE || d.y < 0 || d.y >= SIZE || board[d.y * SIZE + d.x] !== 2) {
         over = true;
         syncStatus();
         showToast('无棋可下');
         return;
       }
-
-      place(x, y, turn);
-    }, 0));
+      place(d.x, d.y, turn);
+    }
   }
 
   /* ---------------- 事件 ---------------- */
@@ -479,13 +519,14 @@
   }
 
   cv.addEventListener('mousemove', e => {
+    if (busy) { return; }
     const c = posToCell(e.clientX, e.clientY);
     if (c !== hover) { hover = c; draw(); }
   });
-  cv.addEventListener('mouseleave', () => { hover = -1; draw(); });
+  cv.addEventListener('mouseleave', () => { if (!busy) { hover = -1; draw(); } });
 
   cv.addEventListener('click', e => {
-    if (busy || over || !M) return;
+    if (busy || over || !booted) return;
     const c = posToCell(e.clientX, e.clientY);
     if (c < 0 || board[c] !== 2) return;
 
@@ -500,32 +541,33 @@
   document.getElementById('btnAi').addEventListener('click', runAI);
 
   document.getElementById('btnUndo').addEventListener('click', () => {
-    if (busy || !history.length) return;
+    if (!history.length) return;
 
-    // 与桌面版一致：只撤一手
+    // 与桌面版一致: 思考期点撤销先作废当前搜索, 再只撤一手并清零统计
+    ++gen;
+    busy = false;
+    liveBoard = null;
+
     const m = history.pop();
     board[m.y * SIZE + m.x] = 2;
     turn = m.me;
     over = false;
-
+    clearStats();
     draw(); syncStatus();
   });
 
   document.getElementById('btnNew').addEventListener('click', () => {
-    if (busy) return;
+    // 与桌面版一致: 思考期点重开立即作废当前搜索
+    ++gen;
+    busy = false;
+    liveBoard = null;
     board = new Array(SIZE * SIZE).fill(2);
     history = [];
     over = false;
-    busy = false;
     turn = 0;
     totalMs = 0;
-    elDepth.textContent = '—';
-    elScore.textContent = '—';
-    fitScore();
-    elUsed.textContent = '—';
+    clearStats();
     draw(); syncStatus();
-
-
   });
 
   elMs.addEventListener('input', () => {
@@ -536,21 +578,80 @@
 
   /* ---------------- 启动 ---------------- */
 
-  function boot() {
-    if (typeof createGomoku !== 'function') {
-      hint.textContent = '引擎未加载';
-      return;
-    }
+  // 浏览器/环境不支持 Worker 时的降级：主线程同步搜索（旧行为）
+  function startFallback() {
+    fallback = true;
+    const el = document.getElementById('engine-js');
+    const src = window.__ENGINE_WORKER_SRC__ || 'dist/gomoku_single.js';
+    const load = el && el.textContent.trim()
+      ? Promise.resolve().then(() => {
+          const s = document.createElement('script');
+          s.textContent = el.textContent;
+          document.body.appendChild(s);
+        })
+      : new Promise((res, rej) => {
+          const s = document.createElement('script');
+          s.src = src.replace('gomoku_worker.js', 'gomoku_single.js');
+          s.onload = res; s.onerror = rej;
+          document.body.appendChild(s);
+        });
 
-    createGomoku().then(m => {
-      M = m;
-      PTR = M._malloc(SIZE * SIZE * 4);
-      fitCanvas();
-      syncStatus();
+    load.then(() => createGomoku()).then(m => {
+      const PTR = m._malloc(SIZE * SIZE * 4);
+      worker = {
+        postMessage(d) {
+          if (!d || d.t !== 'search') { return; }
+          new Int32Array(m.HEAP32.buffer, PTR, SIZE * SIZE).set(d.cells);
+          m.ccall('gomoku_set_board', null, ['number', 'number'], [PTR, SIZE * SIZE]);
+          const t0 = performance.now();
+          const depth = m.ccall('gomoku_ai', 'number', ['number', 'number'], [d.side, d.ms]);
+          const x = m.ccall('gomoku_last_x', 'number', [], []);
+          const y = m.ccall('gomoku_last_y', 'number', [], []);
+          const lo = m.ccall('gomoku_score_lo', 'number', [], []) >>> 0;
+          const hi = m.ccall('gomoku_score_hi', 'number', [], []) | 0;
+          onWorker({ data: {
+            t: 'done', gen: d.gen, x: x, y: y, depth: depth,
+            score: hi * 4294967296 + lo,
+            ms: Math.round(performance.now() - t0)
+          } });
+        }
+      };
+      booted = true;
+      fitCanvas(); syncStatus();
     }).catch(err => {
-      console.error(err);
       hint.textContent = '引擎加载失败';
+      console.error(err);
     });
+  }
+
+  function boot() {
+    if (typeof Worker !== 'function') { startFallback(); return; }
+
+    const src = window.__ENGINE_WORKER_SRC__;
+    let url = src;
+    if (!src) {
+      const el = document.getElementById('engine-js');
+      if (!el || !el.textContent.trim()) {
+        hint.textContent = '引擎未加载';
+        return;
+      }
+      try {
+        url = URL.createObjectURL(new Blob([el.textContent], { type: 'text/javascript' }));
+      } catch (err) {
+        startFallback(); return;
+      }
+    }
+    try {
+      worker = new Worker(url);
+    } catch (err) {
+      startFallback(); return;
+    }
+    worker.onmessage = onWorker;
+    worker.onerror = err => {
+      console.warn('Worker 不可用，回退主线程', err);
+      worker.terminate();
+      startFallback();
+    };
   }
 
   fitCanvas();

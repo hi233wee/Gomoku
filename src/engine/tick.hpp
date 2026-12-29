@@ -13,6 +13,10 @@
 namespace _ai_
 {
 
+#ifdef GOMOKU_WEB_HOOK
+extern "C" void gomoku_web_hook();
+#endif
+
 using steady_clock = std::chrono::steady_clock;
 using milliseconds = std::chrono::milliseconds;
 
@@ -64,6 +68,11 @@ inline bool tick()
         else if (steady_clock::now() > time_limit) { overtime = true; }
         if (overtime) { return true; }
     }
+
+#ifdef GOMOKU_WEB_HOOK
+    // 网页 worker 定期把搜索临时盘与实时统计推给主线程 (每 65536 节点一次)
+    if ((n & 65535) == 0) { gomoku_web_hook(); }
+#endif
 
     if ((n & UI_CHECK) == 0)
     {
